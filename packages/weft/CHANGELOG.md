@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.31.0
+
+### Minor Changes
+
+- 1e879eb: Export the bounded upstream HTTP failure type, validator, and error helpers for provider integrations.
+
 ## 0.30.1
 
 ### Patch Changes
