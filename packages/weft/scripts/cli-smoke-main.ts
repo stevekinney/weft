@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 
+import { bunServerHost } from '@lostgradient/weft/bun';
 import { createStorage } from '../src/cli/index.ts';
 import { Engine } from '../src/core/engine.ts';
 import { helloWorldWorkflow } from '../src/hello-world.test-support.ts';
@@ -19,7 +20,7 @@ engine.register(helloWorldWorkflow);
 
 // Bind to loopback only — the smoke harness is a local subprocess, not a
 // public server. Pinning to 127.0.0.1 keeps it off the wildcard interface.
-const server = serve({ engine, port: parsedPort, hostname: '127.0.0.1' });
+const server = serve({ host: bunServerHost, engine, port: parsedPort, hostname: '127.0.0.1' });
 
 console.log(`SMOKE_READY ${server.url}`);
 
