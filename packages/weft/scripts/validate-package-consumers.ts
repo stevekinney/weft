@@ -141,8 +141,7 @@ async function runBunConsumerSmoke(consumerDirectory: string): Promise<void> {
     `import { RemoteWorker, defineWorker } from '${packageName}/worker';`,
     `import { defineWorker as defineAuthoredWorker } from '${packageName}/worker/authoring';`,
     `import { defineWorker as defineGeneratedWorker } from '${packageName}/worker/generated-authoring';`,
-    `import { createA2AHandler, createA2APeerClient } from '${packageName}/a2a';`,
-    'for (const value of [Engine, LocalClient, MemoryStorage, IndexedDBStorage, workflow, RemoteWorker, defineWorker, defineAuthoredWorker, defineGeneratedWorker, createA2AHandler, createA2APeerClient]) {',
+    'for (const value of [Engine, LocalClient, MemoryStorage, IndexedDBStorage, workflow, RemoteWorker, defineWorker, defineAuthoredWorker, defineGeneratedWorker]) {',
     "  if (typeof value !== 'function') throw new Error('missing Bun consumer export');",
     '}',
     "if (canonicalTimeZone('UTC') !== 'UTC') throw new Error('unexpected canonical time zone');",
@@ -173,9 +172,10 @@ async function runServeEngineSmoke(consumerDirectory: string): Promise<void> {
   const script = [
     `import { Engine, workflow } from '${packageName}';`,
     `import { serve } from '${packageName}';`,
+    `import { bunServerHost } from '${packageName}/bun';`,
     "const wf = workflow({ name: 'ping' }).execute(async function* () { return 'pong'; });",
     'const engine = await Engine.create({ workflows: { ping: wf } });',
-    'const server = serve({ engine, port: 0 });',
+    'const server = serve({ host: bunServerHost, engine, port: 0 });',
     'await server.stop();',
     'await engine.shutdown();',
     'process.exit(0);',
@@ -671,6 +671,32 @@ async function runStrictStorageBarrelTypeScriptSmoke(consumerDirectory: string):
   );
 }
 
+// Exercise the core package without A2A installed before opting in to the integration.
+async function runA2AConsumerSmoke(consumerDirectory: string): Promise<void> {
+  const manifest = await Bun.file(join(repositoryPath, 'package.json')).json();
+  const sdk = manifest.peerDependencies['@a2a-js/sdk'];
+  if (!sdk || !manifest.peerDependenciesMeta['@a2a-js/sdk']?.optional) {
+    throw new Error('The A2A integration requires a declared optional SDK peer');
+  }
+  if (existsSync(join(consumerDirectory, 'node_modules/@a2a-js/sdk'))) {
+    throw new Error('The core consumer unexpectedly installed the optional A2A SDK');
+  }
+  runCommand(
+    'install the A2A peer',
+    ['npm', 'install', '--ignore-scripts', '--no-save', `@a2a-js/sdk@${sdk}`],
+    consumerDirectory,
+  );
+  const script = [
+    `import { createA2AHandler, createA2APeerClient } from '${packageName}/a2a';`,
+    "if (typeof createA2AHandler !== 'function' || typeof createA2APeerClient !== 'function') throw new Error('missing A2A consumer export');",
+  ].join('\n');
+  runCommand(
+    'Bun consumer imports A2A with its optional SDK',
+    [process.execPath, '--eval', script],
+    consumerDirectory,
+  );
+}
+
 async function main(): Promise<void> {
   const workingDirectory = mkdtempSync(join(tmpdir(), 'weft-package-consumers-'));
   try {
@@ -685,6 +711,7 @@ async function main(): Promise<void> {
     await runStrictStorageBarrelTypeScriptSmoke(consumerDirectory);
     await runTypeScriptConsumerSmoke(consumerDirectory);
     await runEventFeedIntegrationSmoke(consumerDirectory);
+    await runA2AConsumerSmoke(consumerDirectory);
   } finally {
     rmSync(workingDirectory, { recursive: true, force: true });
   }
