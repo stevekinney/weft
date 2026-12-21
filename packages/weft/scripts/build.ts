@@ -52,6 +52,7 @@ async function writeUnbundledRuntimeModules(): Promise<void> {
       sourcePath.endsWith('.test.ts') ||
       sourcePath.endsWith('.test-d.ts') ||
       sourcePath.endsWith('.test-support.ts') ||
+      sourcePath.endsWith('.workerd-suite.ts') ||
       sourcePath.endsWith('.bench.ts') ||
       sourcePath.endsWith('-fixture.ts') ||
       sourcePath.startsWith('src/benchmarks/') ||
