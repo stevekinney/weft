@@ -370,9 +370,10 @@ async function runNodeConsumerSmoke(consumerDirectory: string): Promise<void> {
   const { executable: nodeExecutable, env: nodeEnv } = resolvedNode;
   const script = [
     `import { Engine, HttpClient, handleRequest, workflow } from '${packageName}';`,
+    `import { TestEngine, yieldToPortableEventLoop } from '${packageName}/testing';`,
     `import { MemoryStorage } from '${packageName}/storage';`,
     `import { RemoteWorker } from '${packageName}/worker';`,
-    'for (const value of [Engine, HttpClient, handleRequest, workflow, MemoryStorage, RemoteWorker]) {',
+    'for (const value of [Engine, HttpClient, handleRequest, workflow, MemoryStorage, RemoteWorker, TestEngine, yieldToPortableEventLoop]) {',
     "  if (typeof value !== 'function') throw new Error('missing Node consumer export');",
     '}',
     'const storage = new MemoryStorage();',
@@ -582,6 +583,13 @@ async function runTypeScriptConsumerSmoke(consumerDirectory: string): Promise<vo
     [
       `import type { Engine } from '${packageName}';`,
       `import type { WeftClient } from '${packageName}';`,
+      `import { TestEngine, type SubprocessServerHandle, type SubprocessServerProcess } from '${packageName}/testing';`,
+      'function checkTesting(server: SubprocessServerHandle): Promise<number> {',
+      '  const child: SubprocessServerProcess = server.process;',
+      '  return child.exited;',
+      '}',
+      'void TestEngine;',
+      'void checkTesting;',
       `declare module '${packageName}' {`,
       '  interface WorkflowRegistry {',
       '    welcome: { input: { name: string }; output: { greeting: string } };',
@@ -612,7 +620,7 @@ async function runTypeScriptConsumerSmoke(consumerDirectory: string): Promise<vo
           module: 'ESNext',
           moduleResolution: 'bundler',
           strict: true,
-          // A Node consumer of the portable entry must not need Bun's ambient modules.
+          // Neither the root nor the testing declarations should require Bun globals.
           skipLibCheck: false,
           types: ['node'],
           noEmit: true,
