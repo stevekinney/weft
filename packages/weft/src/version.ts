@@ -9,4 +9,4 @@
  * console.log(`Running Weft ${VERSION}`);
  * ```
  */
-export const VERSION = '0.31.0';
+export const VERSION = '0.32.0';
