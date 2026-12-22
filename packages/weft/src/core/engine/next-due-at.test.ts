@@ -2,7 +2,11 @@ import { describe, expect, it } from 'bun:test';
 
 import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { waitUntil } from '../../../test-support/embedded/testing/src/wait-until.ts';
-import { Engine, ENGINE_WAIT_FOR_SIGNAL_WAITER_FOR_TESTING } from '../engine.ts';
+import {
+  Engine,
+  ENGINE_WAIT_FOR_PARKED_WORKFLOW_FOR_TESTING,
+  ENGINE_WAIT_FOR_SIGNAL_WAITER_FOR_TESTING,
+} from '../engine.ts';
 import { activity, workflow, type AnyWorkflowDefinition } from '../types.ts';
 
 const HOUR = 3_600_000;
@@ -135,6 +139,142 @@ async function waitForDueAt(
 }
 
 describe('engine.nextDueAt()', () => {
+  it('reports a fixed claim renewal deadline for a manual workflow-lease owner parked on an unbounded signal', async () => {
+    const clock = createClock();
+    using storage = new MemoryStorage();
+    await using engine = await Engine.create({
+      storage,
+      ownership: 'workflow-lease',
+      backgroundTasks: 'manual',
+      startScheduler: false,
+      getNow: clock.now,
+      workflowClaimTtl: '3s',
+      workflowClaimRenewInterval: '1s',
+      workflows: { signaller },
+    });
+    expect(await engine.nextDueAt()).toBeUndefined();
+
+    const startedAt = clock.now();
+    const handle = await engine.start('signaller', undefined);
+    await engine[ENGINE_WAIT_FOR_SIGNAL_WAITER_FOR_TESTING](handle.id);
+    expect(await engine.nextDueAt()).toBe(startedAt + 1_000);
+
+    clock.set(startedAt + 500);
+    expect(await engine.nextDueAt()).toBe(startedAt + 1_000);
+    await maintainAt(engine, clock, startedAt + 1_000);
+    expect(await engine.nextDueAt()).toBe(startedAt + 2_000);
+
+    // An early alarm still renews. The renewal clock is getNow(), not the scheduler's tick argument.
+    clock.set(startedAt + 1_250);
+    await engine.runMaintenance(startedAt + 1_500);
+    expect(await engine.nextDueAt()).toBe(startedAt + 2_250);
+    clock.set(startedAt + 2_500);
+    expect(await engine.nextDueAt()).toBe(startedAt + 2_250);
+    await engine.runMaintenance();
+    expect(await engine.nextDueAt()).toBe(startedAt + 3_500);
+
+    await engine.signal(handle.id, 'go', 'payload');
+    expect(await handle.result()).toBe('payload');
+    expect(await engine.nextDueAt()).toBe(clock.now() + TERMINAL_CLEANUP_DELAY);
+  });
+
+  it('keeps an earlier execution deadline ahead of claim renewal and removes the renewal when the claim ends', async () => {
+    const clock = createClock();
+    using storage = new MemoryStorage();
+    await using engine = await Engine.create({
+      storage,
+      ownership: 'workflow-lease',
+      backgroundTasks: 'manual',
+      startScheduler: false,
+      getNow: clock.now,
+      workflowClaimTtl: '3s',
+      workflowClaimRenewInterval: '1s',
+      workflows: { signaller },
+    });
+    const startedAt = clock.now();
+    const handle = await engine.start('signaller', undefined, { executionTimeout: 500 });
+    await engine[ENGINE_WAIT_FOR_SIGNAL_WAITER_FOR_TESTING](handle.id);
+    expect(await engine.nextDueAt()).toBe(startedAt + 500);
+    await maintainAt(engine, clock, startedAt + 500);
+    await waitUntil(async () => (await statusOf(engine, handle.id)) === 'timed-out', {
+      message: 'the claimed signal wait to time out',
+    });
+    await waitForDueAt(engine, undefined);
+  });
+
+  it('renews through host alarms across the original claim expiry and polls a signal buffered by another engine', async () => {
+    const clock = createClock();
+    using storage = new MemoryStorage();
+    const options = {
+      storage,
+      ownership: 'workflow-lease',
+      backgroundTasks: 'manual',
+      startScheduler: false,
+      getNow: clock.now,
+      workflowClaimTtl: '3s',
+      workflowClaimRenewInterval: '1s',
+      workflows: { signaller },
+    } as const;
+    await using owner = await Engine.create(options);
+    await using other = await Engine.create(options);
+    const handle = await owner.start('signaller', undefined);
+    await owner[ENGINE_WAIT_FOR_SIGNAL_WAITER_FOR_TESTING](handle.id);
+    const startedAt = clock.now();
+
+    for (const elapsed of [1_000, 2_000, 3_000, 4_000, 5_000, 6_000]) {
+      const dueAt = await owner.nextDueAt();
+      expect(dueAt).toBe(startedAt + elapsed);
+      await maintainAt(owner, clock, dueAt!);
+      await other.runMaintenance();
+      expect(await statusOf(owner, handle.id)).toBe('running');
+      expect(await other.nextDueAt()).toBeUndefined();
+    }
+
+    await other.signal(handle.id, 'go', 'from another engine');
+    expect(await statusOf(owner, handle.id)).toBe('running');
+    const signalPollAt = await owner.nextDueAt();
+    expect(signalPollAt).toBe(clock.now() + 1_000);
+    await maintainAt(owner, clock, signalPollAt!);
+    expect(await handle.result()).toBe('from another engine');
+    expect(await other.nextDueAt()).toBe(clock.now() + TERMINAL_CLEANUP_DELAY);
+  });
+
+  it('drops a closed owner alarm and schedules a fresh claim deadline after restart', async () => {
+    const clock = createClock();
+    using storage = new MemoryStorage();
+    const options = {
+      storage,
+      ownership: 'workflow-lease',
+      backgroundTasks: 'manual',
+      startScheduler: false,
+      getNow: clock.now,
+      workflowClaimTtl: '3s',
+      workflowClaimRenewInterval: '1s',
+      workflows: { signaller },
+    } as const;
+    const previous = await Engine.create(options);
+    const { id } = await previous.start('signaller', undefined);
+    await previous[ENGINE_WAIT_FOR_PARKED_WORKFLOW_FOR_TESTING](id);
+    expect(await previous.nextDueAt()).toBe(clock.now() + 1_000);
+    await previous[Symbol.asyncDispose]();
+    expect(await previous.nextDueAt()).toBeUndefined();
+
+    clock.set(clock.now() + 500);
+    await using restarted = await Engine.create(options);
+    expect(await restarted.get(id)).toMatchObject({ status: 'running' });
+    // The first alarm is due now while recovery drives the run back to its durable wait.
+    expect(await restarted.nextDueAt()).toBeLessThanOrEqual(clock.now());
+    await restarted.runMaintenance();
+    await waitForDueAt(restarted, clock.now() + 1_000);
+    expect(await restarted.nextDueAt()).toBe(clock.now() + 1_000);
+    const recovered = await restarted.resume(id);
+    await restarted.signal(id, 'go', 'after restart');
+    expect(await recovered.result()).toBe('after restart');
+    expect(await restarted.nextDueAt()).toBe(clock.now() + TERMINAL_CLEANUP_DELAY);
+    await maintainAt(restarted, clock, clock.now() + TERMINAL_CLEANUP_DELAY);
+    expect(await restarted.nextDueAt()).toBeUndefined();
+  });
+
   it('is undefined when idle, due while a start has not written its timer, then the timer, then undefined again', async () => {
     const clock = createClock();
     await using host = await createManualEngine(clock, { sleeper });

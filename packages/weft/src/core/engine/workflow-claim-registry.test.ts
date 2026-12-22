@@ -182,12 +182,12 @@ describe('WorkflowClaimRegistry.renew', () => {
     const registry = new WorkflowClaimRegistry(registryOptions({ storage, getNow: clock.now }));
     await registry.acquire('wf-1');
     const epochBefore = registry.currentEpoch('wf-1');
-
     clock.advance(RENEW_MS);
     const result = await registry.renew('wf-1');
 
     expect(result).toEqual({ status: 'renewed', workflowId: 'wf-1' });
     expect(registry.currentEpoch('wf-1')).toBe(epochBefore);
+    expect(registry.nextRenewalDueAt()).toBe(clock.now() + RENEW_MS);
   });
 
   it('returns not-held when the workflow was never claimed', async () => {
@@ -249,11 +249,14 @@ describe('WorkflowClaimRegistry.renew', () => {
     await registry.acquire('wf-1');
     const epochBefore = registry.currentEpoch('wf-1');
 
+    const renewalDueBefore = registry.nextRenewalDueAt();
+    clock.advance(RENEW_MS);
     gated.queueThrow(new Error('transient storage failure'));
     expect(await throwingRejectionOf(registry.renew('wf-1'))).toThrow('transient storage failure');
 
     expect(warnings).toHaveLength(0);
     expect(registry.currentEpoch('wf-1')).toBe(epochBefore);
+    expect(registry.nextRenewalDueAt()).toBe(renewalDueBefore);
 
     const released = await registry.release('wf-1');
     expect(released.status).toBe('released');
@@ -666,6 +669,58 @@ describe('WorkflowClaimRegistry.currentEpoch / currentEpochBytes', () => {
     const result = await registry.renew('wf-1');
     expect(result).toEqual({ status: 'renewed', workflowId: 'wf-1' });
     expect(registry.currentEpochBytes('wf-1')).toEqual(encodeEpoch(1));
+  });
+});
+
+describe('WorkflowClaimRegistry.nextRenewalDueAt', () => {
+  it('keeps the earliest committed deadline through reads and an in-flight renewal, then removes released and forgotten claims', async () => {
+    using storage = new MemoryStorage();
+    const gated = createWorkflowClaimTestStorage(storage);
+    const clock = makeClock();
+    const registry = new WorkflowClaimRegistry(
+      registryOptions({ storage: gated.storage, getNow: clock.now }),
+    );
+    expect(registry.nextRenewalDueAt()).toBeUndefined();
+    const firstGrantAt = clock.now();
+    await registry.acquire('first');
+    clock.advance(1_000);
+    await registry.acquire('second');
+    clock.advance(RENEW_MS);
+    expect(registry.nextRenewalDueAt()).toBe(firstGrantAt + RENEW_MS);
+
+    const gate = gated.queueGate();
+    const renewing = registry.renew('first');
+    await gate.reached;
+    expect(registry.nextRenewalDueAt()).toBe(firstGrantAt + RENEW_MS);
+    gate.release();
+    const renewed = await renewing;
+    expect(renewed.status).toBe('renewed');
+    expect(registry.nextRenewalDueAt()).toBe(firstGrantAt + 1_000 + RENEW_MS);
+    registry.forgetLocalClaim('second');
+    expect(registry.nextRenewalDueAt()).toBe(clock.now() + RENEW_MS);
+    await registry.release('first');
+    expect(registry.nextRenewalDueAt()).toBeUndefined();
+  });
+
+  it('keeps a stale owner due until renewal observes the loss and leaves the successor deadline alone', async () => {
+    using storage = new MemoryStorage();
+    const clock = makeClock();
+    const previous = new WorkflowClaimRegistry(
+      registryOptions({ storage, getNow: clock.now, warn: () => {} }),
+    );
+    const successor = new WorkflowClaimRegistry(
+      registryOptions({ storage, getNow: clock.now, engineId: 'engine-b' }),
+    );
+    const grantedAt = clock.now();
+    await previous.acquire('workflow');
+    clock.advance(TTL_MS + WORKFLOW_CLAIM_TAKEOVER_GRACE_MULTIPLIER * RENEW_MS + 1);
+    const takeover = await successor.takeover('workflow');
+    expect(takeover.status).toBe('acquired');
+    expect(previous.nextRenewalDueAt()).toBe(grantedAt + RENEW_MS);
+    const renewal = await previous.renew('workflow');
+    expect(renewal.status).toBe('lost');
+    expect(previous.nextRenewalDueAt()).toBeUndefined();
+    expect(successor.nextRenewalDueAt()).toBe(clock.now() + RENEW_MS);
   });
 });
 

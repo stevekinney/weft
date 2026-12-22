@@ -6,7 +6,8 @@
  * scheduler's five time-ordered key prefixes (a sleep, including a `ctx.sleep()` branch of
  * `ctx.race()` or `ctx.all()`, a retry backoff, an execution deadline, a condition deadline, a
  * delayed start, a schedule's next tick, a terminal cleanup, a teardown), and a retention deadline
- * derived from the terminal index. Two things have no record and are answered from memory instead:
+ * derived from the terminal index. Manual workflow-lease renewal uses the registry's last committed
+ * holder records. Two things have no record and are answered from memory instead:
  * a parent polling a child it lost to a checkpoint race, and a run this engine is still driving
  * toward the first durable record of its next wait.
  *
@@ -99,6 +100,10 @@ export async function nextDueAt(internals: EngineInternals): Promise<number | un
   if (isDrivingRunsToTheirNextWait(internals)) candidates.push(now);
   if (pendingChildOutcomePollCount(internals) > 0) {
     candidates.push(now + internals.options.workflowClaimRenewIntervalMs);
+  }
+  if (internals.options.backgroundTaskMode === 'manual') {
+    const renewalDueAt = internals.workflowClaimRegistry?.nextRenewalDueAt();
+    if (renewalDueAt !== undefined) candidates.push(renewalDueAt);
   }
   const timerDueAt = await internals.scheduler.nextDueAt();
   if (timerDueAt !== undefined) candidates.push(timerDueAt);

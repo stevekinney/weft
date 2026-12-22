@@ -211,6 +211,22 @@ export class WorkflowClaimRegistry {
     return [...this.#claims.keys()];
   }
 
+  /** Earliest renewal from the locally held claims' last committed holder bytes; reads never advance it. */
+  nextRenewalDueAt(): number | undefined {
+    let earliest: number | undefined;
+    for (const { holderBytes } of this.#claims.values()) {
+      const holder = decodeWorkflowClaimHolder(holderBytes);
+      if (holder === null) {
+        throw new Error(
+          'nextRenewalDueAt: committed holder bytes did not decode to a valid holder record',
+        );
+      }
+      const dueAt = holder.expiresAt - this.#claimTtlMs + this.#claimRenewIntervalMs;
+      if (earliest === undefined || dueAt < earliest) earliest = dueAt;
+    }
+    return earliest;
+  }
+
   /**
    * Defensive copy of the epoch bytes this engine last wrote for
    * `workflowId`, for fencing durable writes — `null` if untracked.

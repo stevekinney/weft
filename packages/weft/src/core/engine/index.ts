@@ -2346,8 +2346,9 @@ export class Engine<
    * host should await each cycle before scheduling another. Under `ownership:
    * 'workflow-lease'`, this is also the ONLY thing that renews this engine's
    * per-workflow claims in manual mode — no interval is ever started for
-   * `backgroundTasks: 'manual'`, so a host that calls this less often than
-   * `workflowClaimRenewInterval` will see its own live claims lapse.
+   * `backgroundTasks: 'manual'`. Schedule the next wake-up from `nextDueAt()`, which includes
+   * renewal deadlines while this engine holds claims. Renewal uses `getNow()`, including when
+   * this cycle fires early; the optional `now` argument controls the durable-timer tick only.
    */
   async runMaintenance(now = getInternals(this).options.getNow()): Promise<void> {
     const internals = getInternals(this);
@@ -2383,7 +2384,8 @@ export class Engine<
    *
    * It reads the earliest of: a durable timer (a sleep or retry backoff, an execution deadline, a
    * condition deadline, a delayed start, a schedule's next tick, a terminal cleanup, a finalizer
-   * retry), the retention deadline of the oldest terminal run a policy covers, and now while this
+   * retry), the retention deadline of the oldest terminal run a policy covers, a held workflow
+   * claim's renewal deadline in manual mode, and now while this
    * engine is still driving a run toward its next durable wait (a start whose first turn has not
    * written, or an activity executing). Housekeeping that rides every cycle without a due time of
    * its own, such as update-response expiry, alert evaluation and source refresh, is not a source.
