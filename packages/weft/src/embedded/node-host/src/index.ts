@@ -4,18 +4,13 @@ import {
   type ServerResponse,
 } from 'node:http';
 import { createServer as createHttpsServer } from 'node:https';
-import type { Socket as NodeSocket } from 'node:net';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import type { TlsOptions } from 'node:tls';
 
 import { WebSocketServer, WebSocket as WebSocketSocket } from 'ws';
 
-const requestAbortControllers = new WeakMap<
-  Request,
-  { controller: AbortController; socket: NodeSocket }
->();
-const socketAbortControllers = new WeakMap<NodeSocket, Set<AbortController>>();
+import { releaseRequestAbort, requestFromIncoming } from './request.ts';
 
 type HostRouteHandler = (
   request: Request & { readonly params: Readonly<Record<string, string>> },
@@ -111,60 +106,6 @@ type PendingUpgrade = {
   socket: import('node:stream').Duplex;
   head: Buffer;
 };
-
-function requestUrl(
-  request: IncomingMessage,
-  hostname: string,
-  port: number,
-  secure: boolean,
-): URL {
-  const host = request.headers.host ?? `${hostname}:${port}`;
-  return new URL(request.url ?? '/', `${secure ? 'https' : 'http'}://${host}`);
-}
-
-function requestFromIncoming(
-  request: IncomingMessage,
-  hostname: string,
-  port: number,
-  secure: boolean,
-): Request {
-  const headers = new Headers();
-  for (const [name, value] of Object.entries(request.headers)) {
-    if (value === undefined) continue;
-    headers.set(name, Array.isArray(value) ? value.join(', ') : value);
-  }
-  const controller = new AbortController();
-  let controllers = socketAbortControllers.get(request.socket);
-  if (controllers === undefined) {
-    controllers = new Set();
-    socketAbortControllers.set(request.socket, controllers);
-    request.socket.once('close', () => {
-      for (const active of controllers ?? []) active.abort();
-      socketAbortControllers.delete(request.socket);
-    });
-  }
-  controllers.add(controller);
-  request.once('aborted', () => controller.abort());
-  const init: RequestInit & { duplex?: 'half' } = {
-    headers,
-    method: request.method ?? 'GET',
-    signal: controller.signal,
-  };
-  if (request.method !== 'GET' && request.method !== 'HEAD') {
-    init.body = Readable.toWeb(request) as unknown as ReadableStream;
-    init.duplex = 'half';
-  }
-  const fetchRequest = new Request(requestUrl(request, hostname, port, secure), init);
-  requestAbortControllers.set(fetchRequest, { controller, socket: request.socket });
-  return fetchRequest;
-}
-
-function releaseRequestAbort(request: Request): void {
-  const entry = requestAbortControllers.get(request);
-  if (entry === undefined) return;
-  socketAbortControllers.get(entry.socket)?.delete(entry.controller);
-  requestAbortControllers.delete(request);
-}
 
 async function sendResponse(response: ServerResponse, source: Response): Promise<void> {
   response.statusCode = source.status;
@@ -338,7 +279,16 @@ export function serve<Data>(options: ServeOptions<Data>): NodeHost<Data> {
   const server = options.tls === undefined ? createHttpServer() : createHttpsServer(options.tls);
 
   server.on('request', async (incoming, outgoing) => {
-    const request = requestFromIncoming(incoming, hostname, requestedPort, secure);
+    let request: Request;
+    try {
+      request = requestFromIncoming(incoming, hostname, requestedPort, secure);
+    } catch {
+      incoming.resume();
+      await sendResponse(outgoing, new Response('Bad request', { status: 400 })).catch(() =>
+        outgoing.destroy(),
+      );
+      return;
+    }
     requests.set(request, incoming);
     try {
       const matched = routeFor(options.routes, new URL(request.url).pathname, request.method);
@@ -348,26 +298,49 @@ export function serve<Data>(options: ServeOptions<Data>): NodeHost<Data> {
       await sendResponse(outgoing, response ?? new Response('Not found', { status: 404 }));
     } catch {
       if (!outgoing.headersSent)
-        await sendResponse(outgoing, new Response('Internal server error', { status: 500 }));
+        await sendResponse(outgoing, new Response('Internal server error', { status: 500 })).catch(
+          () => outgoing.destroy(),
+        );
       else outgoing.destroy();
     } finally {
+      requests.delete(request);
       releaseRequestAbort(request);
     }
   });
 
-  server.on('upgrade', (incoming, socket, head) => {
-    const request = requestFromIncoming(incoming, hostname, requestedPort, secure);
+  server.on('upgrade', async (incoming, socket, head) => {
+    // Once Node hands over an upgrade socket its transport errors must remain contained.
+    socket.on('error', () => socket.destroy());
+    let request: Request;
+    try {
+      request = requestFromIncoming(incoming, hostname, requestedPort, secure);
+    } catch {
+      incoming.resume();
+      await rejectUpgrade(socket, new Response('Bad request', { status: 400 })).catch(() =>
+        socket.destroy(),
+      );
+      return;
+    }
     requests.set(request, incoming);
     pending.set(request, { request: incoming, socket, head });
-    void Promise.resolve(options.fetch(request)).then((response) => {
-      if (pending.has(request)) {
-        pending.delete(request);
+    try {
+      const response = await options.fetch(request);
+      if (pending.delete(request)) {
         const fallback = response ?? new Response('Not found', { status: 404 });
-        void rejectUpgrade(socket, fallback);
+        await rejectUpgrade(socket, fallback).catch(() => socket.destroy());
       }
+    } catch {
+      if (pending.delete(request)) {
+        await rejectUpgrade(socket, new Response('Internal server error', { status: 500 })).catch(
+          () => socket.destroy(),
+        );
+      }
+      // A successful upgrade transferred transport ownership to ws before the handler failed.
+    } finally {
+      requests.delete(request);
+      pending.delete(request);
       releaseRequestAbort(request);
-      return undefined;
-    });
+    }
   });
 
   webSocketServer.on(
