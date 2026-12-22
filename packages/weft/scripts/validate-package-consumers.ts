@@ -612,7 +612,9 @@ async function runTypeScriptConsumerSmoke(consumerDirectory: string): Promise<vo
           module: 'ESNext',
           moduleResolution: 'bundler',
           strict: true,
-          skipLibCheck: true,
+          // A Node consumer of the portable entry must not need Bun's ambient modules.
+          skipLibCheck: false,
+          types: ['node'],
           noEmit: true,
         },
         include: ['consumer.ts'],
