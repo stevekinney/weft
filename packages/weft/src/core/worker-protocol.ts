@@ -1,4 +1,4 @@
-import { copyBytesToArrayBuffer } from "../embedded/backchannel/src/internals.ts";
+import { copyBytesToArrayBuffer } from '../embedded/backchannel/src/internals.ts';
 import { encode, validateCloneable } from './codec.ts';
 import type { ContextOperationRequest } from './context.ts';
 import type { FailureCategory, OperationRequest, WorkerOutboundMessage } from './types.ts';

@@ -2,7 +2,7 @@ import {
   storageValuesEqual,
   type BatchOperation,
   type ConditionalBatchCondition,
-} from "../../embedded/storage/src/index.ts";
+} from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { commitFencedEngineWriteAllowingPreconditionFailure } from './fenced-write.ts';
 import type { EngineInternals } from './internals.ts';

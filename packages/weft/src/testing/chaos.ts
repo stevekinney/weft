@@ -161,6 +161,7 @@ export class ChaosNonRetryableError extends Error {
 export class ChaosTimeoutError extends Error {
   /** Milliseconds the chaos wrapper waited before raising the timeout. */
   readonly timeoutMilliseconds: number;
+  /** Marks this error as a timeout for failure classification. */
   readonly [timeoutFailureCategoryMarker] = true;
 
   constructor(timeoutMilliseconds: number) {

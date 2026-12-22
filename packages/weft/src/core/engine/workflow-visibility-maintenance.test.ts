@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, setSystemTime } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { runWorkflowVisibilityBackfill } from '../../../scripts/lib/workflow-visibility-backfill.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { encode } from '../codec.ts';

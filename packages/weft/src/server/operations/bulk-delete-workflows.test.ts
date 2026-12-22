@@ -5,8 +5,8 @@
 import { describe, expect, it } from 'bun:test';
 import type { Engine } from '../../core/engine.ts';
 
-import { type OperationFault, defineOperation } from "../../embedded/backchannel/src/index.ts";
-import { createOperationRegistry } from "../../embedded/backchannel/src/internals.ts";
+import { type OperationFault, defineOperation } from '../../embedded/backchannel/src/index.ts';
+import { createOperationRegistry } from '../../embedded/backchannel/src/internals.ts';
 import { encode } from '../../core/codec.ts';
 import { type WorkflowContext, workflow } from '../../core/types.ts';
 import { KEYS } from '../../storage/keys.ts';

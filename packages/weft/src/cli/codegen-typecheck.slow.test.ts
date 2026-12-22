@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'bun:test';
 import { join, resolve } from 'node:path';
 
-import { spawnWithHangGuard } from "../../test-support/embedded/testing/src/hang-guard.ts";
-import { outcomeOf, rethrow } from "../../test-support/embedded/testing/src/module-scope-scenario.ts";
+import { spawnWithHangGuard } from '../../test-support/embedded/testing/src/hang-guard.ts';
+import {
+  outcomeOf,
+  rethrow,
+} from '../../test-support/embedded/testing/src/module-scope-scenario.ts';
 
 // Isolated because it spawns a real `tsc --noEmit` subprocess: its wall-clock
 // cost is unbounded under CPU contention and cannot be made deterministic with

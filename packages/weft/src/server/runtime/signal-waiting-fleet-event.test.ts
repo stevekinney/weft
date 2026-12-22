@@ -11,7 +11,7 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { decode } from '../../core/codec.ts';
 import { Engine } from '../../core/engine.ts';
 import { nextSignalWaiting } from '../../core/engine/signal-wait-tracking.test-support.ts';

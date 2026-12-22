@@ -1,6 +1,6 @@
 import { describe, expect, it, mock } from 'bun:test';
 
-import { MemoryStorage } from "../../../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../../../embedded/storage/src/index.ts';
 import type { EngineInternals } from '../internals.ts';
 import { enforceHistoryPolicyBeforeReplayById } from './shared.ts';
 

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 import { z } from 'zod';
 
-import { anonymousPrincipal } from "../../embedded/backchannel/src/index.ts";
-import { rejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { anonymousPrincipal } from '../../embedded/backchannel/src/index.ts';
+import { rejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import {
   createSingleWorkflowControlOperation,
   extractWorkflowIdFromPath,

@@ -25,7 +25,7 @@
  * @module core/engine/termination/finalizer-claim
  */
 
-import type { BatchOperation } from "../../../embedded/storage/src/index.ts";
+import type { BatchOperation } from '../../../embedded/storage/src/index.ts';
 import { KEYS } from '../../../storage/keys.ts';
 import { encode } from '../../codec.ts';
 import { buildTimerBatchOperations, parseDuration } from '../../scheduler.ts';

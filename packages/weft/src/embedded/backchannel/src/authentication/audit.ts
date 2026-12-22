@@ -145,6 +145,6 @@ export function emitAuthAuditEvent(sink: AuthAuditSink, context: AuthAuditContex
   } catch (error) {
     // An audit sink must never break request handling. Log the sink failure
     // (without the event payload, which could be voluminous) and continue.
-    console.error('[weft] auth audit sink threw:', error instanceof Error ? error.message : error);
+    console.error('auth audit sink threw:', error instanceof Error ? error.message : error);
   }
 }

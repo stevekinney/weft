@@ -5,9 +5,9 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import type { OperationFault } from "../../embedded/backchannel/src/index.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import type { OperationFault } from '../../embedded/backchannel/src/index.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { throwingRejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import type { WorkerDeploymentChangedEvent } from '../../core/events/fleet-state-events.ts';
 import {
   seedBoundRun,

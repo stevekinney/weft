@@ -13,7 +13,7 @@
  * @module core/outbox-contract
  */
 
-import type { Storage } from "../embedded/storage/src/index.ts";
+import type { Storage } from '../embedded/storage/src/index.ts';
 import type { ApplicationEventSink } from './application-primitive-commit.ts';
 import type { JSONValue } from './json.ts';
 import type { ApplicationDeliveryClaimedPayload } from './outbox-claims.ts';

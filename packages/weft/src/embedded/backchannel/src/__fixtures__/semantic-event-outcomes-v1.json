@@ -1,0 +1,15 @@
+{
+  "tools": [
+    { "name": "look-up-record", "outcome": "failed" },
+    { "name": "look-up-record", "outcome": "denied" },
+    { "name": "look-up-record", "outcome": "canceled" },
+    { "name": "look-up-record", "outcome": "paused" }
+  ],
+  "approvals": [
+    { "approvalId": "review-41", "decision": "denied" },
+    { "approvalId": "review-41", "decision": "rejected" },
+    { "approvalId": "review-41", "decision": "canceled" },
+    { "approvalId": "review-41", "decision": "revoked" },
+    { "approvalId": "review-41", "decision": "superseded" }
+  ]
+}

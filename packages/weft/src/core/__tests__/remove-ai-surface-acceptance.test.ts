@@ -12,8 +12,8 @@
 
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { waitForCondition } from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import { TestEngine } from '../../testing/test-engine.ts';
 import { computeSemanticHash, EffectLog } from '../effect-log/index.ts';
 import { ReviewTimeoutError } from '../review/index.ts';

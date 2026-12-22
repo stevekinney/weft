@@ -17,14 +17,14 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
 
-import { defineOperation, principalFromApiKey } from "../embedded/backchannel/src/index.ts";
+import { defineOperation, principalFromApiKey } from '../embedded/backchannel/src/index.ts';
 import {
   createJsonRpcWebSocketSession,
   createOperationRegistry,
   SubscriptionElementValidationError,
   type JsonRpcWebSocketEmitter,
-} from "../embedded/backchannel/src/internals.ts";
-import { awakeTurns } from "../../test-support/embedded/testing/src/wait-until.ts";
+} from '../embedded/backchannel/src/internals.ts';
+import { awakeTurns } from '../../test-support/embedded/testing/src/wait-until.ts';
 import { createInMemoryEventBackend } from './in-memory-event-feed-backend.test-support.ts';
 import { jsonRecord, propertyRecord } from './protocol.test-support.ts';
 import { createWorkflowEventFeed } from './workflow-event-feed.ts';

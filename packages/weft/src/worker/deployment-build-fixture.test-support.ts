@@ -5,8 +5,8 @@
  */
 import { expect } from 'bun:test';
 
-import type { OperationFault } from "../embedded/backchannel/src/index.ts";
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+import type { OperationFault } from '../embedded/backchannel/src/index.ts';
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
 import { decode } from '../core/codec/index.ts';
 import { Engine } from '../core/engine.ts';
 import { type WorkflowState, workflow } from '../core/types.ts';

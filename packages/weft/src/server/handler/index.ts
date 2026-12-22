@@ -11,8 +11,11 @@ import { WEFT_SCOPE_VOCABULARY } from '../../authorization-scopes.ts';
  * @module server/handler
  */
 
-import { authContextToPrincipal } from "../../embedded/backchannel/src/index.ts";
-import { errorResponse, MalformedRouteParameterError } from "../../embedded/backchannel/src/internals.ts";
+import { authContextToPrincipal } from '../../embedded/backchannel/src/index.ts';
+import {
+  errorResponse,
+  MalformedRouteParameterError,
+} from '../../embedded/backchannel/src/internals.ts';
 import type { Engine, RegistryAgnosticEngine } from '../../core/engine.ts';
 import { matchRestBinding } from './binding-dispatch.ts';
 import {

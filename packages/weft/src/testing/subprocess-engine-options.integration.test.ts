@@ -3,9 +3,12 @@ import { mkdirSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { HANG_GUARD_MILLISECONDS } from "../../test-support/embedded/testing/src/hang-guard.ts";
-import { outcomeOf, rethrow } from "../../test-support/embedded/testing/src/module-scope-scenario.ts";
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { HANG_GUARD_MILLISECONDS } from '../../test-support/embedded/testing/src/hang-guard.ts';
+import {
+  outcomeOf,
+  rethrow,
+} from '../../test-support/embedded/testing/src/module-scope-scenario.ts';
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import {
   createReadyWatcher,
   killAndReboot,

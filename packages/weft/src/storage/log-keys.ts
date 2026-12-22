@@ -6,7 +6,7 @@
  * @module storage/log-keys
  */
 
-import { encodeStorageKeyComponent } from "../embedded/storage/src/index.ts";
+import { encodeStorageKeyComponent } from '../embedded/storage/src/index.ts';
 
 /** Width a log sequence number is zero-padded to, so a prefix scan returns lines in write order. */
 const LOG_SEQUENCE_WIDTH = 16;

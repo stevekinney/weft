@@ -12,12 +12,12 @@ import {
   MemoryStorage,
   type BatchOperation,
   type ConditionalBatchCondition,
-} from "../../embedded/storage/src/index.ts";
+} from '../../embedded/storage/src/index.ts';
 import {
   restoreRealTimers,
   useFakeTimers,
   waitForCondition,
-} from "../../../test-support/embedded/testing/src/fake-timers.ts";
+} from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import { recordCancellationIntent } from '../../core/task-ledger/task-ledger-transitions.ts';
 import {
   decodeRemoteTaskRecord,

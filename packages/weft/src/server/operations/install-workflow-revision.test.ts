@@ -4,9 +4,12 @@
 
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { anonymousPrincipal, principalFromApiKey } from "../../embedded/backchannel/src/index.ts";
-import { createOperationRegistry, executeOperation } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { anonymousPrincipal, principalFromApiKey } from '../../embedded/backchannel/src/index.ts';
+import {
+  createOperationRegistry,
+  executeOperation,
+} from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { buildWorkflowContract } from '../../core/contract/build.ts';
 import { buildWorkflowRevisionManifest } from '../../core/contract/manifest.ts';
 import { Engine } from '../../core/engine.ts';

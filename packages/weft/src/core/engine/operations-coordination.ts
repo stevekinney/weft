@@ -10,6 +10,7 @@ import {
   type RunAllBranch,
   type RunAllBranchOutcome,
 } from '../engine-helpers.ts';
+import { settleBranchSleepTimerRemovals } from './branch-sleep-timers.ts';
 import type { MidOperationCommitReport } from './checkpoint-io.ts';
 import { createKeyedRaceResultEnvelope, finalizeAndUnwrap } from './deferred-consume-envelope.ts';
 import {
@@ -576,6 +577,10 @@ export async function executeRaceSubOperations(
     // the race does, so a reader told the race's operation settled finds the list without the wait.
     const clearing = settleSignalWaitClears(internals, workflowId);
     if (clearing !== undefined) await clearing;
+    // Likewise a sleep that did not win removes its stored timer, so a host that asks
+    // `nextDueAt()` once the race has settled is not told the timer is still due.
+    const removing = settleBranchSleepTimerRemovals(internals, workflowId);
+    if (removing !== undefined) await removing;
   }
 }
 

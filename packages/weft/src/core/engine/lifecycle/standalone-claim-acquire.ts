@@ -42,7 +42,7 @@
  * @module core/engine/lifecycle/standalone-claim-acquire
  */
 
-import { storageHas } from "../../../embedded/storage/src/index.ts";
+import { storageHas } from '../../../embedded/storage/src/index.ts';
 import { KEYS } from '../../../storage/keys.ts';
 import type { EngineInternals } from '../internals.ts';
 import { WorkflowClaimUnavailableError } from '../lease-errors.ts';

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { settleInlineLaunches } from '../testing/inline-launch-settle.test-support.ts';
 import { Engine } from './engine.ts';
 import type { WorkflowContext } from './types/workflow-context.ts';

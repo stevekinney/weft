@@ -10,8 +10,11 @@
  */
 import { afterEach, describe, expect, it, jest } from 'bun:test';
 
-import { type BatchOperation, MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { restoreRealTimers, useFakeTimers } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+import { type BatchOperation, MemoryStorage } from '../../embedded/storage/src/index.ts';
+import {
+  restoreRealTimers,
+  useFakeTimers,
+} from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { decode, encode } from '../codec.ts';
 import { SignalDeliveredEvent, SignalWaitingEvent } from '../events.ts';

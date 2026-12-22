@@ -42,7 +42,7 @@ import {
   storageValuesEqual,
   type BatchOperation,
   type ConditionalBatchCondition,
-} from "../../embedded/storage/src/index.ts";
+} from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import type { EngineInternals } from './internals.ts';
 import { WorkflowClaimUnavailableError } from './lease-errors.ts';

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { throwingRejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { Engine } from '../engine.ts';
 import { getNextIntervalOccurrence } from '../schedule/interval-occurrence.ts';
 import {

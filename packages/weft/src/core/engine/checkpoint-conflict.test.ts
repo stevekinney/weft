@@ -11,9 +11,16 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage, type BatchOperation, type Storage } from "../../embedded/storage/src/index.ts";
-import { createDeferred, waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
-import { rejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import {
+  MemoryStorage,
+  type BatchOperation,
+  type Storage,
+} from '../../embedded/storage/src/index.ts';
+import {
+  createDeferred,
+  waitForCondition,
+} from '../../../test-support/embedded/testing/src/fake-timers.ts';
+import { rejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { decode } from '../codec/api.ts';
 import { Engine } from '../engine.ts';
@@ -229,7 +236,7 @@ describe('checkpoint compare-and-swap loss under ownership none', () => {
   });
 
   it('settles the loser with a typed error and writes nothing (BunSQLiteStorage)', async () => {
-    const { BunSQLiteStorage } = await import("../../embedded/storage-bun-sqlite/src/index.ts");
+    const { BunSQLiteStorage } = await import('../../embedded/storage-bun-sqlite/src/index.ts');
     using storage = new BunSQLiteStorage(':memory:');
     await runRace(storage);
   });

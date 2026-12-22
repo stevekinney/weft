@@ -13,7 +13,7 @@
  */
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import type { Storage } from "../embedded/storage/src/index.ts";
+import type { Storage } from '../embedded/storage/src/index.ts';
 import { KEYS } from '../storage/keys.ts';
 import {
   collectKeys,

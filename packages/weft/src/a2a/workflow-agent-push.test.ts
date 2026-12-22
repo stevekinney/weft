@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import { Role, StreamResponse, type TaskPushNotificationConfig, TaskState } from '@a2a-js/sdk';
 import { ContentTypeNotSupportedError, RequestMalformedError } from '@a2a-js/sdk/errors';
 
-import { rejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { rejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { A2APushConfigurationConflictError } from './store-errors.ts';
 import {
   callContext,

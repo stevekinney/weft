@@ -72,7 +72,7 @@
  * @module core/engine/workflow-claim-reclaim-scan
  */
 
-import { tryDecodeStorageKeyComponent, type Storage } from "../../embedded/storage/src/index.ts";
+import { tryDecodeStorageKeyComponent, type Storage } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { decodeWorkflowState } from './validation.ts';
 

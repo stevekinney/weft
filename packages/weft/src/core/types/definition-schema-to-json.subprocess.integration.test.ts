@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'bun:test';
 
-import { spawnWithHangGuard } from "../../../test-support/embedded/testing/src/hang-guard.ts";
-import { outcomeOf, rethrow } from "../../../test-support/embedded/testing/src/module-scope-scenario.ts";
+import { spawnWithHangGuard } from '../../../test-support/embedded/testing/src/hang-guard.ts';
+import {
+  outcomeOf,
+  rethrow,
+} from '../../../test-support/embedded/testing/src/module-scope-scenario.ts';
 
 // This spawns a real process, which takes seconds on a loaded host. The scenarios below run at
 // module scope, off Bun's five-second per-test clock; each test rethrows its scenario's outcome.

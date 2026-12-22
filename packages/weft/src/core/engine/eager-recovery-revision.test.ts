@@ -5,9 +5,9 @@
  */
 import { describe, expect, it, spyOn } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
-import { rejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { waitForCondition } from '../../../test-support/embedded/testing/src/fake-timers.ts';
+import { rejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { z } from 'zod';
 import { WORKFLOW_CATALOG_KEYS } from '../../storage/catalog-keys.ts';
 import { KEYS } from '../../storage/keys.ts';

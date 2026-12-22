@@ -6,7 +6,7 @@ import {
   type FaultCode,
   type OperationFault,
   type SchemaOperationDefinition,
-} from "../../embedded/backchannel/src/index.ts";
+} from '../../embedded/backchannel/src/index.ts';
 import type { Engine } from '../../core/engine.ts';
 import {
   assertOperationEngineMethods,

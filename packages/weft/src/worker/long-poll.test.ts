@@ -1,5 +1,8 @@
-import { createDeferred, waitForCondition } from "../../test-support/embedded/testing/src/fake-timers.ts";
-import { rejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import {
+  createDeferred,
+  waitForCondition,
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
+import { rejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { afterEach, describe, expect, it, spyOn } from 'bun:test';
 import type { ActivityInterceptor } from '../core/interceptor.ts';
 import { LongPollWorker, type LongPollWorkerOptions } from './long-poll.ts';

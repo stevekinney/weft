@@ -5,8 +5,11 @@ import {
   decodeCursor,
   defineOperation,
   type Cursor,
-} from "../../embedded/backchannel/src/index.ts";
-import { invalidParamsFault, type TransportKind } from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/index.ts';
+import {
+  invalidParamsFault,
+  type TransportKind,
+} from '../../embedded/backchannel/src/internals.ts';
 import type { FleetEventEnvelope, FleetEventFeed } from '../fleet-event-feed.ts';
 import { raiseFault } from '../operation-catalog/raise-fault.ts';
 import { EVENTS_READ_EVENT_TYPES } from '../runtime/client-visible-events.ts';

@@ -1,4 +1,7 @@
-import { rejectionOf, throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import {
+  rejectionOf,
+  throwingRejectionOf,
+} from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { afterEach, describe, expect, it, spyOn } from 'bun:test';
 
 import type { ServerToWorkerMessage } from '../worker/protocol.ts';

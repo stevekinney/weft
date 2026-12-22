@@ -1,4 +1,4 @@
-import { waitForCondition } from "../../test-support/embedded/testing/src/fake-timers.ts";
+import { waitForCondition } from '../../test-support/embedded/testing/src/fake-timers.ts';
 import { settleInlineLaunches } from '../testing/inline-launch-settle.test-support.ts';
 /**
  * End-to-end crash recovery tests.
@@ -10,8 +10,11 @@ import { settleInlineLaunches } from '../testing/inline-launch-settle.test-suppo
 
 import { describe, expect, it } from 'bun:test';
 
-import { encodeStorageKeyComponent, MemoryStorage } from "../embedded/storage/src/index.ts";
-import { rejectionOf, throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { encodeStorageKeyComponent, MemoryStorage } from '../embedded/storage/src/index.ts';
+import {
+  rejectionOf,
+  throwingRejectionOf,
+} from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { KEYS as STORAGE_KEYS } from '../storage/keys.ts';
 import { encode } from './codec.ts';
 import { Engine, WorkflowTypeNotRegisteredForRecoveryError } from './engine.ts';
@@ -885,7 +888,7 @@ describe('crash recovery', () => {
   });
 
   it('resolves expired sleep immediately on resume via fast path', async () => {
-    const { MemoryStorage: TestMemoryStorage } = await import("../embedded/storage/src/index.ts");
+    const { MemoryStorage: TestMemoryStorage } = await import('../embedded/storage/src/index.ts');
 
     const storage = new TestMemoryStorage();
     let currentTime = 1000;
@@ -927,7 +930,7 @@ describe('crash recovery', () => {
   });
 
   it('post-recovery sleeps use current time, not stale checkpoint time', async () => {
-    const { MemoryStorage: TestMemoryStorage } = await import("../embedded/storage/src/index.ts");
+    const { MemoryStorage: TestMemoryStorage } = await import('../embedded/storage/src/index.ts');
 
     const storage = new TestMemoryStorage();
     let currentTime = 1000;
@@ -1381,7 +1384,7 @@ describe('crash recovery', () => {
   });
 
   it('resume uses BunSQLiteStorage as backend', async () => {
-    const { BunSQLiteStorage } = await import("../embedded/storage-bun-sqlite/src/index.ts");
+    const { BunSQLiteStorage } = await import('../embedded/storage-bun-sqlite/src/index.ts');
 
     using storage = new BunSQLiteStorage(':memory:');
 
@@ -1418,7 +1421,7 @@ describe('crash recovery', () => {
   });
 
   it('Engine.create recovers by default against durable storage and resumes a parked workflow', async () => {
-    const { BunSQLiteStorage } = await import("../embedded/storage-bun-sqlite/src/index.ts");
+    const { BunSQLiteStorage } = await import('../embedded/storage-bun-sqlite/src/index.ts');
 
     using storage = new BunSQLiteStorage(':memory:');
 
@@ -1465,7 +1468,7 @@ describe('crash recovery', () => {
   });
 
   it('Engine.create({ recover: false }) leaves a parked workflow dormant without executing its next step', async () => {
-    const { BunSQLiteStorage } = await import("../embedded/storage-bun-sqlite/src/index.ts");
+    const { BunSQLiteStorage } = await import('../embedded/storage-bun-sqlite/src/index.ts');
 
     using storage = new BunSQLiteStorage(':memory:');
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
-import { createOperationRegistry } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { createOperationRegistry } from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { AggregateDistinctKeyCapExceededError } from '../../core/aggregate-validation.ts';
 import { Engine } from '../../core/engine.ts';
 import { workflow } from '../../core/types.ts';

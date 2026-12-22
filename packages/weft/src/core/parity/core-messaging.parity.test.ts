@@ -1,4 +1,4 @@
-import { awakeTurns } from "../../../test-support/embedded/testing/src/wait-until.ts";
+import { awakeTurns } from '../../../test-support/embedded/testing/src/wait-until.ts';
 import { afterEach, describe, expect, it } from 'bun:test';
 import { settleInlineLaunches } from '../../testing/inline-launch-settle.test-support.ts';
 import { TestEngine } from '../../testing/test-engine.ts';

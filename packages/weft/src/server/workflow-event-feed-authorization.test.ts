@@ -1,3 +1,4 @@
+import { bunServerHost } from '@lostgradient/weft/bun';
 /**
  * Selector-specific authorization of the two workflow event feeds (COR-1466).
  *
@@ -12,8 +13,8 @@
 
 import { afterEach, describe, expect, it, spyOn } from 'bun:test';
 
-import { type AuthorizationScope, principalFromApiKey } from "../embedded/backchannel/src/index.ts";
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+import { type AuthorizationScope, principalFromApiKey } from '../embedded/backchannel/src/index.ts';
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
 import { Engine } from '../core/engine.ts';
 import { workflow, type WorkflowContext } from '../core/types.ts';
 import { serve, type WeftServer } from './index.ts';
@@ -64,6 +65,7 @@ describe('workflow event feeds authorize by selector', () => {
     const warningSpy = spyOn(console, 'warn').mockImplementation(() => {});
     try {
       server = serve({
+        host: bunServerHost,
         engine,
         port: 0,
         publicOrigin: 'http://localhost',

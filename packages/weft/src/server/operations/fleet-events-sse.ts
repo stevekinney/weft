@@ -8,7 +8,7 @@ import {
   createReplayAwareClosableIterable,
   decodeCursor,
   defineOperation,
-} from "../../embedded/backchannel/src/index.ts";
+} from '../../embedded/backchannel/src/index.ts';
 import {
   type ConnectionLease,
   type UnknownRestBinding,
@@ -20,7 +20,7 @@ import {
   requireServerSentEventsAccept,
   shapeServerSentEventsFault,
   SSE_RESPONSE_HEADERS,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import type { FleetEventEnvelope, FleetEventFeed } from '../fleet-event-feed.ts';
 import { EVENTS_READ_EVENT_TYPES } from '../runtime/client-visible-events.ts';
 import { weftFaultPolicy } from '../weft-fault-policy.ts';

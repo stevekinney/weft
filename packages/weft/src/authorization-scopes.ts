@@ -1,4 +1,4 @@
-import { createScopeVocabulary } from "./embedded/backchannel/src/index.ts";
+import { createScopeVocabulary } from './embedded/backchannel/src/index.ts';
 
 /**
  * All authorization scopes recognized by the runtime. Full-word, colon-separated,

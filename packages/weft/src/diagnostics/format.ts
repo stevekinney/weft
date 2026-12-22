@@ -103,6 +103,53 @@ function appendDatabaseSection(lines: string[], database: DiagnosticReport['data
   lines.push(`  Fragmentation: ${database.fragmentationPercent}%`);
 }
 
+function appendSchemaVersionsSection(
+  lines: string[],
+  schemaVersions: DiagnosticReport['schemaVersions'],
+): void {
+  lines.push('');
+  lines.push(color.bold('Schema versions:'));
+  lines.push(
+    `  Store stamp: ${schemaVersions.storeStamp ?? 'none'} (supported: ${schemaVersions.supported.persistedData})`,
+  );
+  const checkpoints = Object.entries(schemaVersions.checkpointsBySchemaVersion);
+  lines.push(
+    `  Checkpoints by schema (supported: ${schemaVersions.supported.checkpoint}): ${
+      checkpoints.length === 0
+        ? 'none'
+        : checkpoints.map(([version, count]) => `${version}: ${count}`).join(', ')
+    }`,
+  );
+  const history = Object.entries(schemaVersions.historyBySchemaVersion);
+  lines.push(
+    `  Checkpoint history by schema: ${
+      history.length === 0
+        ? 'none'
+        : history.map(([version, count]) => `${version}: ${count}`).join(', ')
+    }`,
+  );
+  lines.push(`  Compatible: ${schemaVersions.compatible ? 'yes' : 'NO'}`);
+  for (const mismatch of schemaVersions.mismatches) lines.push(`  ! ${mismatch}`);
+}
+
+function appendSupportSection(
+  lines: string[],
+  ownership: DiagnosticReport['ownership'],
+  support: DiagnosticReport['support'],
+): void {
+  lines.push('');
+  lines.push(color.bold('Ownership and support:'));
+  lines.push(`  Recorded ownership mode: ${ownership.recordedMode ?? 'none recorded'}`);
+  lines.push(`  Storage reports conditionalBatch: ${ownership.conditionalBatch ? 'yes' : 'no'}`);
+  lines.push(
+    `  Support: ${support.status} (${support.configuration}${
+      support.storageAdapter === null ? '' : `, ${support.storageAdapter}`
+    })`,
+  );
+  if (support.note !== null) lines.push(`  ! ${support.note}`);
+  if (support.rerun !== null) lines.push(`  Gate: ${support.rerun}`);
+}
+
 function appendWorkflowsSection(lines: string[], workflows: DiagnosticReport['workflows']): void {
   lines.push('');
   lines.push(color.bold('Workflows:'));
@@ -179,6 +226,8 @@ function appendRecommendationsSection(
 export function formatDiagnosticReport(report: DiagnosticReport): string {
   const lines: string[] = [];
   appendDatabaseSection(lines, report.database);
+  appendSchemaVersionsSection(lines, report.schemaVersions);
+  appendSupportSection(lines, report.ownership, report.support);
   appendWorkflowsSection(lines, report.workflows);
   appendActivitiesSection(lines, report.queues);
   appendRecommendationsSection(lines, report.recommendations);

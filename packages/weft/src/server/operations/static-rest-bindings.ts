@@ -2,7 +2,7 @@
 import {
   type UnknownRestBinding,
   getPrincipalRestBinding,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import { activateWorkflowRevisionRestBinding } from './activate-workflow-revision.ts';
 import { addWorkflowTagsRestBinding } from './add-workflow-tags.ts';
 import { aggregateWorkflowsRestBinding } from './aggregate-workflows.ts';

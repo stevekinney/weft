@@ -11,8 +11,8 @@ import {
   advanceTimersByTime,
   restoreRealTimers,
   useFakeTimers,
-} from "../../test-support/embedded/testing/src/fake-timers.ts";
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { WaitBudgetElapsedError } from './application-primitive-abort.ts';
 import { ApplicationDeliveryValidationError } from './outbox-guards.ts';
 import {

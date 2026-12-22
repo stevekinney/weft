@@ -5,8 +5,8 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage, type ScanOptions } from "../../embedded/storage/src/index.ts";
-import { quietFor, waitUntil } from "../../../test-support/embedded/testing/src/wait-until.ts";
+import { MemoryStorage, type ScanOptions } from '../../embedded/storage/src/index.ts';
+import { quietFor, waitUntil } from '../../../test-support/embedded/testing/src/wait-until.ts';
 import { Engine } from './index.ts';
 
 /** A storage whose deadline scan can be held at its first read, and that notices use after close. */

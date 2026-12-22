@@ -6,7 +6,10 @@ import { WEFT_SCOPE_VOCABULARY } from '../../authorization-scopes.ts';
 
 import { describe, expect, it } from 'bun:test';
 
-import { createRateLimiter, principalFromUnauthenticatedLocal } from "../../embedded/backchannel/src/index.ts";
+import {
+  createRateLimiter,
+  principalFromUnauthenticatedLocal,
+} from '../../embedded/backchannel/src/index.ts';
 import { authenticateRequest, gateRequest } from './request-gate.ts';
 import { minimalServerContext } from './server-context.test-support.ts';
 

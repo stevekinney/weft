@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { AgentCard, verifyAgentCardSignature } from '@a2a-js/sdk';
 
-import { canonicalJson } from "../embedded/backchannel/src/internals.ts";
+import { canonicalJson } from '../embedded/backchannel/src/internals.ts';
 import {
   agentCardFixture,
   CARD_URL,

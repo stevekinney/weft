@@ -20,9 +20,12 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { encodeStorageKeyComponent } from "../../embedded/storage/src/index.ts";
-import { waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
-import { rejectionOf, throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { encodeStorageKeyComponent } from '../../embedded/storage/src/index.ts';
+import { waitForCondition } from '../../../test-support/embedded/testing/src/fake-timers.ts';
+import {
+  rejectionOf,
+  throwingRejectionOf,
+} from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { encode } from '../codec.ts';
 import type { WorkflowContext } from '../types.ts';
 import { activity, workflow } from '../types.ts';

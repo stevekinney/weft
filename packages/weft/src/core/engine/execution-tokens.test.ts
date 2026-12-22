@@ -1,6 +1,6 @@
 import { describe, expect, it, mock } from 'bun:test';
 
-import { waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+import { waitForCondition } from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { encode } from '../codec.ts';
 import type { RemoteActivityBroker, RemoteActivityTaskRequest } from '../remote-activity-broker.ts';

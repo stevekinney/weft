@@ -1,5 +1,5 @@
-import { defineOperation } from "../../embedded/backchannel/src/index.ts";
-import { createOperationRegistry } from "../../embedded/backchannel/src/internals.ts";
+import { defineOperation } from '../../embedded/backchannel/src/index.ts';
+import { createOperationRegistry } from '../../embedded/backchannel/src/internals.ts';
 import { z } from 'zod';
 import { catalogWorkflow } from './workflow-adapter.ts';
 const base = {

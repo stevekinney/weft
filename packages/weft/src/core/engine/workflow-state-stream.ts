@@ -2,7 +2,7 @@ import {
   type ScanOptions,
   encodeStorageKeyComponent,
   tryDecodeStorageKeyComponent,
-} from "../../embedded/storage/src/index.ts";
+} from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { failureCategorySearchValues, isFailureCategory } from '../failure-categories.ts';
 import { encodeAttributeValue, searchAttributeName } from '../search-attributes.ts';

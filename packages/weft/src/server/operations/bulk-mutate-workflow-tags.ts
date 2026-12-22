@@ -1,4 +1,7 @@
-import { invalidParamsFault, type UnknownRestBinding } from "../../embedded/backchannel/src/internals.ts";
+import {
+  invalidParamsFault,
+  type UnknownRestBinding,
+} from '../../embedded/backchannel/src/internals.ts';
 import { z } from 'zod';
 import { bulkTagOutputSchema } from './bulk-output-schemas.ts';
 import {
@@ -8,7 +11,7 @@ import {
   readOptionalJsonBody,
 } from './operation-helpers.ts';
 
-import { defineOperation } from "../../embedded/backchannel/src/index.ts";
+import { defineOperation } from '../../embedded/backchannel/src/index.ts';
 import { BulkOperationConfirmationError, type Engine } from '../../core/engine.ts';
 import { coerceStartWorkflowTags } from '../../core/start-workflow-validation.ts';
 import type {

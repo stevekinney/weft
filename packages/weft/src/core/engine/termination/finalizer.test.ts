@@ -15,8 +15,8 @@ import {
   advanceTimersByTime,
   restoreRealTimers,
   useFakeTimers,
-} from "../../../../test-support/embedded/testing/src/fake-timers.ts";
-import { rejectionOf } from "../../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+} from '../../../../test-support/embedded/testing/src/fake-timers.ts';
+import { rejectionOf } from '../../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { KEYS } from '../../../storage/keys.ts';
 import { ActivityRegistry } from '../../activity-registry.ts';
 import { decode, encode } from '../../codec.ts';

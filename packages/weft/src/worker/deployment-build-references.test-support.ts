@@ -4,7 +4,7 @@
  * entries with an execution requirement. Records are written the way the engine writes them, but
  * directly, so a test does not need a live engine to place work on a build.
  */
-import { type Storage } from "../embedded/storage/src/index.ts";
+import { type Storage } from '../embedded/storage/src/index.ts';
 import { encode } from '../core/codec/index.ts';
 import { encodeRemoteTaskRecord } from '../core/task-ledger/task-ledger-codec.ts';
 import { taskLedgerKey } from '../core/task-ledger/task-ledger-keys.ts';

@@ -2,7 +2,7 @@ import {
   storageConditionalBatch,
   type BatchOperation,
   type ConditionalBatchCondition,
-} from "../../../embedded/storage/src/index.ts";
+} from '../../../embedded/storage/src/index.ts';
 import { KEYS } from '../../../storage/keys.ts';
 import { currentExecutionAttempt, type RunIdentity } from '../execution-attempts.ts';
 import type { EngineInternals } from '../internals.ts';

@@ -4,7 +4,7 @@
  * have started a run, wherever the cadence stands; run now answers with its own run, never with a
  * run it dequeued on the way. Every test drives the engine's injected clock; nothing waits.
  */
-import { MemoryStorage, type Storage } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage, type Storage } from '../../embedded/storage/src/index.ts';
 import { afterEach, describe, expect, it } from 'bun:test';
 
 import { KEYS } from '../../storage/keys.ts';

@@ -1,4 +1,4 @@
-import type { Storage as WeftStorage } from "../../embedded/storage/src/index.ts";
+import type { Storage as WeftStorage } from '../../embedded/storage/src/index.ts';
 import {
   CURRENT_PERSISTED_DATA_SCHEMA_VERSION,
   PERSISTED_DATA_SCHEMA_VERSION_KEY,
@@ -6,7 +6,19 @@ import {
 } from '../persisted-data-incompatible-error.ts';
 
 const SCHEMA_VERSION_PATTERN = /^(?:0|[1-9]\d*)$/;
-const USER_DATA_PREFIXES = ['wf:', 'op:', 'schedule:', 'ev:', 'sig:', 'upd:', 'idx:'] as const;
+/**
+ * The key prefixes that mark a store as holding user data. A store with any of them and no schema
+ * stamp is refused, and `weft doctor` reports the same condition from this one list.
+ */
+export const USER_DATA_PREFIXES = [
+  'wf:',
+  'op:',
+  'schedule:',
+  'ev:',
+  'sig:',
+  'upd:',
+  'idx:',
+] as const;
 
 /**
  * Read the persisted-data schema-version sentinel and throw

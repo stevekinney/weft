@@ -1,4 +1,4 @@
-import type { ConditionalBatchCondition } from "../../embedded/storage/src/index.ts";
+import type { ConditionalBatchCondition } from '../../embedded/storage/src/index.ts';
 import type { ScheduleState } from '../types.ts';
 import type { EngineInternals } from './internals.ts';
 import { ScheduleStaleRevisionError } from './schedule-stale-revision-error.ts';

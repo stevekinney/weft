@@ -1,4 +1,5 @@
 import { ScheduleSkippedEvent } from '../events.ts';
+import { mintWorkflowId } from '../start-workflow-validation.ts';
 import type { ScheduleState } from '../types.ts';
 import type { EngineInternals } from './internals.ts';
 import { startUnderScheduleRead } from './schedule-conditioned-start.ts';
@@ -22,7 +23,7 @@ export async function applyBlockedScheduleOccurrence(
   commit: OccurrenceCommit,
 ): Promise<ScheduleState> {
   if (!hasActiveWorkflow) {
-    return startScheduleRunInOccupiedSlot(state, callbacks, occurrence, manual, commit);
+    return startScheduleRunInOccupiedSlot(internals, state, callbacks, occurrence, manual, commit);
   }
 
   if (state.overlap === 'cancel-running') {
@@ -31,6 +32,7 @@ export async function applyBlockedScheduleOccurrence(
       await callbacks.cancelWorkflow(state.currentWorkflowId);
     }
     return startScheduleRunInOccupiedSlot(
+      internals,
       clearScheduleCurrentWorkflow(state),
       callbacks,
       occurrence,
@@ -45,7 +47,7 @@ export async function applyBlockedScheduleOccurrence(
       queuedRuns: [
         ...state.queuedRuns,
         {
-          workflowId: crypto.randomUUID(),
+          workflowId: mintWorkflowId(internals.options.generateWorkflowId),
           queuedAt: internals.options.getNow(),
           ...(occurrence !== undefined && { occurrence }),
           ...(manual === true && { manual }),
@@ -83,13 +85,14 @@ export async function applyBlockedScheduleOccurrence(
 }
 
 async function startScheduleRunInOccupiedSlot(
+  internals: EngineInternals,
   state: ScheduleState,
   callbacks: Pick<ScheduleOverlapCallbacks, 'startScheduledRun'>,
   occurrence: number | undefined,
   manual: true | undefined,
   commit: OccurrenceCommit,
 ): Promise<ScheduleState> {
-  const workflowId = crypto.randomUUID();
+  const workflowId = mintWorkflowId(internals.options.generateWorkflowId);
   const stateAfterStart: ScheduleState = { ...state, currentWorkflowId: workflowId };
   const options: ScheduledRunStartOptions = {
     workflowId,

@@ -4,9 +4,9 @@
 
 import { describe, expect, it } from 'bun:test';
 
-import { type OperationFault, defineOperation } from "../../embedded/backchannel/src/index.ts";
-import { createOperationRegistry } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { type OperationFault, defineOperation } from '../../embedded/backchannel/src/index.ts';
+import { createOperationRegistry } from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { Engine } from '../../core/engine.ts';
 import { EventLog } from '../../core/event-log.ts';
 import { type WorkflowContext, workflow } from '../../core/types.ts';

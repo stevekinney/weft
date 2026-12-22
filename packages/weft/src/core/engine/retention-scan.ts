@@ -1,4 +1,4 @@
-import { tryDecodeStorageKeyComponent } from "../../embedded/storage/src/index.ts";
+import { tryDecodeStorageKeyComponent } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import type { NormalizedRetentionPolicy, WorkflowState } from '../types.ts';
 import { EngineDisposedError } from './errors.ts';
@@ -10,7 +10,7 @@ import {
 } from './registration.ts';
 import { decodeWorkflowState, isTerminalWorkflowStatus } from './validation.ts';
 
-function getMinimumRetentionMs(internals: EngineInternals): number | null {
+export function getMinimumRetentionMs(internals: EngineInternals): number | null {
   let minimumRetentionMs: number | null = null;
 
   const considerRetentionPolicy = (policy: NormalizedRetentionPolicy | null | undefined): void => {

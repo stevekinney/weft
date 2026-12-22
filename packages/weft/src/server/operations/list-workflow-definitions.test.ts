@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 import { z } from 'zod';
 
-import { principalFromApiKey } from "../../embedded/backchannel/src/index.ts";
+import { principalFromApiKey } from '../../embedded/backchannel/src/index.ts';
 import {
   createOperationRegistry,
   executeOperation,
   generateOpenApiDocument,
   generateOpenRpcDocument,
-} from "../../embedded/backchannel/src/internals.ts";
-import { waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
-import { throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+} from '../../embedded/backchannel/src/internals.ts';
+import { waitForCondition } from '../../../test-support/embedded/testing/src/fake-timers.ts';
+import { throwingRejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { removeWorkflowRevision } from '../../core/engine/catalog-removal.ts';
 import { deriveWorkflowDefinitionRevision } from '../../core/engine/definition-revision.ts';
 import { listWorkflowSources } from '../../core/engine/source-listing.ts';

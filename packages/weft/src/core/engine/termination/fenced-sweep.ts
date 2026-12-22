@@ -1,4 +1,8 @@
-import { storageHas, storageKeys, type BatchOperation } from "../../../embedded/storage/src/index.ts";
+import {
+  storageHas,
+  storageKeys,
+  type BatchOperation,
+} from '../../../embedded/storage/src/index.ts';
 import { KEYS } from '../../../storage/keys.ts';
 import type { EngineInternals } from '../internals.ts';
 import { deleteKeysInGuardedChunks } from './terminal-fence.ts';

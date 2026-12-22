@@ -1,4 +1,4 @@
-import { storageHas } from "../../embedded/storage/src/index.ts";
+import { storageHas } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { assertScopedBulkWorkflowFilter } from '../bulk-workflow-filter.ts';
 import type {

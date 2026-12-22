@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, spyOn } from 'bun:test';
 
-import type { FaultCode, OperationFault } from "../../embedded/backchannel/src/index.ts";
+import type { FaultCode, OperationFault } from '../../embedded/backchannel/src/index.ts';
 import { raiseFault } from './raise-fault.ts';
 
 const originalNodeEnvironment = Bun.env['NODE_ENV'];

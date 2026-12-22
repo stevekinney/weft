@@ -1,6 +1,6 @@
 import { describe, expect, it, spyOn } from 'bun:test';
 
-import type { JsonRpcWebSocketSession } from "../embedded/backchannel/src/internals.ts";
+import type { JsonRpcWebSocketSession } from '../embedded/backchannel/src/internals.ts';
 import {
   closeJsonRpcSessionsForShutdown,
   openJsonRpcWebSocketSession,
@@ -42,7 +42,7 @@ describe('json-rpc websocket runtime helpers', () => {
   it('attaches a session, uses the websocket emitter, and tracks the active session', async () => {
     const { ws, sent } = createWebSocket();
     const activeSessions = new Set<JsonRpcWebSocketSession>();
-    const jsonRpcModule = await import("../embedded/backchannel/src/internals.ts");
+    const jsonRpcModule = await import('../embedded/backchannel/src/internals.ts');
     const session: JsonRpcWebSocketSession = {
       async handleMessage() {},
       async close() {},
@@ -78,7 +78,7 @@ describe('json-rpc websocket runtime helpers', () => {
     const { ws, closeCalls } = createWebSocket();
     const activeSessions = new Set<JsonRpcWebSocketSession>();
     const errorSpy = spyOn(console, 'error').mockImplementation(() => {});
-    const jsonRpcModule = await import("../embedded/backchannel/src/internals.ts");
+    const jsonRpcModule = await import('../embedded/backchannel/src/internals.ts');
     const createJsonRpcWebSocketSessionSpy = spyOn(
       jsonRpcModule,
       'createJsonRpcWebSocketSession',

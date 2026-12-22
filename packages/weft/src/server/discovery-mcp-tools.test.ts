@@ -14,14 +14,14 @@ import { describe, expect, it } from 'bun:test';
 import { z } from 'zod';
 import { createWeftDiscoverDocument } from './weft-documents.ts';
 
-import { defineOperation } from "../embedded/backchannel/src/index.ts";
+import { defineOperation } from '../embedded/backchannel/src/index.ts';
 import {
   createOperationRegistry,
   type JsonRpcWebSocketSession,
   type OperationRegistry,
   runStdioSession,
-} from "../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+} from '../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
 import { Engine } from '../core/engine.ts';
 import { workflow } from '../core/types.ts';
 import { VERSION } from '../version.ts';

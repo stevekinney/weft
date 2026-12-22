@@ -8,7 +8,7 @@
  * @module service-worker/scheduler
  */
 
-import type { Storage } from "../embedded/storage/src/index.ts";
+import type { Storage } from '../embedded/storage/src/index.ts';
 import { decode } from '../core/codec.ts';
 import { buildTimerBatchOperations } from '../core/scheduler.ts';
 import type { TimerEntry } from '../core/types.ts';

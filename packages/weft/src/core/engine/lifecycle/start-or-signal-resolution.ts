@@ -1,4 +1,4 @@
-import { storageHas } from "../../../embedded/storage/src/index.ts";
+import { storageHas } from '../../../embedded/storage/src/index.ts';
 import { sleep } from '../../../runtime/portable.ts';
 import { KEYS } from '../../../storage/keys.ts';
 import { decode } from '../../codec.ts';

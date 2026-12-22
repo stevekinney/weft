@@ -4,7 +4,7 @@ import {
   storageKeys,
   type BatchOperation,
   type Storage as WeftStorage,
-} from "../../embedded/storage/src/index.ts";
+} from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { decode } from '../codec.ts';
 import { buildIndexOperations } from '../search-attributes.ts';

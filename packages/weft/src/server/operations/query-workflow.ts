@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
-import { type OperationFault, defineOperation } from "../../embedded/backchannel/src/index.ts";
+import { type OperationFault, defineOperation } from '../../embedded/backchannel/src/index.ts';
 import {
   type UnknownRestBinding,
   invalidParamsFault,
   readRestTextBody,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import { standardSchemaValidationFault } from '../standard-schema-validation-fault.ts';
 import { assertOperationEngineMethods, undeclaredMessageFault } from './operation-helpers.ts';
 

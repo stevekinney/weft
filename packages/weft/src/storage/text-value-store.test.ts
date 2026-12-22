@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { textValueStore } from "../embedded/storage/src/index.ts";
+import { textValueStore } from '../embedded/storage/src/index.ts';
 import { storageBackends, teardown } from '../testing/storage-backends.test-support.ts';
 
 for (const backend of storageBackends) {

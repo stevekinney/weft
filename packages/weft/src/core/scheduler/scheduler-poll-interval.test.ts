@@ -1,7 +1,10 @@
 import { describe, expect, it, jest, spyOn } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { advanceTimersByTime, useFakeTimers } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import {
+  advanceTimersByTime,
+  useFakeTimers,
+} from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import { Scheduler } from './scheduler-class.ts';
 
 function createScheduler(pollIntervalMs: number): Scheduler {

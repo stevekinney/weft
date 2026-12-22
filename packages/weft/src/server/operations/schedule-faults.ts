@@ -1,5 +1,5 @@
-import type { OperationFault } from "../../embedded/backchannel/src/index.ts";
-import { invalidParamsFault } from "../../embedded/backchannel/src/internals.ts";
+import type { OperationFault } from '../../embedded/backchannel/src/index.ts';
+import { invalidParamsFault } from '../../embedded/backchannel/src/internals.ts';
 import { DynamicWorkflowSourceUnavailableError } from '../../core/engine/dynamic-source-errors.ts';
 import { ScheduleOccurrenceNotNextError } from '../../core/engine/schedule-occurrence-not-next-error.ts';
 import { ScheduleStaleRevisionError } from '../../core/engine/schedule-stale-revision-error.ts';

@@ -12,7 +12,7 @@ import {
   isFaultCode,
   staleRevisionFault,
   type OperationFault,
-} from "../embedded/backchannel/src/index.ts";
+} from '../embedded/backchannel/src/index.ts';
 import {
   assertFiniteFaultData,
   buildErrorResponses,
@@ -24,7 +24,7 @@ import {
   faultToJsonRpcError,
   generateOpenRpcDocument,
   shapeOperationFaultAsJson,
-} from "../embedded/backchannel/src/internals.ts";
+} from '../embedded/backchannel/src/internals.ts';
 import { failureCategoryForFaultCode } from '../core/fault-code.ts';
 import type { FailureCategory } from '../core/types/identity.ts';
 import { isRecord } from './protocol.test-support.ts';

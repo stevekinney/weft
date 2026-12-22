@@ -1,5 +1,6 @@
 import type { ContextOperationRequest } from '../context.ts';
 import { SignalDeliveredEvent } from '../events.ts';
+import { armBranchSleepTimer } from './branch-sleep-timers.ts';
 import { createDeferredConsumeEnvelope } from './deferred-consume-envelope.ts';
 import type { SideEffectHold } from './held-side-effects.ts';
 import type { EngineInternals } from './internals.ts';
@@ -40,27 +41,24 @@ export function nextSleepTimerDelayMs(scheduledFireAt: number, now: number): num
 }
 
 /**
- * Abortable in-process `sleep` branch for `ctx.race` / `ctx.all`.
+ * Abortable `sleep` branch for `ctx.race` / `ctx.all`.
  *
- * Unlike a top-level `ctx.sleep` (which arms a durable timer and parks the whole
- * generator), a sleep branch inside a coordination operation is a TRANSIENT
- * in-process wait: the coordination operation as a whole is the durable unit, and
- * on replay the cached winner short-circuits before any branch re-runs. So this
- * must NOT touch `internals.scheduler` (a durable timer write would corrupt the
- * timer index) — it waits with a plain timer that the race's AbortController can
- * cancel when another branch wins.
+ * The coordination operation as a whole is the durable unit: on replay the
+ * cached winner short-circuits before any branch re-runs. The branch's deadline
+ * is still stored as a durable `sleep` timer ({@link armBranchSleepTimer}), so a
+ * host that wakes the engine only from `engine.nextDueAt()` wakes for it,
+ * `runMaintenance()` at that time settles the branch, and the timer outlives an
+ * eviction while the run is parked. The branch removes its timer when it settles
+ * any way but engine disposal, so a lost race leaves nothing due.
  *
+ * Alongside the stored timer the branch keeps an in-process timer, so an engine
+ * that runs its own timers settles it exactly as before, whichever fires first.
  * The deadline is the operation's deterministic `scheduledFireAt`, compared
  * against the engine clock (`internals.options.getNow()`), not wall-clock
  * `Date.now()`, so a clock-overriding deployment stays consistent. The remaining
  * delay is recomputed against that absolute deadline on every chunk, which both
  * chunks delays beyond {@link MAX_TIMER_DELAY_MS} (so a multi-day sleep does not
  * overflow `setTimeout` and fire instantly) and self-corrects for timer drift.
- *
- * Note: because the timer is a real event-loop timer, a long sleep that WINS its
- * race is not driven by a virtual-clock `advanceTime`; tests should use short
- * real durations for sleep-wins paths (sleep-loses paths need no timing — the
- * abort fires).
  *
  * The timer also observes the engine abort signal so a long sleep branch does
  * not outlive engine disposal. `ctx.all` does not abort siblings (it has no
@@ -70,6 +68,7 @@ export function nextSleepTimerDelayMs(scheduledFireAt: number, now: number): num
  */
 export function executeSleepSubOperation(
   internals: EngineInternals,
+  workflowId: string,
   operation: Extract<ContextOperationRequest, { type: 'sleep' }>,
   signal?: AbortSignal,
 ): Promise<void> {
@@ -87,17 +86,36 @@ export function executeSleepSubOperation(
 
   return new Promise<void>((resolve, reject) => {
     let timer: ReturnType<typeof setTimeout>;
+    let settled = false;
 
     const cleanup = () => {
       signal?.removeEventListener('abort', onAbort);
       engineAbort.removeEventListener('abort', onAbort);
     };
 
-    const onAbort = () => {
+    // Every exit releases the stored timer, keeping it only when the engine is shutting down:
+    // then the wait is still outstanding durably, and the next engine's replay re-arms it.
+    const settle = (outcome: () => void) => {
+      if (settled) return;
+      settled = true;
       clearTimeout(timer);
       cleanup();
-      reject(signal?.reason ?? engineAbort.reason ?? new Error('aborted'));
+      storedTimer.release(engineAbort.aborted);
+      outcome();
     };
+
+    const wake = () => {
+      settle(resolve);
+    };
+
+    const onAbort = () => {
+      settle(() => reject(signal?.reason ?? engineAbort.reason ?? new Error('aborted')));
+    };
+
+    const storedTimer = armBranchSleepTimer(internals, workflowId, operation, wake);
+    storedTimer.written.catch((error: unknown) => {
+      settle(() => reject(error));
+    });
 
     const arm = () => {
       const remainingMs = nextSleepTimerDelayMs(
@@ -105,8 +123,7 @@ export function executeSleepSubOperation(
         internals.options.getNow(),
       );
       if (remainingMs === 0) {
-        cleanup();
-        resolve();
+        wake();
         return;
       }
       // Chunk delays beyond the host timer ceiling; re-arm against the absolute

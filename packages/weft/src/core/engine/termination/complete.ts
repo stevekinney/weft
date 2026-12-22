@@ -1,5 +1,5 @@
 /* eslint-disable max-lines -- terminal orchestration keeps the complete state machine together. */
-import type { BatchOperation } from "../../../embedded/storage/src/index.ts";
+import type { BatchOperation } from '../../../embedded/storage/src/index.ts';
 import { KEYS } from '../../../storage/keys.ts';
 import { decode, encode } from '../../codec.ts';
 import { errorCodeOf } from '../../error-code-of.ts';
@@ -21,6 +21,7 @@ import type {
   WorkflowState,
   WorkflowTimelineEntry,
 } from '../../types.ts';
+import { upstreamFailureOf } from '../../upstream-http-failure.ts';
 import {
   buildRetainedTerminalSearchAttributes,
   buildTerminalWorkflowIndexOperations,
@@ -78,6 +79,7 @@ import {
   buildCompletedWorkflowState,
   terminalCommitterStamp,
 } from './completion-operations.ts';
+import { beginFailureTeardown, type FailureTeardown } from './failure-teardown.ts';
 import {
   cancellationOutcomeFromRefusal,
   captureTerminatedRun,
@@ -145,6 +147,7 @@ export async function terminateWorkflow(
   reason?: TerminationReason,
   historyRetry = 0,
   historyRunIdentity?: FileWorkflowRunIdentity,
+  preparedClaimEpoch?: Uint8Array,
 ): Promise<CancelWorkflowResult> {
   const terminatedRun = captureTerminatedRun(internals, workflowId);
   const inFlightActivityTurn = captureInFlightActivityTurn(internals, workflowId);
@@ -187,7 +190,7 @@ export async function terminateWorkflow(
           ...(terminalCleanupToken !== undefined ? { terminalCleanupToken } : {}),
           ...terminalCommitterStamp(internals),
         },
-        'external-terminal',
+        preparedClaimEpoch === undefined ? 'external-terminal' : 'self',
         {
           allowedStatuses: FORCIBLY_TERMINABLE_STATUSES,
           ...(capturedHistoryRunIdentity === undefined
@@ -196,17 +199,20 @@ export async function terminateWorkflow(
                 expectedWorkflowExecutionToken:
                   capturedHistoryRunIdentity.workflowExecutionToken ?? null,
               }),
-          ...(fileWorkflowHistory === undefined
-            ? {}
-            : {
-                extraConditions: [
+          extraConditions: [
+            ...(preparedClaimEpoch === undefined
+              ? []
+              : [{ key: KEYS.workflowOwnerEpoch(workflowId), expectedValue: preparedClaimEpoch }]),
+            ...(fileWorkflowHistory === undefined
+              ? []
+              : [
                   fileWorkflowHistory.condition(),
                   sameRunCondition(workflowId, {
                     generation: fileWorkflowHistory.identity.generation,
                     holderMarker: null,
                   }),
-                ],
-              }),
+                ]),
+          ],
           buildAdditionalOperations: (_previousState, updatedAt) => {
             finalizePendingTimelineEntry(
               internals,
@@ -258,6 +264,7 @@ export async function terminateWorkflow(
           reason,
           historyRetry + 1,
           capturedHistoryRunIdentity,
+          preparedClaimEpoch,
         );
       }
       throw error;
@@ -605,6 +612,32 @@ export async function failWorkflow(
   failureCategory: FailureCategory = 'system',
   failureOrigin: FailureOrigin = 'execution',
 ): Promise<void> {
+  // Registered before the write that makes `failed` readable: a retry waits for it to end.
+  const teardown = beginFailureTeardown(internals, workflowId);
+  try {
+    await commitFailureAndTearDown(
+      internals,
+      workflowId,
+      error,
+      callbacks,
+      failureCategory,
+      failureOrigin,
+      teardown,
+    );
+  } finally {
+    teardown.end();
+  }
+}
+
+async function commitFailureAndTearDown(
+  internals: EngineInternals,
+  workflowId: string,
+  error: Error,
+  callbacks: TerminationCallbacks,
+  failureCategory: FailureCategory,
+  failureOrigin: FailureOrigin,
+  teardown: FailureTeardown,
+): Promise<void> {
   // Captured before the first await: see `staleFailureGuard`.
   const skipCommitIf = staleFailureGuard(internals, workflowId, failureOrigin);
   const attributeBytes = await internals.storage.get(KEYS.attribute(workflowId));
@@ -630,6 +663,8 @@ export async function failWorkflow(
   // timeline entry this write finalizes as `failed` below, so the two always agree.
   const errorCode = errorCodeOf(error);
   if (errorCode !== undefined) stateUpdate.errorCode = errorCode;
+  const upstreamFailure = upstreamFailureOf(error);
+  if (upstreamFailure !== undefined) stateUpdate.upstreamFailure = upstreamFailure;
   const failedStep = failedStepOf(internals.pendingTimelineEntries.get(workflowId)?.entry);
   if (failedStep !== undefined) stateUpdate.failedStep = failedStep;
   if (terminalCleanupToken !== undefined) {
@@ -693,13 +728,9 @@ export async function failWorkflow(
   // A superseded run touches neither the attribute record nor the deadline timer.
   await cleanupAttributeIndex(internals, workflowId, attributes, fenced);
   const deadline = [`deadline:${workflowId}`];
-  cancelRunTimers(
-    internals,
-    workflowId,
-    fence,
-    isSuperseded,
-    deadline,
-    callbacks.swallowPromiseRejection,
+  // The cancel is not awaited here, but it can still land on the retried run's deadline: tracked.
+  cancelRunTimers(internals, workflowId, fence, isSuperseded, deadline, (cancel) =>
+    teardown.track(callbacks.swallowPromiseRejection(cancel)),
   );
   // Keep engine-managed terminal attributes queryable after the cleanup above.
   await writeRetainedTerminalSearchAttributes(workflowId, retainedAttributes, fenced);

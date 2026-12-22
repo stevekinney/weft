@@ -31,9 +31,9 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
-import { awakeTurns } from "../../../test-support/embedded/testing/src/wait-until.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { throwingRejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
+import { awakeTurns } from '../../../test-support/embedded/testing/src/wait-until.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { deserializeCheckpoint, serializeCheckpoint } from '../checkpoint.ts';
 import type { ContextOperationRequest } from '../context.ts';

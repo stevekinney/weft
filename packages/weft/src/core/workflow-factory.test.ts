@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { rejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { rejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { UndeclaredWorkflowMessageError } from './engine/declared-messages.ts';
 import { ActivityResolutionError } from './engine/errors.ts';
 import { ENGINE_WAIT_FOR_SIGNAL_WAITER_FOR_TESTING, Engine } from './engine/index.ts';

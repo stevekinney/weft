@@ -1,10 +1,13 @@
-import { type AuthorizationScope, principalFromApiKey } from "../../embedded/backchannel/src/index.ts";
+import {
+  type AuthorizationScope,
+  principalFromApiKey,
+} from '../../embedded/backchannel/src/index.ts';
 import {
   type DispatchResult,
   createOperationRegistry,
   executeOperation,
-} from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+} from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { Engine } from '../../core/engine.ts';
 import {
   type RemoteTaskCancelling,

@@ -1,4 +1,4 @@
-import { resolvePrefixRangeEnd } from "../embedded/storage/src/index.ts";
+import { resolvePrefixRangeEnd } from '../embedded/storage/src/index.ts';
 
 /**
  * {@link resolvePrefixRangeEnd} for a prefix known to be non-empty, such as a

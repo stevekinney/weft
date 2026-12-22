@@ -44,7 +44,7 @@
  * @module core/engine/lease-manager
  */
 
-import { storageConditionalBatch, type Storage } from "../../embedded/storage/src/index.ts";
+import { storageConditionalBatch, type Storage } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import {
   decodeEpoch,

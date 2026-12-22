@@ -7,7 +7,7 @@
  * @module core/event-log-shared
  */
 
-import type { Storage } from "../embedded/storage/src/index.ts";
+import type { Storage } from '../embedded/storage/src/index.ts';
 import { hashBytes as portableHashBytes } from '../runtime/portable.ts';
 import { KEYS } from '../storage/keys.ts';
 import { decode } from './codec.ts';

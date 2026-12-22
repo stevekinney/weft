@@ -9,7 +9,10 @@ import {
 
 import { JsonRpcTransportHandler } from '@a2a-js/sdk/server';
 
-import { rejectionOf, throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import {
+  rejectionOf,
+  throwingRejectionOf,
+} from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { payloadOf } from './workflow-agent-messages.ts';
 import {
   callContext,

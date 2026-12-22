@@ -1,6 +1,6 @@
 import { describe, expect, it, spyOn } from 'bun:test';
 
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
 
 import { KEYS } from '../storage/keys.ts';
 import { encode } from './codec.ts';

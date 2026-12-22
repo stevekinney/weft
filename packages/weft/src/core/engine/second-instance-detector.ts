@@ -36,7 +36,7 @@
  * @module core/engine/second-instance-detector
  */
 
-import { type Storage } from "../../embedded/storage/src/index.ts";
+import { type Storage } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import type { EngineCleanupIntervalDisposalTracker } from './engine-leak-warnings.ts';
 

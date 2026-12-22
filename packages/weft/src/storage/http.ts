@@ -16,7 +16,7 @@ import {
   type ScanOptions,
   type Storage,
   type StorageCapabilities,
-} from "../embedded/storage/src/index.ts";
+} from '../embedded/storage/src/index.ts';
 import { readBoundedNdjsonResponse } from './bounded-ndjson-response.ts';
 
 /**

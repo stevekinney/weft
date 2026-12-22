@@ -12,7 +12,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 
-import { rejectionOf } from "../../../../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { rejectionOf } from '../../../../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import {
   closeIfOpen,
   FixtureScope,

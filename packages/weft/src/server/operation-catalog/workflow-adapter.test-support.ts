@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { Engine } from '../../core/engine.ts';
 import type { DefinitionSchema, WorkflowContext, WorkflowDefinition } from '../../core/types.ts';
 import { workflow } from '../../core/types.ts';

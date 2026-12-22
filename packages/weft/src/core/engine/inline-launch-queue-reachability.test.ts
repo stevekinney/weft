@@ -17,7 +17,7 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { Engine } from '../engine.ts';
 import { workflow, type WorkflowContext } from '../types.ts';
 import { isEngineHeldForScheduledInlineFlushForTesting } from './inline-launch-queue.ts';

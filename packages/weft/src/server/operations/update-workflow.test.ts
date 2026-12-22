@@ -1,8 +1,11 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { principalFromApiKey } from "../../embedded/backchannel/src/index.ts";
-import { createOperationRegistry, dispatchJsonRpc } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { principalFromApiKey } from '../../embedded/backchannel/src/index.ts';
+import {
+  createOperationRegistry,
+  dispatchJsonRpc,
+} from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { Engine } from '../../core/engine.ts';
 import { type WorkflowContext, workflow } from '../../core/types.ts';
 import {

@@ -927,7 +927,7 @@
     },
     "/api/v1/conformance/targets": {
       "get": {
-        "description": "Names and per-wait timeouts of the worker commands registered with `serve({ conformanceTargets })`, which `weft.conformance.report` can run. Commands are never returned. Empty when the server registers no targets.",
+        "description": "Names and per-wait timeouts of the worker commands registered with `serve({ host: bunServerHost, conformanceTargets })`, which `weft.conformance.report` can run. Commands are never returned. Empty when the server registers no targets.",
         "operationId": "weft.conformance.targets",
         "responses": {
           "200": {
@@ -1016,7 +1016,7 @@
     },
     "/api/v1/conformance/targets/{target}/report": {
       "post": {
-        "description": "Run the `weft conformance` check sequence (register, task completion, heartbeat, cancellation, reconnect, revision echo, graceful shutdown) against one target registered with `serve({ conformanceTargets })`, inside a private sandbox server, and return every check with its verdict and message plus protocol version metadata. The request names a target only; it cannot supply a command. Concurrent requests for one target share a single run.",
+        "description": "Run the `weft conformance` check sequence (register, task completion, heartbeat, cancellation, reconnect, revision echo, graceful shutdown) against one target registered with `serve({ host: bunServerHost, conformanceTargets })`, inside a private sandbox server, and return every check with its verdict and message plus protocol version metadata. The request names a target only; it cannot supply a command. Concurrent requests for one target share a single run.",
         "operationId": "weft.conformance.report",
         "parameters": [
           {
@@ -1465,7 +1465,7 @@
     },
     "/api/v1/principal": {
       "get": {
-        "description": "Report the caller's own resolved principal: the authentication method ('jwt', 'api-key', 'mtls', 'stdio-local', 'unauthenticated-local', or 'unauthenticated'), the normalized subject when one exists, and the granted authorization scopes, sorted. Public access: an unauthenticated caller receives method 'unauthenticated' with an empty scope list rather than an error, so clients can distinguish \"no credential\" from \"credential with few scopes\" without probing other operations. A server with no authentication reports 'unauthenticated-local' holding every scope. A workspace-aware host also reports its resolved workspace identity, stable actor, opaque owner, membership revision and capabilities. Never exposes server auth configuration.",
+        "description": "Report the caller's own resolved principal: the authentication method ('jwt', 'api-key', 'browser-session', 'connector-token', 'mtls', 'stdio-local', 'unauthenticated-local', or 'unauthenticated'), the normalized subject when one exists, and the granted authorization scopes, sorted. Public access: an unauthenticated caller receives method 'unauthenticated' with an empty scope list rather than an error, so clients can distinguish \"no credential\" from \"credential with few scopes\" without probing other operations. A server with no authentication reports 'unauthenticated-local' holding every scope. A workspace-aware host also reports its resolved workspace identity, stable actor, opaque owner, membership revision and capabilities. Never exposes server auth configuration.",
         "operationId": "weft.system.principal",
         "responses": {
           "200": {
@@ -1478,6 +1478,8 @@
                       "enum": [
                         "jwt",
                         "api-key",
+                        "browser-session",
+                        "connector-token",
                         "mtls",
                         "stdio-local",
                         "unauthenticated-local",
@@ -3561,6 +3563,24 @@
             "name": "limit",
             "required": false,
             "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "items": {},
+                  "type": "array"
+                }
+              ],
               "description": "Maximum number of schedules to return."
             }
           },
@@ -3569,6 +3589,24 @@
             "name": "offset",
             "required": false,
             "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "items": {},
+                  "type": "array"
+                }
+              ],
               "description": "Number of schedules to skip before the first returned, for paging."
             }
           },
@@ -3577,6 +3615,17 @@
             "name": "status",
             "required": false,
             "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              ],
               "description": "Return only schedules in this state: \"active\", \"paused\", or \"cancelled\"."
             }
           },
@@ -3585,7 +3634,8 @@
             "name": "workflowType",
             "required": false,
             "schema": {
-              "description": "Return only schedules that start this workflow type."
+              "description": "Return only schedules that start this workflow type.",
+              "type": "string"
             }
           }
         ],
@@ -3594,7 +3644,150 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WeftEventsSseOutput"
+                  "additionalProperties": {},
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "additionalProperties": {},
+                        "properties": {
+                          "backfill": {
+                            "type": "boolean"
+                          },
+                          "createdAt": {
+                            "type": "number"
+                          },
+                          "cronExpression": {
+                            "type": "string"
+                          },
+                          "currentWorkflowId": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "intervalMs": {
+                            "type": "number"
+                          },
+                          "jitterMs": {
+                            "type": "number"
+                          },
+                          "lastFireAt": {
+                            "type": "number"
+                          },
+                          "lastMissedFireAt": {
+                            "type": "number"
+                          },
+                          "lastSkippedAt": {
+                            "type": "number"
+                          },
+                          "metadata": {
+                            "additionalProperties": {},
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "type": "object"
+                          },
+                          "missedFireCount": {
+                            "type": "number"
+                          },
+                          "nextFireAt": {
+                            "type": ["number", "null"]
+                          },
+                          "overlap": {
+                            "enum": ["skip", "queue", "cancel-running", "allow"],
+                            "type": "string"
+                          },
+                          "pinnedRevision": {
+                            "type": "string"
+                          },
+                          "queuedRuns": {
+                            "items": {
+                              "additionalProperties": {},
+                              "properties": {
+                                "manual": {
+                                  "const": true,
+                                  "type": "boolean"
+                                },
+                                "occurrence": {
+                                  "type": "number"
+                                },
+                                "queuedAt": {
+                                  "type": "number"
+                                },
+                                "workflowId": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": ["workflowId", "queuedAt"],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "revision": {
+                            "type": "number"
+                          },
+                          "revisionPolicy": {
+                            "enum": ["active-at-fire", "pinned"],
+                            "type": "string"
+                          },
+                          "skippedCount": {
+                            "type": "number"
+                          },
+                          "skippedOccurrences": {
+                            "items": {
+                              "type": "number"
+                            },
+                            "type": "array"
+                          },
+                          "status": {
+                            "enum": ["active", "paused", "cancelled"],
+                            "type": "string"
+                          },
+                          "timeZone": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "number"
+                          },
+                          "workflowType": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "workflowType",
+                          "status",
+                          "overlap",
+                          "backfill",
+                          "timeZone",
+                          "revisionPolicy",
+                          "revision",
+                          "createdAt",
+                          "updatedAt",
+                          "missedFireCount",
+                          "skippedCount",
+                          "nextFireAt",
+                          "queuedRuns"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "limit": {
+                      "type": "number"
+                    },
+                    "offset": {
+                      "type": "number"
+                    },
+                    "total": {
+                      "type": "number"
+                    }
+                  },
+                  "required": ["items", "total", "offset", "limit"],
+                  "type": "object"
                 }
               }
             },
@@ -3904,7 +4097,131 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WeftEventsSseOutput"
+                  "additionalProperties": {},
+                  "properties": {
+                    "backfill": {
+                      "type": "boolean"
+                    },
+                    "createdAt": {
+                      "type": "number"
+                    },
+                    "cronExpression": {
+                      "type": "string"
+                    },
+                    "currentWorkflowId": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "intervalMs": {
+                      "type": "number"
+                    },
+                    "jitterMs": {
+                      "type": "number"
+                    },
+                    "lastFireAt": {
+                      "type": "number"
+                    },
+                    "lastMissedFireAt": {
+                      "type": "number"
+                    },
+                    "lastSkippedAt": {
+                      "type": "number"
+                    },
+                    "metadata": {
+                      "additionalProperties": {},
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "type": "object"
+                    },
+                    "missedFireCount": {
+                      "type": "number"
+                    },
+                    "nextFireAt": {
+                      "type": ["number", "null"]
+                    },
+                    "overlap": {
+                      "enum": ["skip", "queue", "cancel-running", "allow"],
+                      "type": "string"
+                    },
+                    "pinnedRevision": {
+                      "type": "string"
+                    },
+                    "queuedRuns": {
+                      "items": {
+                        "additionalProperties": {},
+                        "properties": {
+                          "manual": {
+                            "const": true,
+                            "type": "boolean"
+                          },
+                          "occurrence": {
+                            "type": "number"
+                          },
+                          "queuedAt": {
+                            "type": "number"
+                          },
+                          "workflowId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["workflowId", "queuedAt"],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "revision": {
+                      "type": "number"
+                    },
+                    "revisionPolicy": {
+                      "enum": ["active-at-fire", "pinned"],
+                      "type": "string"
+                    },
+                    "skippedCount": {
+                      "type": "number"
+                    },
+                    "skippedOccurrences": {
+                      "items": {
+                        "type": "number"
+                      },
+                      "type": "array"
+                    },
+                    "status": {
+                      "enum": ["active", "paused", "cancelled"],
+                      "type": "string"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "number"
+                    },
+                    "workflowType": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "workflowType",
+                    "status",
+                    "overlap",
+                    "backfill",
+                    "timeZone",
+                    "revisionPolicy",
+                    "revision",
+                    "createdAt",
+                    "updatedAt",
+                    "missedFireCount",
+                    "skippedCount",
+                    "nextFireAt",
+                    "queuedRuns"
+                  ],
+                  "type": "object"
                 }
               }
             },
@@ -5071,7 +5388,7 @@
     },
     "/api/v1/storage/-/capabilities": {
       "get": {
-        "description": "Report what the connected storage backend guarantees: persistence level, read- after-write and scan consistency, and whether it supports atomic batches, conditional batches, and bounded range deletes. Read-only; available to callers holding storage:read or storage:admin.",
+        "description": "Report what the connected storage backend guarantees: persistence level, read- after-write and scan consistency, and whether it supports atomic batches, conditional batches and their deadline support, and bounded range deletes. Read-only; available to callers holding storage:read or storage:admin.",
         "operationId": "weft.storage.capabilities",
         "responses": {
           "200": {
@@ -5087,6 +5404,9 @@
                       "type": "boolean"
                     },
                     "conditionalBatch": {
+                      "type": "boolean"
+                    },
+                    "conditionalBatchDeadline": {
                       "type": "boolean"
                     },
                     "persistence": {
@@ -11003,7 +11323,105 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WeftEventsSseOutput"
+                  "additionalProperties": {},
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "additionalProperties": {},
+                        "properties": {
+                          "createdAt": {
+                            "type": "number"
+                          },
+                          "executionDeadline": {
+                            "type": "number"
+                          },
+                          "failedStep": {
+                            "additionalProperties": {},
+                            "properties": {
+                              "index": {
+                                "type": "number"
+                              },
+                              "label": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["index", "label"],
+                            "type": "object"
+                          },
+                          "failureCategory": {
+                            "enum": [
+                              "application",
+                              "timeout",
+                              "cancellation",
+                              "resource",
+                              "system"
+                            ],
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "retrying": {
+                            "additionalProperties": {},
+                            "properties": {
+                              "activity": {
+                                "type": "string"
+                              },
+                              "attempt": {
+                                "type": "number"
+                              }
+                            },
+                            "required": ["activity", "attempt"],
+                            "type": "object"
+                          },
+                          "revision": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "pending",
+                              "running",
+                              "completed",
+                              "failed",
+                              "cancelled",
+                              "timed-out",
+                              "suspended"
+                            ],
+                            "type": "string"
+                          },
+                          "tags": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "number"
+                          },
+                          "version": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["id", "type", "status", "version", "createdAt", "updatedAt"],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "limit": {
+                      "type": "number"
+                    },
+                    "offset": {
+                      "type": "number"
+                    },
+                    "total": {
+                      "type": "number"
+                    }
+                  },
+                  "required": ["items", "total", "offset", "limit"],
+                  "type": "object"
                 }
               }
             },
@@ -12929,7 +13347,402 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WeftEventsSseOutput"
+                  "additionalProperties": {},
+                  "properties": {
+                    "createdAt": {
+                      "type": "number"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "errorCode": {
+                      "type": "string"
+                    },
+                    "errorStack": {
+                      "type": "string"
+                    },
+                    "executionDeadline": {
+                      "type": "number"
+                    },
+                    "executionStateOwnerId": {
+                      "type": "string"
+                    },
+                    "failedStep": {
+                      "additionalProperties": {},
+                      "properties": {
+                        "index": {
+                          "type": "number"
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["index", "label"],
+                      "type": "object"
+                    },
+                    "failureCategory": {
+                      "anyOf": [
+                        {
+                          "enum": ["application", "timeout", "cancellation", "resource", "system"],
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "forkedFrom": {
+                      "additionalProperties": {},
+                      "properties": {
+                        "step": {
+                          "type": "number"
+                        },
+                        "workflowExecutionToken": {
+                          "type": "string"
+                        },
+                        "workflowId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["workflowId", "step"],
+                      "type": "object"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "input": {},
+                    "parentWorkflowExecutionToken": {
+                      "type": "string"
+                    },
+                    "parentWorkflowId": {
+                      "type": "string"
+                    },
+                    "restartedFrom": {
+                      "additionalProperties": {},
+                      "properties": {
+                        "replacedAt": {
+                          "type": "number"
+                        },
+                        "workflowExecutionToken": {
+                          "type": "string"
+                        },
+                        "workflowId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["workflowId", "replacedAt"],
+                      "type": "object"
+                    },
+                    "result": {},
+                    "revision": {
+                      "type": "string"
+                    },
+                    "startedAt": {
+                      "type": "number"
+                    },
+                    "status": {
+                      "enum": [
+                        "pending",
+                        "running",
+                        "completed",
+                        "failed",
+                        "cancelled",
+                        "timed-out",
+                        "suspended"
+                      ],
+                      "type": "string"
+                    },
+                    "tags": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "terminalCleanupToken": {
+                      "type": "string"
+                    },
+                    "terminalCommittedBy": {
+                      "type": "string"
+                    },
+                    "terminationReason": {
+                      "enum": ["history-circuit-breaker", "prepared-workflow-abandoned"],
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "number"
+                    },
+                    "upstreamFailure": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "source": {
+                          "enum": ["github", "other"],
+                          "type": "string"
+                        },
+                        "status": {
+                          "maximum": 599,
+                          "minimum": 400,
+                          "type": "integer"
+                        }
+                      },
+                      "required": ["source", "status"],
+                      "type": "object"
+                    },
+                    "versionTuple": {
+                      "additionalProperties": {},
+                      "properties": {
+                        "agentVersion": {
+                          "type": "string"
+                        },
+                        "toolVersions": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "workflowVersion": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["workflowVersion"],
+                      "type": "object"
+                    },
+                    "waitingForSignals": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "readOnly": true,
+                      "type": "array"
+                    },
+                    "workerBinding": {
+                      "additionalProperties": {},
+                      "properties": {
+                        "current": {
+                          "additionalProperties": {},
+                          "properties": {
+                            "activityContractHash": {
+                              "type": "string"
+                            },
+                            "activityContracts": {
+                              "additionalProperties": {
+                                "type": "string"
+                              },
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "type": "object"
+                            },
+                            "activityName": {
+                              "type": "string"
+                            },
+                            "artifactDigest": {
+                              "type": "string"
+                            },
+                            "boundAt": {
+                              "type": "number"
+                            },
+                            "buildId": {
+                              "type": "string"
+                            },
+                            "checkpointId": {
+                              "type": "string"
+                            },
+                            "deploymentName": {
+                              "type": "string"
+                            },
+                            "manifestDigest": {
+                              "type": "string"
+                            },
+                            "routingGeneration": {
+                              "type": "number"
+                            },
+                            "workflowContractHash": {
+                              "type": "string"
+                            },
+                            "workflowId": {
+                              "type": "string"
+                            },
+                            "workflowRevision": {
+                              "type": "string"
+                            },
+                            "workflowType": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "workflowId",
+                            "workflowType",
+                            "deploymentName",
+                            "buildId",
+                            "artifactDigest",
+                            "manifestDigest",
+                            "routingGeneration",
+                            "workflowRevision",
+                            "workflowContractHash",
+                            "activityContracts",
+                            "activityName",
+                            "activityContractHash",
+                            "boundAt",
+                            "checkpointId"
+                          ],
+                          "type": "object"
+                        },
+                        "history": {
+                          "items": {
+                            "additionalProperties": {},
+                            "properties": {
+                              "activityContractHash": {
+                                "type": "string"
+                              },
+                              "activityContracts": {
+                                "additionalProperties": {
+                                  "type": "string"
+                                },
+                                "propertyNames": {
+                                  "type": "string"
+                                },
+                                "type": "object"
+                              },
+                              "activityName": {
+                                "type": "string"
+                              },
+                              "artifactDigest": {
+                                "type": "string"
+                              },
+                              "boundAt": {
+                                "type": "number"
+                              },
+                              "buildId": {
+                                "type": "string"
+                              },
+                              "checkpointId": {
+                                "type": "string"
+                              },
+                              "deploymentName": {
+                                "type": "string"
+                              },
+                              "manifestDigest": {
+                                "type": "string"
+                              },
+                              "routingGeneration": {
+                                "type": "number"
+                              },
+                              "workflowContractHash": {
+                                "type": "string"
+                              },
+                              "workflowId": {
+                                "type": "string"
+                              },
+                              "workflowRevision": {
+                                "type": "string"
+                              },
+                              "workflowType": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "workflowId",
+                              "workflowType",
+                              "deploymentName",
+                              "buildId",
+                              "artifactDigest",
+                              "manifestDigest",
+                              "routingGeneration",
+                              "workflowRevision",
+                              "workflowContractHash",
+                              "activityContracts",
+                              "activityName",
+                              "activityContractHash",
+                              "boundAt",
+                              "checkpointId"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": ["current", "history"],
+                      "type": "object"
+                    },
+                    "workerVersioningPolicy": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": {},
+                          "properties": {
+                            "maxBindingHistory": {
+                              "type": "number"
+                            },
+                            "mode": {
+                              "const": "pinned",
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        {
+                          "additionalProperties": {},
+                          "properties": {
+                            "compatibility": {
+                              "additionalProperties": {},
+                              "properties": {
+                                "activityContractHash": {
+                                  "type": "string"
+                                },
+                                "artifactDigest": {
+                                  "type": "string"
+                                },
+                                "buildId": {
+                                  "type": "string"
+                                },
+                                "deploymentName": {
+                                  "type": "string"
+                                },
+                                "manifestDigest": {
+                                  "type": "string"
+                                },
+                                "workflowRevision": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "deploymentName",
+                                "buildId",
+                                "artifactDigest",
+                                "manifestDigest",
+                                "workflowRevision",
+                                "activityContractHash"
+                              ],
+                              "type": "object"
+                            },
+                            "maxBindingHistory": {
+                              "type": "number"
+                            },
+                            "mode": {
+                              "const": "auto-upgrade",
+                              "type": "string"
+                            }
+                          },
+                          "required": ["mode", "compatibility"],
+                          "type": "object"
+                        }
+                      ]
+                    },
+                    "workflowExecutionToken": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "status",
+                    "input",
+                    "versionTuple",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "type": "object"
                 }
               }
             },
@@ -13574,7 +14387,34 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WeftEventsSseOutput"
+                  "additionalProperties": {},
+                  "properties": {
+                    "events": {
+                      "items": {
+                        "additionalProperties": {},
+                        "properties": {
+                          "data": {
+                            "additionalProperties": {},
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "type": "object"
+                          },
+                          "timestamp": {
+                            "type": "number"
+                          },
+                          "type": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["type", "timestamp", "data"],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": ["events"],
+                  "type": "object"
                 }
               }
             },
@@ -15681,7 +16521,148 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WeftEventsSseOutput"
+                  "$defs": {
+                    "__schema0": {
+                      "additionalProperties": {},
+                      "properties": {
+                        "branches": {
+                          "items": {
+                            "$ref": "#/$defs/__schema0"
+                          },
+                          "type": "array"
+                        },
+                        "documentStep": {
+                          "type": "number"
+                        },
+                        "documentStepAddress": {
+                          "type": "string"
+                        },
+                        "errorSummary": {
+                          "type": "string"
+                        },
+                        "index": {
+                          "type": "number"
+                        },
+                        "key": {
+                          "type": "string"
+                        },
+                        "operationId": {
+                          "type": "string"
+                        },
+                        "operationLabel": {
+                          "type": "string"
+                        },
+                        "operationType": {
+                          "type": "string"
+                        },
+                        "outcome": {
+                          "enum": ["fulfilled", "rejected", "won", "lost"],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "index",
+                        "operationId",
+                        "operationType",
+                        "operationLabel",
+                        "outcome"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "items": {
+                    "additionalProperties": {},
+                    "properties": {
+                      "branches": {
+                        "items": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "type": "array"
+                      },
+                      "branchesOmitted": {
+                        "type": "number"
+                      },
+                      "children": {
+                        "items": {
+                          "$ref": "#/$defs/__schema0"
+                        },
+                        "type": "array"
+                      },
+                      "childrenOmitted": {
+                        "type": "number"
+                      },
+                      "documentStep": {
+                        "type": "number"
+                      },
+                      "documentStepAddress": {
+                        "type": "string"
+                      },
+                      "duration": {
+                        "type": "number"
+                      },
+                      "inputSummary": {
+                        "type": "string"
+                      },
+                      "operationLabel": {
+                        "type": "string"
+                      },
+                      "operationType": {
+                        "type": "string"
+                      },
+                      "outputSummary": {
+                        "type": "string"
+                      },
+                      "speculationOutcome": {
+                        "enum": ["committed", "rolled-back"],
+                        "type": "string"
+                      },
+                      "status": {
+                        "enum": ["running", "completed", "failed", "cancelled", "timed-out"],
+                        "type": "string"
+                      },
+                      "step": {
+                        "type": "number"
+                      },
+                      "stepIndex": {
+                        "type": "number"
+                      },
+                      "taskOperationId": {
+                        "type": "string"
+                      },
+                      "timestamp": {
+                        "type": "number"
+                      },
+                      "versionTuple": {
+                        "additionalProperties": {},
+                        "properties": {
+                          "agentVersion": {
+                            "type": "string"
+                          },
+                          "toolVersions": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "workflowVersion": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["workflowVersion"],
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "step",
+                      "operationType",
+                      "operationLabel",
+                      "inputSummary",
+                      "timestamp",
+                      "status"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
                 }
               }
             },

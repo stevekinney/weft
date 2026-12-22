@@ -18,7 +18,7 @@ import {
   type DeleteRangeOptions,
   type ScanOptions,
   type Storage,
-} from "../embedded/storage/src/index.ts";
+} from '../embedded/storage/src/index.ts';
 
 /**
  * Encode/decode pair that bridges a typed domain value to and from `Uint8Array`.

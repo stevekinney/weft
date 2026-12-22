@@ -139,6 +139,9 @@ async function preflightRecoverAll(
  * knows how to contain to just this workflow instead of aborting the batch:
  *
  * - `RegExpExtensionDecodeError` (an undecodable checkpoint on this runtime).
+ * - `PersistedDataCorruptError` for this run's own checkpoint row or event-log rows (truncated,
+ *   garbage or malformed bytes). An unknown checkpoint schema version is not isolated: it stops
+ *   the sweep.
  * - `VersionMismatchError`, unless `options.versionMismatchPolicy` is
  *   `'throw'`, which selects fail-fast recovery and leaves later entries in
  *   storage-scan order unresumed.
@@ -418,6 +421,7 @@ export async function fork(
     );
     await inheritForkWorkerBinding(internals, forkState, sourceState, {
       persistedRevision,
+      resolvedRevision,
       forkedAt,
       checkpointId: `fork:${sourceWorkflowId}:${String(sourceCheckpoint.step)}`,
     });

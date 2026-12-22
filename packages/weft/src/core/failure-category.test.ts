@@ -6,8 +6,8 @@ import { settleInlineLaunches } from '../testing/inline-launch-settle.test-suppo
 
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { KEYS } from '../storage/keys.ts';
 import { encode } from './codec/api.ts';
 import { Engine } from './engine.ts';

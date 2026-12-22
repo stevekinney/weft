@@ -10,7 +10,7 @@ import {
   classifyEngineError,
   transportToAvailabilityKey,
   transportToPolicyKey,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import { WorkflowAlreadyExistsError, WorkflowNotFoundError } from '../../core/engine/errors.ts';
 import { weftFaultPolicy } from '../weft-fault-policy.ts';
 

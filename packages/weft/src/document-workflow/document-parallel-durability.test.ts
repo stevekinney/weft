@@ -6,14 +6,14 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { encodeStorageKeyComponent, MemoryStorage } from "../embedded/storage/src/index.ts";
+import { encodeStorageKeyComponent, MemoryStorage } from '../embedded/storage/src/index.ts';
 import {
   advanceTimersByTime,
   restoreRealTimers,
   useFakeTimers,
-} from "../../test-support/embedded/testing/src/fake-timers.ts";
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
-import { waitUntil } from "../../test-support/embedded/testing/src/wait-until.ts";
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
+import { waitUntil } from '../../test-support/embedded/testing/src/wait-until.ts';
 
 import { deserializeCheckpoint } from '../core/checkpoint.ts';
 import {

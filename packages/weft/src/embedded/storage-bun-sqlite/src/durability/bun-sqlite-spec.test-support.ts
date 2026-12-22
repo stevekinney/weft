@@ -11,7 +11,7 @@ import {
   makeNullValueFailingBatch,
   type CheckpointResult,
   type RawHandleAdapterSpec,
-} from "../../../storage/src/testing/index.ts";
+} from '../../../storage/src/testing/index.ts';
 import { BunSQLiteStorage } from '../bun-sql.ts';
 
 /**
@@ -63,6 +63,7 @@ export const bunSqliteSpec: RawHandleAdapterSpec = {
     scanConsistency: 'snapshot',
     atomicBatch: true,
     conditionalBatch: true,
+    conditionalBatchDeadline: true,
     boundedRangeDelete: true,
   },
   child: {

@@ -16,8 +16,8 @@ import { WorkerPool, type WorkerPoolOptions } from '@lostgradient/weft';
 // The documented surface; assigning the real class checks it still matches.
 type WorkerPoolSurface = Disposable &
   AsyncDisposable & {
-    acquire(): Promise<Worker>;
-    release(worker: Worker): void;
+    acquire(): Promise<ReturnType<WorkerPoolOptions['createWorker']>>;
+    release(worker: ReturnType<WorkerPoolOptions['createWorker']>): void;
     readonly availableCount: number;
     readonly totalCount: number;
     readonly pendingCount: number;
@@ -26,15 +26,15 @@ type WorkerPoolSurface = Disposable &
 const WorkerPoolClass: new (options: WorkerPoolOptions) => WorkerPoolSurface = WorkerPool;
 ```
 
-| Method / Property         | Returns           | Description                                                                                 |
-| ------------------------- | ----------------- | ------------------------------------------------------------------------------------------- |
-| `acquire()`               | `Promise<Worker>` | Acquire a worker. Blocks if at capacity. Throws if disposed.                                |
-| `release(worker)`         | `void`            | Return a worker to the pool. Hands directly to the next queued requester if one is waiting. |
-| `availableCount`          | `number`          | Workers currently idle in the pool                                                          |
-| `totalCount`              | `number`          | Total workers created (idle + in-flight)                                                    |
-| `pendingCount`            | `number`          | Queued `acquire()` calls waiting for a worker                                               |
-| `[Symbol.dispose]()`      | `void`            | Immediate termination -- terminates all workers                                             |
-| `[Symbol.asyncDispose]()` | `Promise<void>`   | Graceful shutdown -- waits for in-flight workers, then terminates                           |
+| Method / Property         | Returns                                                  | Description                                                                                 |
+| ------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `acquire()`               | `Promise<ReturnType<WorkerPoolOptions['createWorker']>>` | Acquire a worker. Blocks if at capacity. Throws if disposed.                                |
+| `release(worker)`         | `void`                                                   | Return a worker to the pool. Hands directly to the next queued requester if one is waiting. |
+| `availableCount`          | `number`                                                 | Workers currently idle in the pool                                                          |
+| `totalCount`              | `number`                                                 | Total workers created (idle + in-flight)                                                    |
+| `pendingCount`            | `number`                                                 | Queued `acquire()` calls waiting for a worker                                               |
+| `[Symbol.dispose]()`      | `void`                                                   | Immediate termination -- terminates all workers                                             |
+| `[Symbol.asyncDispose]()` | `Promise<void>`                                          | Graceful shutdown -- waits for in-flight workers, then terminates                           |
 
 ### `WorkerPoolOptions`
 
@@ -48,12 +48,14 @@ const WorkerPoolClass: new (options: WorkerPoolOptions) => WorkerPoolSurface = W
 
 ```ts
 import { WorkerPool } from '@lostgradient/weft';
+import { bunWorkerFactory } from '@lostgradient/weft/bun';
 
 declare const data: unknown;
 
 await using pool = new WorkerPool({
   concurrency: 4,
   workerUrl: new URL('./activity-worker.ts', import.meta.url),
+  createWorker: bunWorkerFactory,
 });
 
 const worker = await pool.acquire();
@@ -1026,7 +1028,7 @@ These operations answer with typed faults a client can branch on:
 
 `WorkerDeploymentCatalog` stores immutable `(deploymentName, buildId)` versions and a conditional routing pointer in the configured storage backend. A version records its artifact and manifest digests, accepted manifest, lifecycle state, first-seen time, and execution references, which are computed when the version is read and never stored. Re-registering a build with different digests is rejected. Routing pointers carry a monotonically increasing generation, a current build, an optional ramping build, an integer `rampBasisPoints` value from `0` through `10_000`, and an optional `previousBuildId`; stale expected generations are rejected. `previousBuildId` is the build that was current before the latest change of `currentBuildId`, the target a rollback returns to. `setRouting` derives it inside its conditional write, from the record it replaces: a write that changes the current build records the replaced one, and a write that keeps the current build (a ramp, or clearing one) carries it over unchanged. A caller cannot supply it, and a pointer written before the field existed has none until its current build next changes.
 
-`selectWorkerDeployment` resolves a task to one exact build before applying worker policy. A pinned `buildId`, `artifactDigest`, `workflowRevision`, or activity contract never falls forward to another build. Unpinned traffic chooses the ramping build when the deterministic `worker-rollout-v1` bucket for `(deploymentName, workflowId, generation)` is below `rampBasisPoints`, otherwise it chooses the current build. Candidate workers are then filtered for the requested workflow/activity, capacity, and drain state, and ties are ordered by worker ID.
+`selectWorkerDeployment` resolves a task to one exact build before applying worker policy. A pinned `buildId`, `artifactDigest`, `workflowRevision`, or activity contract never falls forward to another build, for work routed to remote worker builds. A workflow body that runs in-process (`workflowExecutionMode: 'inline'`) always runs the code currently registered; the pin does not select that code, so the engine refuses to run a pinned run on code the pin does not name. `engine.resume(id)`, `recoverAll()`, `engine.retryFailed(id)`, a default `engine.fork(id)` and `engine.previewFork(id)` reject with `PinnedWorkflowRevisionDivergedError` (naming `boundRevision` and `registeredRevision`) when the registered definition's workflow revision differs from the revision the bound build's manifest declares for the type, and so does a restart (`onTerminalConflict: 'start-new'`) that would inherit a terminal run's binding for another revision. `retryFailedAll()` reports it as that run's error. The refusal happens before any workflow code runs, writes nothing (a failed run stays failed) and does not mark the run failed, so the run stays recoverable once an engine registers the definition at the bound revision; `recoverAll()` isolates it to that run, skipping it with a `WorkflowRecoverySkippedEvent` of reason `'pinned-revision-diverged'` while it recovers every other run. A due delayed start on a divergent engine stays pending with nothing logged, and its timer moves 10 seconds later each time that engine reads it (a scan reads only the first 1,000 due entries, so a refused one left in place would starve the delayed starts behind it), until an engine that registers the bound revision starts it. The guarantee is single-host: under `ownership: 'workflow-lease'` a divergent engine can still hold the run's claim. A fresh start binds a build that declares the registered revision, so it cannot diverge (with no such build it fails with `NoRoutedWorkerDeploymentError`). A run whose registered revision matches proceeds unchanged, and `'worker'` execution never refuses, because the worker runs the body. The pin still routes the run's remote activities to the pinned build. Unpinned traffic chooses the ramping build when the deterministic `worker-rollout-v1` bucket for `(deploymentName, workflowId, generation)` is below `rampBasisPoints`, otherwise it chooses the current build. Candidate workers are then filtered for the requested workflow/activity, capacity, and drain state, and ties are ordered by worker ID.
 
 A version's execution references are the durable work bound to its build: every run that is not terminal (`running`, `pending`, or `suspended`) whose current worker binding names the build, under any worker-versioning policy, and every task-ledger entry that is not terminal whose execution requirement names the build. A dead-lettered ledger entry is not terminal, so it keeps the build until `weft.tasks.diagnostics.deadletters.clear` resolves it. Schedules and revision realms do not pin a build and do not count. The count comes from one scan of the run records and one of the task ledger each time versions are listed or a build is removed, so it falls to zero as the work finishes, and `GET /v1/worker-deployments/diagnostics` reports it as `executionReferences`.
 
@@ -1061,4 +1063,4 @@ curl -sS -X POST http://127.0.0.1:7233/v1/worker-deployments/preview \
   -d '{"deploymentName":"billing","currentBuildId":"build-a","rampingBuildId":"build-b","rampBasisPoints":1000}'
 ```
 
-Preview and mutation reject unknown or removed versions, malformed persisted identities, stale routing generations, and invalid ramp values before writing. Exact execution requirements never fall forward; an unavailable build reports a version-specific failure, allowing another revision partition to run without head-of-line blocking. Rollback affects only new unpinned selection—existing task and schedule bindings retain their pinned build. Drain and removal are conditional on execution references, so a concurrent lease cannot be lost. Terminal task records are retention data and do not keep a build referenced; only the execution references described above do: runs that are not terminal and are bound to the build, and task-ledger entries that are not terminal and require it. Routing metrics use deployment/build identity only in bounded diagnostics and do not create unbounded workflow-label series. Discovery exposes the same generated operation catalog and client types as the REST and JSON-RPC surfaces.
+Preview and mutation reject unknown or removed versions, malformed persisted identities, stale routing generations, and invalid ramp values before writing. Exact execution requirements for work routed to remote worker builds never fall forward; an unavailable build reports a version-specific failure, allowing another revision partition to run without head-of-line blocking. Rollback affects only new unpinned selection—existing task and schedule bindings retain their pinned build, which still routes the run's remote activities to that build, though it does not select the code an in-process workflow body runs: an in-process run whose registered revision differs from the pinned build's is refused with `PinnedWorkflowRevisionDivergedError` instead of running that code. Drain and removal are conditional on execution references, so a concurrent lease cannot be lost. Terminal task records are retention data and do not keep a build referenced; only the execution references described above do: runs that are not terminal and are bound to the build, and task-ledger entries that are not terminal and require it. Routing metrics use deployment/build identity only in bounded diagnostics and do not create unbounded workflow-label series. Discovery exposes the same generated operation catalog and client types as the REST and JSON-RPC surfaces.

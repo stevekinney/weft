@@ -9,7 +9,7 @@ import {
   type Storage,
 } from '../interface.ts';
 import { scopedStorage } from '../scoped-storage.ts';
-import { conditionsHold, writeBatchNetEffect } from './neon-batch.ts';
+import { conditionsHold, keysConditionedAbsent, writeBatchNetEffect } from './neon-batch.ts';
 import {
   affectedRowCount,
   metadataFromWriteTime,
@@ -23,7 +23,6 @@ import {
   PG_ACQUIRE_SETUP_LOCK,
   PG_BEGIN_READ_COMMITTED,
   PG_BEGIN_READ_ONLY,
-  PG_BEGIN_SERIALIZABLE,
   PG_COMMIT,
   PG_ROLLBACK,
   resolvePostgresTableReference,
@@ -85,7 +84,7 @@ export class PostgresKeyValueStorage implements Storage {
   // dispose (sync-then-async, or either twice) awaits/observes the same `end()`
   // rather than calling it again (which the driver rejects as "ended twice").
   #poolShutdown: Promise<void> | undefined;
-  // Backoff between SERIALIZABLE attempts; see SerializationRetryOptions.
+  // Backoff between conditionalBatch attempts; see SerializationRetryOptions.
   #retryDelay: (milliseconds: number) => Promise<void>;
   #retryRandom: () => number;
   #now: () => number;
@@ -134,6 +133,7 @@ export class PostgresKeyValueStorage implements Storage {
       scanConsistency: 'snapshot',
       atomicBatch: true,
       conditionalBatch: true,
+      conditionalBatchDeadline: true,
       boundedRangeDelete: true,
     };
   }
@@ -319,14 +319,11 @@ export class PostgresKeyValueStorage implements Storage {
    *
    * `shouldCommit` decides COMMIT vs ROLLBACK from the runner's result (default:
    * always commit). `conditionalBatch` passes a predicate so a no-op result (a
-   * precondition mismatch that wrote nothing) ROLLs BACK instead of committing: a
-   * read-only `SERIALIZABLE` transaction's COMMIT can still abort with `40001`,
-   * which would turn a legitimate `false` compare-and-swap into a retried (and
-   * possibly thrown) serialization failure. A ROLLBACK never raises `40001`.
+   * precondition mismatch that wrote nothing) ROLLs BACK instead of committing,
+   * which also releases its advisory locks at once.
    */
   async #withTransaction<T>(
-    beginStatement:
-      typeof PG_BEGIN_SERIALIZABLE | typeof PG_BEGIN_READ_COMMITTED | typeof PG_BEGIN_READ_ONLY,
+    beginStatement: typeof PG_BEGIN_READ_COMMITTED | typeof PG_BEGIN_READ_ONLY,
     runner: (client: PostgresPoolClient) => Promise<T>,
     shouldCommit: (result: T) => boolean = () => true,
   ): Promise<T> {
@@ -362,6 +359,7 @@ export class PostgresKeyValueStorage implements Storage {
   async conditionalBatch(
     conditions: ConditionalBatchCondition[],
     operations: BatchOperation[],
+    deadline?: number,
   ): Promise<boolean> {
     assertStorageBatchOperationCount('conditionalBatch conditions', conditions.length);
     assertStorageBatchOperationCount('conditionalBatch operations', operations.length);
@@ -372,34 +370,73 @@ export class PostgresKeyValueStorage implements Storage {
     // reuses its arrays while the call is pending must not change what later attempts do.
     const netEffect = resolveBatchNetEffect(operations);
     const checkedConditions = conditions.map((condition) => ({ ...condition }));
+    const lockedKeys = [
+      ...new Set([
+        ...checkedConditions.map((condition) => condition.key),
+        ...netEffect.puts.keys(),
+        ...netEffect.deletes,
+      ]),
+    ];
+    const absentConditionKeys = keysConditionedAbsent(checkedConditions);
     // One reading for every attempt, so a retried transaction stamps the time the call was made.
     const writtenAt = this.#now();
 
     await this.#ensureTable();
 
-    // SERIALIZABLE is required, not SELECT...FOR UPDATE: a condition with
-    // expectedValue null asserts a key is ABSENT, and a row lock cannot lock a
-    // nonexistent row — two concurrent absent-checks would both pass. Under
-    // SERIALIZABLE the conflicting transaction is aborted (40001, or 40P01 when
-    // it deadlocks), so exactly one writer wins. Retry the whole transaction
-    // (re-reading every condition) on a retryable abort, waiting a jittered,
-    // exponentially growing delay between attempts and bounded by the cap.
+    // Exactly one writer must win a race, including one to create a key: an
+    // expectedValue of null asserts a key is ABSENT, and a row lock cannot lock
+    // a nonexistent row. So the READ COMMITTED transaction first takes advisory
+    // locks on the hash of every key it reads or writes, sorted so overlapping
+    // batches cannot deadlock. They lock the name, not a row, so they cover
+    // absent keys; the condition read then sees every committed compare-and-swap
+    // on those keys. SERIALIZABLE was used before, but SSI tracks reads by index
+    // page, so unrelated keys aborted each other and a burst of writers could
+    // exhaust a caller's attempts (COR-3197). A retryable abort still retries
+    // the whole transaction, with jittered exponential backoff up to the cap.
+    //
+    // Plain put/delete/batch take no advisory lock, and SERIALIZABLE lost no
+    // plain write, so this must not either. Protected against a racing plain
+    // write: (1) a conditioned key that exists is read FOR UPDATE, so an
+    // in-flight plain write is waited for and the condition is checked against
+    // its committed value; (2) a key conditioned absent AND written by the batch
+    // is inserted with ON CONFLICT DO NOTHING, so a plain insert after the read
+    // leaves the insert short and the batch returns false. NOT protected, as
+    // before (SSI ignores plain writers): a key conditioned absent that the
+    // batch does not write, racing a plain insert, and a written key with no
+    // condition.
     let lastError: unknown;
     for (let attempt = 0; attempt < MAX_SERIALIZATION_RETRIES; attempt += 1) {
       try {
         return await this.#withTransaction(
-          PG_BEGIN_SERIALIZABLE,
+          PG_BEGIN_READ_COMMITTED,
           async (client) => {
+            await client.query(this.#queries.lockKeysForConditionalBatch, [
+              this.#queries.tableReference,
+              lockedKeys,
+            ]);
             if (!(await conditionsHold(client, this.#queries, checkedConditions))) {
               return false;
             }
-            await writeBatchNetEffect(client, this.#queries, netEffect, writtenAt);
-            return true;
+            if (
+              !(await writeBatchNetEffect(
+                client,
+                this.#queries,
+                netEffect,
+                writtenAt,
+                absentConditionKeys,
+              ))
+            ) {
+              return false;
+            }
+            if (deadline === undefined) return true;
+            const result = await client.query(
+              'SELECT extract(epoch FROM clock_timestamp()) * 1000 < $1 AS valid',
+              [deadline],
+            );
+            return result.rows[0]?.['valid'] === true;
           },
           // Only COMMIT when the CAS actually wrote (returned true). A precondition
-          // mismatch (false) wrote nothing, so ROLL BACK — committing a read-only
-          // SERIALIZABLE txn can abort with 40001 and turn a clean `false` into a
-          // retried/thrown serialization failure.
+          // mismatch (false) wrote nothing, so ROLL BACK.
           (committed) => committed,
         );
       } catch (error) {

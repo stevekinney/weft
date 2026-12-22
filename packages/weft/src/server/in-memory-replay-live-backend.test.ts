@@ -5,7 +5,7 @@ import {
   createReplayLiveFeed,
   encodeCursor,
   type SequencedEventEnvelope,
-} from "../embedded/backchannel/src/index.ts";
+} from '../embedded/backchannel/src/index.ts';
 
 type ProbeEnvelope = SequencedEventEnvelope & { readonly kind: string; readonly payload?: unknown };
 

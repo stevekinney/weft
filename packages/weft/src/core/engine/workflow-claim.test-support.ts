@@ -11,7 +11,11 @@
  * storage, generalized to more than one directive kind.
  */
 
-import type { BatchOperation, ConditionalBatchCondition, Storage } from "../../embedded/storage/src/index.ts";
+import type {
+  BatchOperation,
+  ConditionalBatchCondition,
+  Storage,
+} from '../../embedded/storage/src/index.ts';
 
 type ConditionalBatchDirective =
   | { kind: 'force-false' }

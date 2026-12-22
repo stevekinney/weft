@@ -7,20 +7,31 @@
  * @module diagnostics/doctor
  */
 
-import type { Storage } from "../embedded/storage/src/index.ts";
+import type { Storage } from '../embedded/storage/src/index.ts';
 import { decode } from '../core/codec.ts';
+import { USER_DATA_PREFIXES } from '../core/engine/persisted-data-version.ts';
 import { decodeWorkflowState } from '../core/engine/validation.ts';
 import { isTopLevelWorkflowStateKey } from '../core/engine/workflow-state-stream.ts';
-import type { Checkpoint, WorkflowState } from '../core/types.ts';
+import {
+  CURRENT_PERSISTED_DATA_SCHEMA_VERSION,
+  PERSISTED_DATA_SCHEMA_VERSION_KEY,
+} from '../core/persisted-data-incompatible-error.ts';
+import {
+  CURRENT_CHECKPOINT_SCHEMA_VERSION,
+  type Checkpoint,
+  type WorkflowState,
+} from '../core/types.ts';
 import { fileSize } from '../runtime/portable.ts';
 import { KEYS } from '../storage/keys.ts';
 import { generateRecommendations } from './recommendations.ts';
+import { collectOwnership, describeSupport } from './support.ts';
 import type {
   DatabaseHealth,
   DiagnosticReport,
   LargestCheckpoint,
   LongestRunningWorkflow,
   QueueStatistics,
+  SchemaVersionReport,
   WorkflowStatistics,
   WorkflowStatusCounts,
 } from './types.ts';
@@ -50,18 +61,25 @@ import { THRESHOLDS } from './types.ts';
 export async function collectDiagnostics(
   storage: Storage,
   databasePath: string,
-  options?: { now?: number; sizeLimitBytes?: number },
+  options?: { now?: number; sizeLimitBytes?: number; storageAdapter?: string },
 ): Promise<DiagnosticReport> {
   const now = options?.now ?? Date.now();
   const sizeLimitBytes = options?.sizeLimitBytes ?? THRESHOLDS.defaultDatabaseSizeLimitBytes;
 
-  const [database, workflows, queues] = await Promise.all([
+  const [database, workflows, queues, schemaVersions, ownership] = await Promise.all([
     collectDatabaseHealth(storage, databasePath, sizeLimitBytes),
     collectWorkflowStatistics(storage, now),
     collectQueueStatistics(storage),
+    collectSchemaVersions(storage),
+    collectOwnership(storage),
   ]);
 
-  const recommendations = generateRecommendations({ database, workflows, queues });
+  const recommendations = generateRecommendations({
+    database,
+    workflows,
+    queues,
+    schemaVersions,
+  });
 
   return {
     timestamp: now,
@@ -69,7 +87,120 @@ export async function collectDiagnostics(
     database,
     workflows,
     queues,
+    schemaVersions,
+    ownership,
+    support: describeSupport(ownership, options?.storageAdapter),
     recommendations,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Schema versions
+// ---------------------------------------------------------------------------
+
+function checkpointSchemaVersionLabel(value: Uint8Array): string {
+  try {
+    const decoded = decode(value) as { schemaVersion?: unknown } | null;
+    const version = decoded?.schemaVersion;
+    if (version === undefined) return 'pre-versioned';
+    return typeof version === 'number' ? String(version) : 'unreadable';
+  } catch {
+    return 'unreadable';
+  }
+}
+
+/** The engine's own test for "this store is not fresh": any key under a user-data prefix. */
+async function holdsUserData(storage: Storage): Promise<boolean> {
+  for (const prefix of USER_DATA_PREFIXES) {
+    for await (const entry of storage.scan(prefix, { limit: 1 })) {
+      void entry;
+      return true;
+    }
+  }
+  return false;
+}
+
+function sortedRecord(counts: Map<string, number>): Record<string, number> {
+  return Object.fromEntries([...counts.entries()].toSorted(([a], [b]) => a.localeCompare(b)));
+}
+
+/**
+ * Count checkpoints per schema version. The live checkpoint is `wf:{id}:ckpt`; history entries are
+ * `wf:{id}:ckpt:{step}`. Both go through the same version check when read, so both are counted.
+ */
+async function countCheckpointSchemaVersions(
+  storage: Storage,
+): Promise<{ live: Record<string, number>; history: Record<string, number> }> {
+  const liveCounts = new Map<string, number>();
+  const historyCounts = new Map<string, number>();
+  for await (const [key, value] of storage.scan('wf:')) {
+    let counts: Map<string, number> | undefined;
+    if (key.endsWith(':ckpt')) counts = liveCounts;
+    else if (/:ckpt:\d+$/.test(key)) counts = historyCounts;
+    if (counts === undefined) continue;
+    const label = checkpointSchemaVersionLabel(value);
+    counts.set(label, (counts.get(label) ?? 0) + 1);
+  }
+  return { live: sortedRecord(liveCounts), history: sortedRecord(historyCounts) };
+}
+
+async function describeStampMismatch(
+  storage: Storage,
+  storeStamp: string | null,
+  supported: number,
+): Promise<string[]> {
+  if (storeStamp === null) {
+    return (await holdsUserData(storage))
+      ? [
+          'The store holds workflow data but no schema stamp (pre-versioned); Weft refuses to open it.',
+        ]
+      : [];
+  }
+  return storeStamp === String(supported)
+    ? []
+    : [
+        `The store is stamped with persisted-data schema "${storeStamp}"; this Weft supports ${supported}.`,
+      ];
+}
+
+function describeCheckpointMismatches(
+  noun: string,
+  counts: Record<string, number>,
+  supported: number,
+): string[] {
+  return Object.entries(counts)
+    .filter(([label]) => label !== String(supported))
+    .map(
+      ([label, count]) =>
+        `${count} ${noun} carry schema "${label}"; this Weft supports ${supported}.`,
+    );
+}
+
+async function collectSchemaVersions(storage: Storage): Promise<SchemaVersionReport> {
+  const rawStamp = await storage.get(PERSISTED_DATA_SCHEMA_VERSION_KEY);
+  const storeStamp = rawStamp === null ? null : new TextDecoder().decode(rawStamp);
+  const { live, history } = await countCheckpointSchemaVersions(storage);
+  const supported = {
+    persistedData: CURRENT_PERSISTED_DATA_SCHEMA_VERSION,
+    checkpoint: CURRENT_CHECKPOINT_SCHEMA_VERSION,
+  };
+  const mismatches = [
+    ...(await describeStampMismatch(storage, storeStamp, supported.persistedData)),
+    ...describeCheckpointMismatches('checkpoint(s)', live, supported.checkpoint),
+    ...describeCheckpointMismatches(
+      'checkpoint history entry/entries',
+      history,
+      supported.checkpoint,
+    ),
+  ];
+
+  return {
+    supported,
+    storeStamp,
+    checkpointsBySchemaVersion: live,
+    historyBySchemaVersion: history,
+    mismatches,
+    compatible: mismatches.length === 0,
   };
 }
 

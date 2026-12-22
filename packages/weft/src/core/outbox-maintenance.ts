@@ -19,7 +19,7 @@ import {
   storageConditionalBatch,
   type BatchOperation,
   type ConditionalBatchCondition,
-} from "../embedded/storage/src/index.ts";
+} from '../embedded/storage/src/index.ts';
 import { leaseCommitSerial } from './application-primitive-attempt-registry.ts';
 import { decodeApplicationDeliveryRecord } from './outbox-codec.ts';
 import type { LoadedDeliveryRecord, OutboxMaintenanceReport } from './outbox-contract.ts';

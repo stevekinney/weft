@@ -7,10 +7,14 @@
 
 import { describe, expect, it, spyOn } from 'bun:test';
 
-import { principalFromApiKey, type AuthorizationScope } from "../embedded/backchannel/src/index.ts";
-import { createOperationRegistry, executeOperation } from "../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
-import { waitForCondition } from "../../test-support/embedded/testing/src/fake-timers.ts";
+import { principalFromApiKey, type AuthorizationScope } from '../embedded/backchannel/src/index.ts';
+import {
+  createOperationRegistry,
+  executeOperation,
+} from '../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
+import { waitForCondition } from '../../test-support/embedded/testing/src/fake-timers.ts';
+import { bunServerHost } from '@lostgradient/weft/bun';
 import { encode } from '../core/codec.ts';
 import type { Engine } from '../core/engine.ts';
 import { TaskResultDeliveryEvent } from '../core/events.ts';
@@ -50,7 +54,7 @@ const WORKER_PRINCIPAL = principalFromApiKey({ subject: 'worker', scopes: ['work
 const NOOP_CLEANUP = (_operationId: string) => {};
 
 function serveOptions(engine: Engine): ServeOptions {
-  return { engine, port: 0 };
+  return { host: bunServerHost, engine, port: 0 };
 }
 
 function leased(operationId: string, overrides: Partial<RemoteTaskLeased> = {}): RemoteTaskLeased {

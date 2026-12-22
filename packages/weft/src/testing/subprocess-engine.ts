@@ -27,15 +27,25 @@ const DEFAULT_EXIT_TIMEOUT_MS = 2_000;
  * ```
  */
 export interface SubprocessServerOptions {
+  /** Script to start in the child process. */
   entrypoint: string;
+  /** Database path supplied to the server. */
   databasePath: string;
+  /** Requested port, or zero for an available port. */
   port?: number;
+  /** Hostname on which the server listens. */
   hostname?: string;
+  /** Working directory for the child. */
   cwd?: string;
+  /** Environment overrides for the child. */
   env?: Record<string, string | undefined>;
+  /** Additional command arguments. */
   args?: readonly string[];
+  /** Output pattern that signals readiness. */
   readyPattern?: RegExp;
+  /** Maximum wait for readiness, in milliseconds. */
   startupTimeoutMs?: number;
+  /** Maximum wait for process exit, in milliseconds. */
   exitTimeoutMs?: number;
 }
 
@@ -63,9 +73,13 @@ const subprocessServerHandleBrand: unique symbol = Symbol('SubprocessServerHandl
  * ```
  */
 export interface SubprocessServerProcess {
+  /** Resolves to the child exit code. */
   readonly exited: Promise<number>;
+  /** Exit code after the child ends. */
   readonly exitCode: number | null;
+  /** Signal that ended the child, if any. */
   readonly signalCode: SubprocessSignal | null;
+  /** Send a signal to the child. */
   kill(signal?: SubprocessSignal): void;
 }
 /**
@@ -80,14 +94,23 @@ export interface SubprocessServerProcess {
  * ```
  */
 export interface SubprocessServerHandle extends AsyncDisposable {
+  /** Brand identifying a handle created by this module. */
   readonly [subprocessServerHandleBrand]: true;
+  /** Child process controls and exit state. */
   readonly process: SubprocessServerProcess;
+  /** Server base URL. */
   readonly url: string;
+  /** Bound server port. */
   readonly port: number;
+  /** Database path supplied at startup. */
   readonly databasePath: string;
+  /** Executed command and arguments. */
   readonly command: readonly string[];
+  /** Captured standard output so far. */
   readonly stdout: string;
+  /** Captured standard error so far. */
   readonly stderr: string;
+  /** Stop the child and await its exit. */
   stop(signal?: SubprocessSignal): Promise<void>;
 }
 

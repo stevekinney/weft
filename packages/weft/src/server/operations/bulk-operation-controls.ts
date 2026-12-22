@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-import type { Principal } from "../../embedded/backchannel/src/index.ts";
-import { type AccessPolicy, invalidParamsFault } from "../../embedded/backchannel/src/internals.ts";
+import type { Principal } from '../../embedded/backchannel/src/index.ts';
+import { type AccessPolicy, invalidParamsFault } from '../../embedded/backchannel/src/internals.ts';
 import type {
   BulkOperationCommitOptions,
   BulkOperationDryRunOptions,

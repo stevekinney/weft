@@ -10,8 +10,8 @@
 
 import type { Engine } from '../core/engine.ts';
 
-import { sleepForTesting } from "../../test-support/embedded/testing/src/fake-timers.ts";
-import { awakeTurns } from "../../test-support/embedded/testing/src/wait-until.ts";
+import { sleepForTesting } from '../../test-support/embedded/testing/src/fake-timers.ts';
+import { awakeTurns } from '../../test-support/embedded/testing/src/wait-until.ts';
 
 /** Terminal and intermediate workflow statuses the tests wait on. */
 export type WaitableWorkflowStatus =

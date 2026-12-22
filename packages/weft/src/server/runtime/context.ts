@@ -1,12 +1,16 @@
-import type { ServerWebSocket } from 'bun';
+import type { Socket } from '../../embedded/node-host/src/index.ts';
 
-import type { Authenticator, Principal, RateLimiter } from "../../embedded/backchannel/src/index.ts";
+import type {
+  Authenticator,
+  Principal,
+  RateLimiter,
+} from '../../embedded/backchannel/src/index.ts';
 import type {
   ConnectionLease,
   JsonRpcWebSocketSession,
   OpenApiSecuritySchemeName,
   ResolvedCorsPolicy,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import type { McpEndpoint } from '../../mcp/http.ts';
 import type { MetricsCollector } from '../../observability/metrics.ts';
 import type { WorkerDeploymentCatalog } from '../../worker/deployment-routing.ts';
@@ -75,9 +79,9 @@ export interface ServerContext {
   readonly registry: WorkerRegistry;
   readonly longPollWorkerSessions: Map<string, LongPollWorkerSession>;
   readonly taskQueue: TaskQueue;
-  readonly workerSockets: Map<string, ServerWebSocket<WebSocketData>>;
-  readonly streamSockets: Map<string, Set<ServerWebSocket<WebSocketData>>>;
-  readonly watchSockets: Map<string, Set<ServerWebSocket<WebSocketData>>>;
+  readonly workerSockets: Map<string, Socket<WebSocketData>>;
+  readonly streamSockets: Map<string, Set<Socket<WebSocketData>>>;
+  readonly watchSockets: Map<string, Set<Socket<WebSocketData>>>;
   readonly workflowStreamConnectionCounts: Map<string, number>;
   readonly maxStreamConnectionsPerWorkflow: number;
   /** Tracks per-workflow worker affinity for sticky routing. Maps workflowId to workerId. */

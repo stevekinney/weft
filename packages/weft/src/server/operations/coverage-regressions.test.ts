@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'bun:test';
 
-import { type OperationFault, anonymousPrincipal } from "../../embedded/backchannel/src/index.ts";
+import { type OperationFault, anonymousPrincipal } from '../../embedded/backchannel/src/index.ts';
 import {
   createOperationRegistry,
   faultToHttpResponse,
   invalidParamsFault,
-} from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { rejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+} from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { rejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { Engine } from '../../core/engine.ts';
 import { type WorkflowContext, workflow } from '../../core/types.ts';
 import { handleRequest } from '../handler.ts';

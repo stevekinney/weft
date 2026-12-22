@@ -19,7 +19,7 @@ import {
   type ConditionalBatchCondition,
   type Storage,
   storageConditionalBatch,
-} from "../embedded/storage/src/index.ts";
+} from '../embedded/storage/src/index.ts';
 
 /**
  * What a primitive needs from a fleet event feed: append one event atomically

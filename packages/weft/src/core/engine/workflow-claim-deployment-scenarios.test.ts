@@ -30,10 +30,13 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
-import { rejectionOf, throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
-import { quietFor } from "../../../test-support/embedded/testing/src/wait-until.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { waitForCondition } from '../../../test-support/embedded/testing/src/fake-timers.ts';
+import {
+  rejectionOf,
+  throwingRejectionOf,
+} from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
+import { quietFor } from '../../../test-support/embedded/testing/src/wait-until.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { workflow, type WorkflowContext } from '../types.ts';
 import {

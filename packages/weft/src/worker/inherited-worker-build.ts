@@ -1,4 +1,4 @@
-import type { Storage } from "../embedded/storage/src/index.ts";
+import type { Storage } from '../embedded/storage/src/index.ts';
 import { removedTombstoneKey, type WorkerBuildIdentity } from './deployment-records.ts';
 import { WorkerDeploymentCatalog } from './deployment-routing.ts';
 import { WorkerDeploymentVersionRemovedError } from './deployment-version-removed-error.ts';

@@ -11,7 +11,7 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { createDeferred } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+import { createDeferred } from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import type {
   WorkflowClaimReclaimAttemptResult,
   WorkflowClaimReclaimTarget,

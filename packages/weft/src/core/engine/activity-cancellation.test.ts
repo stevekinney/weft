@@ -16,7 +16,10 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { flushMicrotasks, waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+import {
+  flushMicrotasks,
+  waitForCondition,
+} from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import type { ActivityContext, WorkflowContext } from '../types.ts';
 import { activity, workflow } from '../types.ts';
 import { Engine } from './index.ts';

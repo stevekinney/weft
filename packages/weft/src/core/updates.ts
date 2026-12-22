@@ -7,7 +7,7 @@
  * @module updates
  */
 
-import type { BatchOperation, Storage } from "../embedded/storage/src/index.ts";
+import type { BatchOperation, Storage } from '../embedded/storage/src/index.ts';
 import { sleep } from '../runtime/portable.ts';
 import { KEYS } from '../storage/keys.ts';
 import { decode, encode } from './codec.ts';

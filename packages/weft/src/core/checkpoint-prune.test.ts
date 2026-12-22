@@ -6,9 +6,9 @@ import {
   type ConditionalBatchCondition,
   MAX_BATCH_OPERATIONS,
   MemoryStorage,
-} from "../embedded/storage/src/index.ts";
-import { BunSQLiteStorage } from "../embedded/storage-bun-sqlite/src/index.ts";
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+} from '../embedded/storage/src/index.ts';
+import { BunSQLiteStorage } from '../embedded/storage-bun-sqlite/src/index.ts';
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { KEYS } from '../storage/keys.ts';
 import { serializeCheckpoint } from './checkpoint.ts';
 import { Engine } from './engine.ts';

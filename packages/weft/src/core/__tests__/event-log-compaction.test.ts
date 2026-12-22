@@ -7,7 +7,11 @@
 
 import { describe, expect, it, mock } from 'bun:test';
 
-import { MemoryStorage, type BatchOperation, type Storage } from "../../embedded/storage/src/index.ts";
+import {
+  MemoryStorage,
+  type BatchOperation,
+  type Storage,
+} from '../../embedded/storage/src/index.ts';
 import { hashBytes } from '../../runtime/portable.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { settleInlineLaunches } from '../../testing/inline-launch-settle.test-support.ts';

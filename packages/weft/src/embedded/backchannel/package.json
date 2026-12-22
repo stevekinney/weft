@@ -1,0 +1,42 @@
+{
+  "name": "@lostgradient/backchannel",
+  "private": true,
+  "description": "A transport-neutral operation layer: define an operation once, then serve it over REST, JSON-RPC (HTTP, WebSocket, stdio) and Server-Sent Events, with its OpenAPI, OpenRPC and AsyncAPI documents generated from the catalog. It imports no Bun or Node API.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client/index.ts",
+    "./generator": "./src/generator.ts",
+    "./internals": "./src/internals.ts",
+    "./testing": "./src/testing.ts",
+    "./semantic-events": "./src/semantic-events.ts",
+    "./worker-contracts": "./src/worker-contracts.ts"
+  },
+  "scripts": {
+    "lint": "oxlint --deny-warnings --type-aware --tsconfig ./tsconfig.json --report-unused-disable-directives-severity=error && bun ../../scripts/check-inherited-key-reads.ts",
+    "lint:fix": "oxlint --deny-warnings --fix --type-aware --tsconfig ./tsconfig.json",
+    "types": "tsc -b tsconfig.source.json",
+    "typecheck": "tsc -b tsconfig.json && tsc --noEmit -p tsconfig.browser.json && bun ../../scripts/typecheck-contracts.ts",
+    "release:check": "bun ../../scripts/check-documentation-coverage.ts && bun ../../scripts/check-documentation-code-blocks.ts",
+    "test": "bun ../../scripts/bun-test-junit.ts --path-ignore-patterns='**/*.slow.test.ts' --path-ignore-patterns='**/*.integration.test.ts'",
+    "test:durable-api-key": "bun ../../scripts/bun-test.ts src/authentication/durable-api-key.test.ts",
+    "test:slow": "bun ../../scripts/bun-test-selected.ts .slow.test.ts .integration.test.ts"
+  },
+  "dependencies": {
+    "@lostgradient/cryptography": "workspace:*",
+    "@lostgradient/credentials": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@lostgradient/workerd-testing": "workspace:*",
+    "@lostgradient/storage": "workspace:*",
+    "@lostgradient/node-host": "workspace:*",
+    "@lostgradient/testing": "workspace:*",
+    "@lostgradient/typescript": "workspace:*",
+    "@types/bun": "catalog:",
+    "oxlint": "catalog:",
+    "typescript": "catalog:",
+    "ws": "catalog:"
+  },
+  "sideEffects": false
+}

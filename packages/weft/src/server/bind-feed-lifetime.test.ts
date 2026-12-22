@@ -5,7 +5,7 @@ import {
   createInMemoryReplayLiveBackend,
   createReplayLiveFeed,
   encodeCursor,
-} from "../embedded/backchannel/src/index.ts";
+} from '../embedded/backchannel/src/index.ts';
 
 type TestEnvelope = { sequence: number; cursor: string; value: string };
 

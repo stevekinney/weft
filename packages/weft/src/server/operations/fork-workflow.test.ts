@@ -1,9 +1,12 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 import { WEFT_SCOPE_VOCABULARY } from '../../authorization-scopes.ts';
 
-import { principalFromUnauthenticatedLocal } from "../../embedded/backchannel/src/index.ts";
-import { createOperationRegistry, executeOperation } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { principalFromUnauthenticatedLocal } from '../../embedded/backchannel/src/index.ts';
+import {
+  createOperationRegistry,
+  executeOperation,
+} from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { Engine } from '../../core/engine.ts';
 import { ForkSourceReplacedError } from '../../core/engine/fork-source-replaced-error.ts';
 import { WorkflowRevisionUnavailableError } from '../../core/engine/revision-errors.ts';

@@ -12,6 +12,7 @@ import type {
   DatabaseHealth,
   QueueStatistics,
   Recommendation,
+  SchemaVersionReport,
   WorkflowStatistics,
 } from './types.ts';
 import { THRESHOLDS } from './types.ts';
@@ -19,6 +20,7 @@ import { THRESHOLDS } from './types.ts';
 type ResolvedThresholds = { readonly [K in keyof typeof THRESHOLDS]: number };
 
 type RuleContext = {
+  readonly schemaVersions: SchemaVersionReport | undefined;
   readonly database: DatabaseHealth;
   readonly workflows: WorkflowStatistics;
   readonly queues: QueueStatistics[];
@@ -115,9 +117,19 @@ function idleQueueRule({ queues }: RuleContext): Recommendation[] {
   return out;
 }
 
+function schemaVersionRule({ schemaVersions }: RuleContext): Recommendation[] {
+  if (schemaVersions === undefined) return [];
+  return schemaVersions.mismatches.map((message) => ({
+    severity: 'critical' as const,
+    section: 'database' as const,
+    message: `${message} Drain in-flight runs on the Weft that wrote them before upgrading.`,
+  }));
+}
+
 // Rule order defines the order recommendations appear in the report. Do not
 // reorder without updating tests that assert sequencing.
 const RECOMMENDATION_RULES: readonly Rule[] = [
+  schemaVersionRule,
   integrityFailureRule,
   databaseSizeRule,
   walSizeRule,
@@ -153,6 +165,7 @@ export function generateRecommendations(
     database: DatabaseHealth;
     workflows: WorkflowStatistics;
     queues: QueueStatistics[];
+    schemaVersions?: SchemaVersionReport;
   },
   thresholds?: Partial<{ [K in keyof typeof THRESHOLDS]: number }>,
 ): Recommendation[] {
@@ -160,6 +173,7 @@ export function generateRecommendations(
     database: report.database,
     workflows: report.workflows,
     queues: report.queues,
+    schemaVersions: report.schemaVersions,
     thresholds: { ...THRESHOLDS, ...thresholds },
   };
   return RECOMMENDATION_RULES.flatMap((rule) => rule(context));

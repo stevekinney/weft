@@ -8,8 +8,12 @@
  */
 import { describe, expect, it, mock } from 'bun:test';
 
-import { MemoryStorage, type Storage, type StorageCapabilities } from "../../embedded/storage/src/index.ts";
-import { throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import {
+  MemoryStorage,
+  type Storage,
+  type StorageCapabilities,
+} from '../../embedded/storage/src/index.ts';
+import { throwingRejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { encode } from '../codec.ts';
 import { workflowSource } from '../source/index.ts';

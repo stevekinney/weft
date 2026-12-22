@@ -54,7 +54,7 @@ export function wireSafeFault(fault: OperationFault): OperationFault {
   const field = findNonFiniteFaultField(fault);
   if (field === undefined) return fault;
   console.error(
-    `[weft] The ${fault.code} fault's data.${field} is not a finite number (${String(faultDataValue(fault, field))}); answering with an internal error instead.`,
+    `The ${fault.code} fault's data.${field} is not a finite number (${String(faultDataValue(fault, field))}); answering with an internal error instead.`,
   );
   return { code: 'EngineFailure', message: 'internal error', data: {} };
 }

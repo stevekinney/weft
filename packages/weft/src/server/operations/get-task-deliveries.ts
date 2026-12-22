@@ -49,9 +49,9 @@
  * @module server/operations/get-task-deliveries
  */
 
-import { defineOperation, type FaultCode } from "../../embedded/backchannel/src/index.ts";
-import type { UnknownRestBinding } from "../../embedded/backchannel/src/internals.ts";
-import type { Storage } from "../../embedded/storage/src/index.ts";
+import { defineOperation, type FaultCode } from '../../embedded/backchannel/src/index.ts';
+import type { UnknownRestBinding } from '../../embedded/backchannel/src/internals.ts';
+import type { Storage } from '../../embedded/storage/src/index.ts';
 import { decodeTaskAttemptRecord, taskAttemptPrefix } from '../../core/task-ledger/task-attempt.ts';
 import {
   decodeRemoteTaskRecord,

@@ -24,8 +24,8 @@
 
 import { z } from 'zod';
 
-import { defineOperation } from "../../embedded/backchannel/src/index.ts";
-import type { UnknownRestBinding } from "../../embedded/backchannel/src/internals.ts";
+import { defineOperation } from '../../embedded/backchannel/src/index.ts';
+import type { UnknownRestBinding } from '../../embedded/backchannel/src/internals.ts';
 import type { RemoteWorkerJsonValue } from '../../worker/protocol.ts';
 import type {
   RoutingPolicy,

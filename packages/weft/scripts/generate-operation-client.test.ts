@@ -9,9 +9,9 @@ import {
   runGenerateOperationClientCommand,
 } from './generate-operation-client.ts';
 
-import { stringifyCatalogSnapshot } from "../src/embedded/backchannel/src/index.ts";
-import { MAX_BATCH_OPERATIONS, MAX_SCAN_LIMIT } from "../src/embedded/storage/src/index.ts";
-import { throwingRejectionOf } from "../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { stringifyCatalogSnapshot } from '../src/embedded/backchannel/src/index.ts';
+import { MAX_BATCH_OPERATIONS, MAX_SCAN_LIMIT } from '../src/embedded/storage/src/index.ts';
+import { throwingRejectionOf } from '../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { createCatalogSnapshot } from '../src/server/weft-catalog-snapshot.ts';
 
 import {

@@ -12,7 +12,7 @@ import {
   type BatchOperation,
   type ConditionalBatchCondition,
   MemoryStorage,
-} from "../../embedded/storage/src/index.ts";
+} from '../../embedded/storage/src/index.ts';
 import { decodeRemoteTaskRecord } from '../../core/task-ledger/task-ledger.ts';
 import { MetricsCollector } from '../../observability/metrics.ts';
 import { WorkerRegistry } from '../../worker/registry.ts';

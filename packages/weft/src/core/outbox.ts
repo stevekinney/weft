@@ -18,7 +18,7 @@
  * @module core/outbox
  */
 
-import type { Storage } from "../embedded/storage/src/index.ts";
+import type { Storage } from '../embedded/storage/src/index.ts';
 import {
   attemptControllerRegistry,
   releaseAttemptControllerRegistry,

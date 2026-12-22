@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-import { type OperationFault, defineOperation } from "../../embedded/backchannel/src/index.ts";
-import type { UnknownRestBinding } from "../../embedded/backchannel/src/internals.ts";
+import { type OperationFault, defineOperation } from '../../embedded/backchannel/src/index.ts';
+import type { UnknownRestBinding } from '../../embedded/backchannel/src/internals.ts';
 import { assertOperationEngineMethods, shapeRestFault } from './operation-helpers.ts';
 
 const getWorkflowResultInput = z.object({

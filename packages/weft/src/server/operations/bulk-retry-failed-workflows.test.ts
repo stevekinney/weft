@@ -5,11 +5,11 @@
 import { describe, expect, it } from 'bun:test';
 import type { Engine } from '../../core/engine.ts';
 
-import { principalFromApiKey } from "../../embedded/backchannel/src/index.ts";
+import { principalFromApiKey } from '../../embedded/backchannel/src/index.ts';
 import {
   createOperationRegistry,
   handleJsonRpcHttpRequest,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import { type WorkflowContext, workflow } from '../../core/types.ts';
 import { handleRequest } from '../handler.ts';
 import { createJsonRequest } from '../http-request.test-support.ts';

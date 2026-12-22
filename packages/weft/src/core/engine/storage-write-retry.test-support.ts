@@ -3,7 +3,7 @@
  * started over a {@link RefusingStorage} and parked, so the refusals begin after the run has
  * started and what is refused is the write a step makes.
  */
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { decode } from '../codec/api.ts';
 import { Engine, ENGINE_WAIT_FOR_SIGNAL_WAITER_FOR_TESTING } from '../engine.ts';

@@ -10,7 +10,7 @@
  * @module server/task-ledger-keys
  */
 
-import { encodeStorageKeyComponent } from "../../embedded/storage/src/index.ts";
+import { encodeStorageKeyComponent } from '../../embedded/storage/src/index.ts';
 
 const TASK_LEDGER_KEY_PREFIX = 'task-ledger:';
 

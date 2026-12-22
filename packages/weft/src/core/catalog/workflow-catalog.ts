@@ -38,7 +38,7 @@ import {
   requireStorageCapability,
   storageConditionalBatch,
   type Storage,
-} from "../../embedded/storage/src/index.ts";
+} from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { compareCodepoint } from '../compare-codepoint.ts';
 import type { WorkflowRevisionManifest } from '../contract/types.ts';

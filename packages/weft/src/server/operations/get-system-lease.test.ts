@@ -3,9 +3,15 @@ import { WEFT_SCOPE_VOCABULARY } from '../../authorization-scopes.ts';
 
 import { describe, expect, it } from 'bun:test';
 
-import { principalFromApiKey, principalFromJwtClaims } from "../../embedded/backchannel/src/index.ts";
-import { createOperationRegistry, executeOperation } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import {
+  principalFromApiKey,
+  principalFromJwtClaims,
+} from '../../embedded/backchannel/src/index.ts';
+import {
+  createOperationRegistry,
+  executeOperation,
+} from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { Engine } from '../../core/engine.ts';
 import { handleRequest } from '../handler.ts';
 import { createLiveOperationRegistry } from '../rest-bindings.ts';

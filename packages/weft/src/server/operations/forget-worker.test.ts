@@ -1,9 +1,10 @@
 /**
  * `weft.workers.forget` operation + REST binding (COR-2018, rows 78t and 79i).
  */
-import { rejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { rejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { describe, expect, it } from 'bun:test';
 
+import { WORKER_CONFLICT_REASONS } from '../../core/worker-conflict-reasons.ts';
 import {
   TEST_ACCEPTED_MANIFEST_DIGEST,
   testWorkerManifest,
@@ -14,7 +15,6 @@ import {
   createForgetWorkerRestBinding,
   forgetWorkerOperation,
 } from './forget-worker.ts';
-import { WORKER_CONFLICT_REASONS } from './worker-conflict-reasons.ts';
 
 function invoke(operation: { invoke: (context: never) => Promise<unknown> }, input: unknown) {
   return operation.invoke({ input } as never);

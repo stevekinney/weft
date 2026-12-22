@@ -1,7 +1,11 @@
 import { describe, expect, it, mock } from 'bun:test';
 
-import { MAX_BATCH_OPERATIONS, MemoryStorage, type BatchOperation } from "../../embedded/storage/src/index.ts";
-import { throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import {
+  MAX_BATCH_OPERATIONS,
+  MemoryStorage,
+  type BatchOperation,
+} from '../../embedded/storage/src/index.ts';
+import { throwingRejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { serializeCheckpoint } from '../checkpoint/serialization.ts';
 import { encode } from '../codec.ts';

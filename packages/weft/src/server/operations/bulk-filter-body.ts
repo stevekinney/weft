@@ -3,7 +3,7 @@ import { coerceStartWorkflowTags } from '../../core/start-workflow-validation.ts
 import type { AttributeFilter, ListFilter } from '../../core/types.ts';
 import { parseOptionalFailureCategoryFilter } from './failure-category-filter.ts';
 
-import { invalidParamsFault } from "../../embedded/backchannel/src/internals.ts";
+import { invalidParamsFault } from '../../embedded/backchannel/src/internals.ts';
 import {
   isJsonSearchAttributeValue,
   normalizeBulkListFilter,

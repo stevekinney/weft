@@ -59,9 +59,12 @@ import { afterAll, describe, expect, it } from 'bun:test';
 import type { Browser, BrowserContext } from 'playwright';
 import { chromium } from 'playwright';
 
-import { browserSmokeEnabled } from "../../test-support/embedded/testing/src/browser-smoke-gate.ts";
-import { spawnWithHangGuard } from "../../test-support/embedded/testing/src/hang-guard.ts";
-import { outcomeOf, rethrow } from "../../test-support/embedded/testing/src/module-scope-scenario.ts";
+import { browserSmokeEnabled } from '../../test-support/embedded/testing/src/browser-smoke-gate.ts';
+import { spawnWithHangGuard } from '../../test-support/embedded/testing/src/hang-guard.ts';
+import {
+  outcomeOf,
+  rethrow,
+} from '../../test-support/embedded/testing/src/module-scope-scenario.ts';
 
 const repositoryRoot = fileURLToPath(new URL('../..', import.meta.url));
 

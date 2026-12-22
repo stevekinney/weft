@@ -5,6 +5,7 @@
 
 import { encode } from '../codec.ts';
 import { ScheduleAttemptedEvent, ScheduleSkippedEvent } from '../events.ts';
+import { mintWorkflowId } from '../start-workflow-validation.ts';
 import {
   SCHEDULE_SKIPPED_OCCURRENCE_LIMIT,
   type ScheduleSkipOptions,
@@ -15,6 +16,7 @@ import {
 import type { EngineInternals } from './internals.ts';
 import { startUnderScheduleRead } from './schedule-conditioned-start.ts';
 import { resolveEffectiveScheduleFireAt } from './schedule-jitter.ts';
+import { scheduleLateAfterMilliseconds, type ScheduleLatenessSource } from './schedule-lateness.ts';
 import { ScheduleOccurrenceNotNextError } from './schedule-occurrence-not-next-error.ts';
 import {
   findFiringScheduleOccurrence,
@@ -35,7 +37,6 @@ import {
   ScheduleReadConditionLostError,
   scheduleReadConditions,
 } from './schedule-state-read.ts';
-import { scheduleLateAfterMilliseconds } from './schedule-timer.ts';
 import type { ScheduleCallbacks } from './schedules.ts';
 import { clearScheduleCurrentWorkflow } from './state-utilities.ts';
 import { writeScheduleState } from './storage-io.ts';
@@ -153,7 +154,7 @@ export async function unskipScheduleOccurrence(
  * `now`, which a resume would start from. A cancelled schedule has none, and `null` says so.
  */
 export function earliestSkippableOccurrence(
-  internals: EngineInternals,
+  internals: ScheduleLatenessSource,
   state: ScheduleState,
   now: number,
 ): number | null {
@@ -183,7 +184,7 @@ function requireEarliestSkippableOccurrence(
  * same question of the schedule it writes to know whether the skip it carries still lands there.
  */
 export function nextRunnableOccurrence(
-  internals: EngineInternals,
+  internals: ScheduleLatenessSource,
   state: ScheduleState & { nextFireAt: number },
   now: number,
 ): number {
@@ -203,7 +204,7 @@ export function nextRunnableOccurrence(
  *   poll window, is due but has not started a run.
  */
 function firstOccurrenceStillToFire(
-  internals: EngineInternals,
+  internals: ScheduleLatenessSource,
   state: ScheduleState & { nextFireAt: number },
   now: number,
 ): number {
@@ -320,7 +321,7 @@ async function startOwnRun(
     await callbacks.cancelWorkflow(current);
     state = clearScheduleCurrentWorkflow(state);
   }
-  const workflowId = crypto.randomUUID();
+  const workflowId = mintWorkflowId(internals.options.generateWorkflowId);
   const after = state.overlap === 'allow' ? state : { ...state, currentWorkflowId: workflowId };
   const started = await startRecorded(internals, callbacks, state, after, basis.bytes, {
     workflowId,
@@ -336,7 +337,7 @@ async function recordBlockedRun(
 ): Promise<ScheduleTriggerResult | null> {
   const now = internals.options.getNow();
   if (state.overlap === 'queue') {
-    const workflowId = crypto.randomUUID();
+    const workflowId = mintWorkflowId(internals.options.generateWorkflowId);
     const after: ScheduleState = {
       ...state,
       queuedRuns: [...state.queuedRuns, { workflowId, queuedAt: now, manual: true }],

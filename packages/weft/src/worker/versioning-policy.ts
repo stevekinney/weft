@@ -1,6 +1,6 @@
 /** Durable, per-workflow worker-version binding policy. */
 
-import { type Storage } from "../embedded/storage/src/index.ts";
+import { type Storage } from '../embedded/storage/src/index.ts';
 import { decode, encode } from '../core/codec/index.ts';
 import type { WorkflowWorkerVersioningPolicy } from '../core/versioning.ts';
 import { KEYS } from '../storage/keys.ts';

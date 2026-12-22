@@ -17,8 +17,8 @@
 
 import { describe, expect, it, spyOn } from 'bun:test';
 
-import { principalFromApiKey } from "../../embedded/backchannel/src/index.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { principalFromApiKey } from '../../embedded/backchannel/src/index.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import type { TaskResultDeadLetteredEvent } from '../../core/events.ts';
 import { decodeTaskAttemptRecord, taskAttemptPrefix } from '../../core/task-ledger/task-attempt.ts';
 import {

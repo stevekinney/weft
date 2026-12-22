@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { Webhook } from 'standardwebhooks';
 
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import type { ApplicationDeliveryCancellationResult } from '../core/outbox-contract.ts';
 import { Outbox } from '../core/outbox.ts';
 import {

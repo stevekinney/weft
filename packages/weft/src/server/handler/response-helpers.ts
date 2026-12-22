@@ -2,7 +2,7 @@ import {
   type UnknownRestBinding,
   jsonResponse,
   negotiatedJsonOrBinary,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import { encode } from '../../core/codec.ts';
 
 export function negotiatedResponse(

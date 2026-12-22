@@ -16,11 +16,11 @@
 
 import { describe, expect, it } from 'bun:test';
 
-import { defineOperation } from "../../embedded/backchannel/src/index.ts";
+import { defineOperation } from '../../embedded/backchannel/src/index.ts';
 import {
   type RegistrableOperation,
   createOperationRegistry,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import { z } from 'zod';
 import { createLiveOperationRegistry } from '../rest-bindings.ts';
 

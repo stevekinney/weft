@@ -30,7 +30,7 @@
  * Together they make removal optimistic concurrency, not a lock: nothing is held, so nothing can be
  * left behind by a crash, and there is nothing to reconcile.
  */
-import type { BatchOperation, ConditionalBatchCondition } from "../embedded/storage/src/index.ts";
+import type { BatchOperation, ConditionalBatchCondition } from '../embedded/storage/src/index.ts';
 import { decode } from '../core/codec/index.ts';
 import type { WorkerDeploymentRouting, WorkerDeploymentVersion } from './deployment-routing.ts';
 

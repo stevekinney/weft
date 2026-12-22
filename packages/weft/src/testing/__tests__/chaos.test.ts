@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from 'bun:test';
 
-import { throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { throwingRejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { classifyErrorAsFailureCategory } from '../../core/failure-categories.ts';
 import type { WorkflowContext } from '../../core/types.ts';
 import { workflow } from '../../core/types/workflow-function.ts';

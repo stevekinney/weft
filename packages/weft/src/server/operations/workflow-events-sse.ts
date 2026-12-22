@@ -9,7 +9,7 @@ import {
   type OperationFault,
   type ReplayAwareClosableIterable,
   type ReplayLiveSubscribeOptions,
-} from "../../embedded/backchannel/src/index.ts";
+} from '../../embedded/backchannel/src/index.ts';
 import {
   createEventEnvelopeSSEStream,
   invalidParamsFault,
@@ -23,7 +23,7 @@ import {
   type ConnectionLease,
   type EventSelector,
   type UnknownRestBinding,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import type { WorkflowStreamConnectionLease } from '../runtime/websocket-stream.ts';
 import { weftFaultPolicy } from '../weft-fault-policy.ts';
 import { type EventEnvelope, type WorkflowEventFeed } from '../workflow-event-feed.ts';

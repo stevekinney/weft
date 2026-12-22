@@ -6,8 +6,8 @@
 import { describe, expect, it } from 'bun:test';
 import { z } from 'zod';
 
-import { createOperationRegistry } from "../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+import { createOperationRegistry } from '../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
 import { Engine } from '../core/engine.ts';
 import { type WorkflowContext, query, signal, update, workflow } from '../core/types.ts';
 import { StandardSchemaValidationError } from '../core/types/standard-schema-validate.ts';

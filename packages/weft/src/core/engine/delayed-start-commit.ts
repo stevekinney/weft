@@ -7,7 +7,7 @@
  *
  * @module core/engine/delayed-start-commit
  */
-import { type BatchOperation } from "../../embedded/storage/src/index.ts";
+import { type BatchOperation } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { encode } from '../codec.ts';
 import { buildTimerBatchOperations } from '../scheduler.ts';

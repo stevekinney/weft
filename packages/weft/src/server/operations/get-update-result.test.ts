@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { type OperationFault, defineOperation } from "../../embedded/backchannel/src/index.ts";
-import { createOperationRegistry } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { type OperationFault, defineOperation } from '../../embedded/backchannel/src/index.ts';
+import { createOperationRegistry } from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { Engine } from '../../core/engine.ts';
 import { UpdateCoordinator } from '../../core/updates.ts';
 import { handleRequestAsLocalUser as handleRequest } from '../local-user-request.test-support.ts';

@@ -11,6 +11,7 @@ export type {
   ApplicationCommandRenewalResult,
   ApplicationCommandSettleResult,
   MailboxCapacity,
+  MailboxClaimOptions,
   MailboxClaimResult,
   MailboxEventSink,
   MailboxListOptions,

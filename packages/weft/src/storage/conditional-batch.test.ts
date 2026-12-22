@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'bun:test';
 
-import { BunSQLiteStorage } from "../embedded/storage-bun-sqlite/src/index.ts";
+import { BunSQLiteStorage } from '../embedded/storage-bun-sqlite/src/index.ts';
 import {
   createDiskBackedTestFixture,
   describeConditionalBatch,
   sqliteDatabaseSidecarSuffixes,
-} from "../embedded/storage/src/testing/index.ts";
+} from '../embedded/storage/src/testing/index.ts';
 import { storageBackends } from '../testing/storage-backends.test-support.ts';
 
 describe('storage persistence capabilities', () => {

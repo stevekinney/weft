@@ -9,9 +9,9 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { rejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { rejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
+import { yieldToPortableEventLoop } from '../../portable-event-loop.ts';
 import { KEYS } from '../../storage/keys.ts';
-import { yieldToPortableEventLoop } from '../../testing/event-loop.ts';
 import { Engine } from '../engine.ts';
 import { WorkflowFailedEvent } from '../events.ts';
 import { CheckpointCommitFailedError } from './checkpoint-commit-failed-error.ts';

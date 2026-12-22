@@ -1,5 +1,8 @@
-import { principalFromStdioLocal } from "../embedded/backchannel/src/index.ts";
-import { inProcessCatalogTransport, type CatalogTransport } from "../embedded/backchannel/src/client/index.ts";
+import { principalFromStdioLocal } from '../embedded/backchannel/src/index.ts';
+import {
+  inProcessCatalogTransport,
+  type CatalogTransport,
+} from '../embedded/backchannel/src/client/index.ts';
 import { WEFT_SCOPE_VOCABULARY } from '../authorization-scopes.ts';
 import type { Engine } from '../core/engine.ts';
 import { createLiveOperationRegistry } from '../server/rest-bindings.ts';

@@ -11,7 +11,10 @@
  * @module storage/workflow-record-keys
  */
 
-import { encodeStorageKeyComponent, formatSortableStorageTimestamp } from "../embedded/storage/src/index.ts";
+import {
+  encodeStorageKeyComponent,
+  formatSortableStorageTimestamp,
+} from '../embedded/storage/src/index.ts';
 
 const formatSortableTimestamp = formatSortableStorageTimestamp;
 

@@ -1,5 +1,5 @@
-import type { Cursor, ReplayLiveSubscribeOptions } from "../embedded/backchannel/src/index.ts";
-import type { Storage } from "../embedded/storage/src/index.ts";
+import type { Cursor, ReplayLiveSubscribeOptions } from '../embedded/backchannel/src/index.ts';
+import type { Storage } from '../embedded/storage/src/index.ts';
 import { createFleetEventFeedOperations } from './fleet-event-feed-operations.ts';
 import type {
   FleetEventAppendOptions,

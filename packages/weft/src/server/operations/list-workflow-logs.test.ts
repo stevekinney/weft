@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 
-import { createOperationRegistry } from "../../embedded/backchannel/src/internals.ts";
+import { createOperationRegistry } from '../../embedded/backchannel/src/internals.ts';
 import { Engine } from '../../core/engine.ts';
 import { type WorkflowContext, workflow } from '../../core/types.ts';
 import { createWorkflowLogStore } from '../../core/workflow-log-store.ts';

@@ -1,4 +1,4 @@
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { workflow } from '../types.ts';
 import { Engine, type RegistryAgnosticEngine } from './index.ts';
 

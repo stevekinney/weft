@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
-import { throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { waitForCondition } from '../../../test-support/embedded/testing/src/fake-timers.ts';
+import { throwingRejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
+import { bunWorkerFactory } from '@lostgradient/weft/bun';
 import { KEYS } from '../../storage/keys.ts';
 import { ActivityRegistry } from '../activity-registry.ts';
 import { removeCatalogEntry } from '../catalog/index.ts';
@@ -823,6 +824,7 @@ describe('countWorkflowRevisionReferences', () => {
     getInternals(engine).revisionRealmRegistry = registry;
     registry.ensurePool('checkout', revision, {
       workerUrl: new URL('../realm/__fixtures__/revision-realm-worker-entry.ts', import.meta.url),
+      createWorker: bunWorkerFactory,
       expectedWorkflowTypes: ['order-workflow'],
       expectedArtifactDigest: 'digest-a',
       workerName: 'digest-a',

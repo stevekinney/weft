@@ -11,10 +11,12 @@ Use durable storage and await the server's readiness promise before advertising 
 ```typescript
 import { Engine, serve } from '@lostgradient/weft';
 import { BunSQLiteStorage } from '@lostgradient/storage-bun-sqlite';
+import { bunServerHost } from '@lostgradient/weft/bun';
 
 await using storage = new BunSQLiteStorage('./remote-tasks.db');
 await using engine = await Engine.create({ storage, workflows: {} });
 await using server = serve({
+  host: bunServerHost,
   engine,
   hostname: '127.0.0.1',
   port: 7233,

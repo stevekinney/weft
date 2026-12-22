@@ -1,9 +1,9 @@
-import { authContextToPrincipal } from "../embedded/backchannel/src/index.ts";
+import { authContextToPrincipal } from '../embedded/backchannel/src/index.ts';
 import {
   type AuthContext,
   type OperationRegistry,
   handleJsonRpcHttpRequest,
-} from "../embedded/backchannel/src/internals.ts";
+} from '../embedded/backchannel/src/internals.ts';
 import { WEFT_SCOPE_VOCABULARY } from '../authorization-scopes.ts';
 import type { Engine } from '../core/engine.ts';
 import type { WebSocketData } from './json-rpc-websocket-runtime.ts';

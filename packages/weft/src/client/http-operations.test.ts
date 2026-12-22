@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test';
 
-import type { CatalogFetch, ClientRestOperationBinding } from "../embedded/backchannel/src/client/index.ts";
-import { rejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import type {
+  CatalogFetch,
+  ClientRestOperationBinding,
+} from '../embedded/backchannel/src/client/index.ts';
+import { rejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { httpClientCatalogTransport, httpClientOperationTransport } from './http-operations.ts';
 import { HttpClientError } from './http-request.ts';
 

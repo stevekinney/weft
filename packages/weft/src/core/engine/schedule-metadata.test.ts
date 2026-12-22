@@ -1,5 +1,5 @@
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { throwingRejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { afterEach, describe, expect, it, spyOn } from 'bun:test';
 
 import { KEYS } from '../../storage/keys.ts';

@@ -1,8 +1,8 @@
-import { type CatalogSnapshot } from "../embedded/backchannel/src/index.ts";
+import { type CatalogSnapshot } from '../embedded/backchannel/src/index.ts';
 import {
   type ErasedOperation,
   snapshotOperationCatalog,
-} from "../embedded/backchannel/src/internals.ts";
+} from '../embedded/backchannel/src/internals.ts';
 import { createLiveOperationRegistry, createLiveRestBindings } from './rest-bindings.ts';
 
 /**

@@ -12,7 +12,7 @@
  * @module core/engine/workflow-generation-fence
  */
 
-import { type BatchOperation } from "../../embedded/storage/src/index.ts";
+import { type BatchOperation } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { decodeGeneration, encodeGeneration } from './generation-codec.ts';
 import type { EngineInternals } from './internals.ts';

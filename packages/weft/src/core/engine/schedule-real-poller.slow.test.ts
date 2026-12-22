@@ -5,8 +5,8 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { quietFor } from "../../../test-support/embedded/testing/src/wait-until.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { quietFor } from '../../../test-support/embedded/testing/src/wait-until.ts';
 import { Engine } from '../engine.ts';
 import type { WorkflowContext } from '../types.ts';
 import { MINUTE, registerWorkflow, requireNextFireAt, START } from './schedule.test-support.ts';

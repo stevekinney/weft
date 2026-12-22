@@ -5,8 +5,8 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 import { z } from 'zod';
 
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { ActivityRegistry } from './activity-registry.ts';
 import { buildWorkflowContract } from './contract/build.ts';
 import { buildWorkflowRevisionManifest } from './contract/manifest.ts';

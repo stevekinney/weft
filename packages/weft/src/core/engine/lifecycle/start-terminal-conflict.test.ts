@@ -6,9 +6,15 @@ import {
   MemoryStorage,
   type Storage,
   storageKeys,
-} from "../../../embedded/storage/src/index.ts";
-import { flushMicrotasks, waitForCondition } from "../../../../test-support/embedded/testing/src/fake-timers.ts";
-import { rejectionOf, throwingRejectionOf } from "../../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+} from '../../../embedded/storage/src/index.ts';
+import {
+  flushMicrotasks,
+  waitForCondition,
+} from '../../../../test-support/embedded/testing/src/fake-timers.ts';
+import {
+  rejectionOf,
+  throwingRejectionOf,
+} from '../../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { KEYS } from '../../../storage/keys.ts';
 import { TestEngine } from '../../../testing/test-engine.ts';
 import { ActivityRegistry } from '../../activity-registry.ts';

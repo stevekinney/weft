@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { createEngine } from './get-task-detail.test-support.ts';
 
 describe('get-task-detail.test-support createEngine', () => {

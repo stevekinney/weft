@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 
-import { outcomeOf, rethrow } from "../../../test-support/embedded/testing/src/module-scope-scenario.ts";
+import {
+  outcomeOf,
+  rethrow,
+} from '../../../test-support/embedded/testing/src/module-scope-scenario.ts';
 import { getNextCronOccurrence } from './cron-occurrence.ts';
 
 // A day-of-month that never occurs in the month (31 April) parses, but nothing matches it, so the

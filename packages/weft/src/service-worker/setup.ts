@@ -11,8 +11,8 @@
  * @module service-worker/setup
  */
 
-import type { Storage as WeftStorage } from "../embedded/storage/src/index.ts";
-import { IndexedDBStorage } from "../embedded/storage-indexeddb/src/index.ts";
+import type { Storage as WeftStorage } from '../embedded/storage/src/index.ts';
+import { IndexedDBStorage } from '../embedded/storage-indexeddb/src/index.ts';
 import { Engine, type RegistryAgnosticEngine } from '../core/engine.ts';
 import type { HandlerOptions } from '../server/handler.ts';
 import { handleRequest } from '../server/handler.ts';

@@ -28,9 +28,13 @@
  * ```
  */
 export interface MockCall<TInput, TResult> {
+  /** Input passed to the mock. */
   readonly input: TInput;
+  /** Returned value, when the call succeeded. */
   readonly result: TResult | undefined;
+  /** Error raised by the call, when it failed. */
   readonly error: Error | undefined;
+  /** Time the call was recorded, in epoch milliseconds. */
   readonly timestamp: number;
 }
 
@@ -63,15 +67,23 @@ export type MockActivityFunction<TInput, TResult> = [TInput] extends [void]
  * ```
  */
 export interface MockHandle<TInput, TResult> {
+  /** Recorded calls in invocation order. */
   readonly calls: ReadonlyArray<MockCall<TInput, TResult>>;
+  /** Number of recorded calls. */
   readonly callCount: number;
+  /** Most recently recorded call, if any. */
   readonly lastCall: MockCall<TInput, TResult> | undefined;
   /** The current base implementation (excludes one-time overrides). */
   readonly currentImplementation: MockActivityFunction<TInput, TResult>;
+  /** Replace the default implementation. */
   mockImplementation(implementation: MockActivityFunction<TInput, TResult>): void;
+  /** Return this value for the next call. */
   mockReturnValueOnce(value: TResult): MockHandle<TInput, TResult>;
+  /** Reject the next call with this error. */
   mockRejectionOnce(error: Error): MockHandle<TInput, TResult>;
+  /** Clear recorded call history. */
   resetCalls(): void;
+  /** Remove the mock and restore the activity. */
   restore(): void;
 }
 
@@ -101,7 +113,9 @@ export interface MockHandle<TInput, TResult> {
  * ```
  */
 export interface MockedActivity {
+  /** Current call-recording mock implementation. */
   implementation: (input?: unknown) => unknown;
+  /** Handle for inspecting and configuring the mock. */
   handle: MockHandle<unknown, unknown>;
 }
 
@@ -283,10 +297,12 @@ export class ActivityMockRegistry {
     for (const cleanup of cleanups) cleanup();
   }
 
+  /** Register a mock for an activity with no input. */
   mock<TResult>(
     activity: () => Promise<TResult> | TResult,
     implementation: () => TResult | Promise<TResult>,
   ): MockHandle<void, TResult>;
+  /** Register a mock for an activity with typed input. */
   mock<TInput, TResult>(
     activity: (input: TInput) => Promise<TResult> | TResult,
     implementation: (input: TInput) => TResult | Promise<TResult>,
@@ -309,19 +325,23 @@ export class ActivityMockRegistry {
     return handle;
   }
 
+  /** Return whether an activity has a mock. */
   has(activity: Function): boolean {
     return this.#mocks.has(activity);
   }
 
+  /** Read the registered mock for an activity. */
   get(activity: Function): MockedActivity | undefined {
     return this.#mocks.get(activity);
   }
 
+  /** Remove one mock and run its cleanup callback. */
   restore(activity: Function): void {
     this.#mocks.delete(activity);
     this.#runCleanupHook(activity);
   }
 
+  /** Remove every mock and run their cleanup callbacks. */
   restoreAll(): void {
     this.#mocks.clear();
     this.#runAllCleanupHooks();

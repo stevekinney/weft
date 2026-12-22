@@ -1,8 +1,11 @@
-import { restoreRealTimers, useFakeTimers } from "../../test-support/embedded/testing/src/fake-timers.ts";
+import {
+  restoreRealTimers,
+  useFakeTimers,
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
 import { afterEach, describe, expect, it } from 'bun:test';
 import { settleInlineLaunches } from './inline-launch-settle.test-support.ts';
 
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
 import { activity, type WorkflowContext } from '../core/types.ts';
 import { workflow } from '../core/types/workflow-function.ts';
 import { TestEngine } from './test-engine.ts';

@@ -33,8 +33,8 @@
  */
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../../embedded/storage/src/index.ts";
-import { rejectionOf } from "../../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage } from '../../../embedded/storage/src/index.ts';
+import { rejectionOf } from '../../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { storageBackends } from '../../../testing/storage-backends.test-support.ts';
 import { workflow, type WorkflowContext } from '../../types.ts';
 import { WorkflowAlreadyExistsError } from '../errors.ts';

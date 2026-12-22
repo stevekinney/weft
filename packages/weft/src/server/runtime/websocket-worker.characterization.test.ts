@@ -15,9 +15,12 @@
 
 import { describe, expect, it, spyOn } from 'bun:test';
 
-import { principalFromApiKey } from "../../embedded/backchannel/src/index.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { sleepForTesting, waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+import { principalFromApiKey } from '../../embedded/backchannel/src/index.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import {
+  sleepForTesting,
+  waitForCondition,
+} from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import type { TaskResultDeadLetteredEvent } from '../../core/events.ts';
 import {
   decodeRemoteTaskRecord,

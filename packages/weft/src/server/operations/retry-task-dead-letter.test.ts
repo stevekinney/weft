@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'bun:test';
 
-import { principalFromApiKey, type AuthorizationScope } from "../../embedded/backchannel/src/index.ts";
-import { createOperationRegistry, executeOperation } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import {
+  principalFromApiKey,
+  type AuthorizationScope,
+} from '../../embedded/backchannel/src/index.ts';
+import {
+  createOperationRegistry,
+  executeOperation,
+} from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { encode } from '../../core/codec.ts';
 import type { Engine } from '../../core/engine.ts';
 import { digestAttemptToken } from '../../core/task-ledger/task-attempt-runtime.ts';

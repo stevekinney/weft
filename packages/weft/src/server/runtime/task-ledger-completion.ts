@@ -72,7 +72,7 @@
  * @module server/runtime/task-ledger-completion
  */
 
-import type { Storage } from "../../embedded/storage/src/index.ts";
+import type { Storage } from '../../embedded/storage/src/index.ts';
 import { TaskResultDeadLetteredEvent } from '../../core/events.ts';
 import { tagWorkflowEventGeneration } from '../../core/events/workflow-event-generation.ts';
 import { isJSONValue } from '../../core/json.ts';

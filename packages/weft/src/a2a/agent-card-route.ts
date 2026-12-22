@@ -13,7 +13,7 @@
 
 import { AgentCard, generateAgentCardSignature } from '@a2a-js/sdk';
 
-import { canonicalJson } from "../embedded/backchannel/src/internals.ts";
+import { canonicalJson } from '../embedded/backchannel/src/internals.ts';
 
 /** The Agent Card fields a caller supplies; the kit owns the interface list and signatures. */
 export type A2AAgentCardInput = Omit<AgentCard, 'supportedInterfaces' | 'signatures'>;

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { type ScanOptions, type Storage, MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { type ScanOptions, type Storage, MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import {
   collectKeys,

@@ -1,5 +1,5 @@
-import { type Principal } from "../../embedded/backchannel/src/index.ts";
-import { isAuthenticated } from "../../embedded/backchannel/src/internals.ts";
+import { type Principal } from '../../embedded/backchannel/src/index.ts';
+import { isAuthenticated } from '../../embedded/backchannel/src/internals.ts';
 import type { LongPollWorkerSession, ServerContext } from './context.ts';
 import { authorizeWorkerPrincipal } from './task-result-submission.ts';
 

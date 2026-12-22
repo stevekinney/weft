@@ -4,8 +4,8 @@
  * settled, and no event dispatched afterwards is written at all. The cases cross each state a write
  * can be in at the moment of the call with what `dispose()` must then do.
  */
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { quietFor, waitUntil } from "../../../test-support/embedded/testing/src/wait-until.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { quietFor, waitUntil } from '../../../test-support/embedded/testing/src/wait-until.ts';
 import { afterEach, describe, expect, it, spyOn } from 'bun:test';
 
 import { Engine } from '../../core/engine.ts';

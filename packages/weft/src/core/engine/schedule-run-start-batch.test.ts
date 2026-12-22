@@ -23,7 +23,7 @@ import { createHash } from 'node:crypto';
 
 import { describe, expect, it, spyOn } from 'bun:test';
 
-import { MemoryStorage, type BatchOperation } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage, type BatchOperation } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import {
   workflow,

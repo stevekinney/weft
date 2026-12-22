@@ -2,11 +2,10 @@ import {
   requireStorageCapability,
   type BatchOperation,
   type ConditionalBatchCondition,
-} from "../../embedded/storage/src/index.ts";
+} from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import type { WorkerBuildIdentity } from '../../worker/deployment-records.ts';
 import { assertScopedBulkWorkflowFilter } from '../bulk-workflow-filter.ts';
-import { deserializeCheckpoint } from '../checkpoint.ts';
 import { decode, encode } from '../codec.ts';
 import { buildTimerBatchOperations } from '../scheduler.ts';
 import { buildIndexOperations } from '../search-attributes.ts';
@@ -35,6 +34,10 @@ import {
   withBulkAuditEvent,
 } from './bulk-operations-shared.ts';
 import { bindReactivation, throwIfReactivationLostToRemoval } from './bulk-retry-build-binding.ts';
+import {
+  loadFailedWorkflowForReactivation,
+  type AwaitingFailureTeardown,
+} from './bulk-retry-load.ts';
 import { assertBulkRunNotReplaced, type ScannedRuns } from './bulk-scanned-runs.ts';
 import { ensureWorkflowCatalogReady, isWorkflowCatalogReady } from './catalog-readiness.ts';
 import { resolveExecutableRegistrationForRetry } from './dynamic-source-execution.ts';
@@ -47,11 +50,11 @@ import type { Engine } from './index.ts';
 import type { EngineInternals } from './internals.ts';
 import { startWorkflow, type LifecycleCallbacks } from './lifecycle.ts';
 import { buildCatalogEntryRevisionCondition } from './lifecycle/start-commit.ts';
+import { assertResumedRunMatchesWorkerBinding } from './pinned-revision-guard.ts';
 import { buildReactivatedWorkflowState } from './reactivated-workflow-state.ts';
 import { ReactivationCleanupError } from './reactivation-cleanup-error.ts';
 import { createTerminalCleanupTimerId } from './state-utilities.ts';
 import { loadWorkflowState, runSerializedWorkflowStateWrite } from './storage-io.ts';
-import { decodeWorkflowState } from './validation.ts';
 import {
   commitWithWorkflowClaimFold,
   prepareWorkflowClaimFold,
@@ -219,14 +222,24 @@ type ReactivatedFailedWorkflow = {
   terminalCleanupTimerId: string | undefined;
 };
 
-/** Reactivate a failed run from its checkpoint; shared with `engine.retryFailed` (`retry-failed-workflow.ts`). */
+/**
+ * Reactivate a failed run from its checkpoint; shared with `engine.retryFailed`
+ * (`retry-failed-workflow.ts`). Waits for the failed attempt's teardown (`failure-teardown.ts`),
+ * outside the state write lock.
+ */
 export async function reactivateFailedWorkflowFromCheckpoint(
   internals: EngineInternals,
   state: WorkflowState,
 ): Promise<void> {
-  const reactivated = await runSerializedWorkflowStateWrite(internals, state.id, async () =>
-    reactivateFailedWorkflowFromCheckpointSerialized(internals, state.id),
-  );
+  const reactivate = (): Promise<ReactivatedFailedWorkflow | AwaitingFailureTeardown> =>
+    runSerializedWorkflowStateWrite(internals, state.id, async () =>
+      reactivateFailedWorkflowFromCheckpointSerialized(internals, state.id),
+    );
+  let reactivated = await reactivate();
+  while ('teardown' in reactivated) {
+    await reactivated.teardown;
+    reactivated = await reactivate();
+  }
 
   if (reactivated.terminalCleanupTimerId !== undefined) {
     await internals.scheduler
@@ -240,7 +253,7 @@ export async function reactivateFailedWorkflowFromCheckpoint(
 async function reactivateFailedWorkflowFromCheckpointSerialized(
   internals: EngineInternals,
   workflowId: string,
-): Promise<ReactivatedFailedWorkflow> {
+): Promise<ReactivatedFailedWorkflow | AwaitingFailureTeardown> {
   let lastConcurrencyStateKey: string | undefined;
 
   for (
@@ -248,10 +261,9 @@ async function reactivateFailedWorkflowFromCheckpointSerialized(
     attempt < CHECKPOINT_RETRY_CONCURRENCY_ADMISSION_MAX_ATTEMPTS;
     attempt += 1
   ) {
-    const { currentState, checkpoint } = await loadFailedWorkflowForReactivation(
-      internals,
-      workflowId,
-    );
+    const loaded = await loadFailedWorkflowForReactivation(internals, workflowId);
+    if ('teardown' in loaded) return loaded;
+    const { currentState, checkpoint } = loaded;
     const commit = await buildReactivationCommit(internals, workflowId, currentState, checkpoint);
     lastConcurrencyStateKey = commit.concurrencyStateKey ?? lastConcurrencyStateKey;
 
@@ -276,38 +288,6 @@ async function reactivateFailedWorkflowFromCheckpointSerialized(
   throw new Error(
     `Workflow concurrency admission for "${lastConcurrencyStateKey ?? workflowId}" changed too many times while retrying failed workflow "${workflowId}"`,
   );
-}
-
-type LoadedFailedWorkflow = {
-  currentState: WorkflowState;
-  checkpoint: Checkpoint;
-};
-
-/**
- * Re-reads the workflow's current state and checkpoint fresh on every
- * retry-loop attempt (see the loop's own doc) and validates both are still
- * in the shape a checkpoint-backed reactivation requires. Split out of
- * {@link reactivateFailedWorkflowFromCheckpointSerialized} to keep that
- * function under the complexity ceiling.
- */
-async function loadFailedWorkflowForReactivation(
-  internals: EngineInternals,
-  workflowId: string,
-): Promise<LoadedFailedWorkflow> {
-  const currentStateBytes = await internals.storage.get(KEYS.workflow(workflowId));
-  if (currentStateBytes === null) {
-    throw new Error('Workflow no longer exists');
-  }
-  const currentState = decodeWorkflowState(currentStateBytes);
-  if (currentState.status !== 'failed') {
-    throw new Error(`Workflow is ${currentState.status}, not failed`);
-  }
-
-  const currentCheckpointBytes = await internals.storage.get(KEYS.checkpoint(workflowId));
-  if (currentCheckpointBytes === null) {
-    throw new Error('Checkpoint no longer exists');
-  }
-  return { currentState, checkpoint: deserializeCheckpoint(currentCheckpointBytes) };
 }
 
 type ReactivationCommit = {
@@ -350,12 +330,15 @@ async function buildReactivationCommit(
   currentState: WorkflowState,
   checkpoint: Checkpoint,
 ): Promise<ReactivationCommit> {
-  const { entry: registration } = await resolveExecutableRegistrationForRetry(
-    internals,
-    currentState.type,
-    currentState.revision,
-    workflowId,
-  );
+  const { entry: registration, revision: resolvedRevision } =
+    await resolveExecutableRegistrationForRetry(
+      internals,
+      currentState.type,
+      currentState.revision,
+      workflowId,
+    );
+  // The resume that follows runs this engine's code; refuse a pin it cannot honor before the commit.
+  await assertResumedRunMatchesWorkerBinding(internals, currentState, resolvedRevision);
 
   const catalogEntryCondition =
     currentState.revision === undefined

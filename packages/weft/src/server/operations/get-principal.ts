@@ -1,4 +1,4 @@
-import { createGetPrincipalOperation } from "../../embedded/backchannel/src/index.ts";
+import { createGetPrincipalOperation } from '../../embedded/backchannel/src/index.ts';
 
 import { WEFT_SCOPE_VOCABULARY } from '../../authorization-scopes.ts';
 

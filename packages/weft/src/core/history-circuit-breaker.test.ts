@@ -4,7 +4,7 @@ import {
   type BatchOperation,
   type Storage as WeftStorage,
   MemoryStorage,
-} from "../embedded/storage/src/index.ts";
+} from '../embedded/storage/src/index.ts';
 import { KEYS } from '../storage/keys.ts';
 import { settleInlineLaunches } from '../testing/inline-launch-settle.test-support.ts';
 import { decode, encode } from './codec.ts';

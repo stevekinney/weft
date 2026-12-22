@@ -1,4 +1,7 @@
-import { createDeferred, waitForever } from "../../test-support/embedded/testing/src/fake-timers.ts";
+import {
+  createDeferred,
+  waitForever,
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
 import { describe, expect, it } from 'bun:test';
 import { settleInlineLaunches } from '../testing/inline-launch-settle.test-support.ts';
 

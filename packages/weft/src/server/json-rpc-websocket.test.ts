@@ -15,16 +15,20 @@
 import { describe, expect, it } from 'bun:test';
 import { z } from 'zod';
 
-import { anonymousPrincipal, encodeCursor, principalFromApiKey } from "../embedded/backchannel/src/index.ts";
+import {
+  anonymousPrincipal,
+  encodeCursor,
+  principalFromApiKey,
+} from '../embedded/backchannel/src/index.ts';
 import {
   createJsonRpcWebSocketSession,
   createOperationRegistry,
   type JsonRpcWebSocketEmitter,
-} from "../embedded/backchannel/src/internals.ts";
-import { makeOperation as makeOp } from "../embedded/backchannel/src/testing.ts";
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
-import { HANG_GUARD_MILLISECONDS } from "../../test-support/embedded/testing/src/hang-guard.ts";
-import { quietFor } from "../../test-support/embedded/testing/src/wait-until.ts";
+} from '../embedded/backchannel/src/internals.ts';
+import { makeOperation as makeOp } from '../embedded/backchannel/src/testing.ts';
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
+import { HANG_GUARD_MILLISECONDS } from '../../test-support/embedded/testing/src/hang-guard.ts';
+import { quietFor } from '../../test-support/embedded/testing/src/wait-until.ts';
 import { createFleetEventFeed } from './fleet-event-feed.ts';
 import { createInMemoryEventBackend } from './in-memory-event-feed-backend.test-support.ts';
 import { fleetEventsSubscriptionOperation } from './operations/fleet-events-subscription.ts';

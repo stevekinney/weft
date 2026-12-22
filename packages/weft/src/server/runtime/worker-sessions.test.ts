@@ -5,8 +5,8 @@ import {
   principalFromMutualTls,
   type AuthorizationScope,
   type Principal,
-} from "../../embedded/backchannel/src/index.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+} from '../../embedded/backchannel/src/index.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import {
   encodeRemoteTaskRecord,
   taskLedgerKey,

@@ -1,4 +1,7 @@
-import { invalidParamsFault, type UnknownRestBinding } from "../../embedded/backchannel/src/internals.ts";
+import {
+  invalidParamsFault,
+  type UnknownRestBinding,
+} from '../../embedded/backchannel/src/internals.ts';
 import { z } from 'zod';
 import { bulkSignalOutputSchema } from './bulk-output-schemas.ts';
 import {
@@ -8,7 +11,7 @@ import {
   readOptionalJsonBody,
 } from './operation-helpers.ts';
 
-import { defineOperation } from "../../embedded/backchannel/src/index.ts";
+import { defineOperation } from '../../embedded/backchannel/src/index.ts';
 import { BulkOperationConfirmationError } from '../../core/engine.ts';
 import type { BulkOperationDryRunResult, BulkSignalResult, ListFilter } from '../../core/types.ts';
 import { parseBulkListFilterFromBody } from './bulk-filter-body.ts';

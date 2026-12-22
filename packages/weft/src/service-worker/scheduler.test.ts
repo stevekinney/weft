@@ -3,7 +3,7 @@ import {
   restoreRealTimers,
   sleepForTesting,
   useFakeTimers,
-} from "../../test-support/embedded/testing/src/fake-timers.ts";
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 import {
   type ContractScheduler,
@@ -12,7 +12,7 @@ import {
   type SchedulerContractContext,
 } from '../testing/scheduler-contract.test-support.ts';
 
-import { MemoryStorage, type Storage } from "../embedded/storage/src/index.ts";
+import { MemoryStorage, type Storage } from '../embedded/storage/src/index.ts';
 import type { TimerEntry } from '../core/types.ts';
 import { ServiceWorkerScheduler } from './scheduler.ts';
 

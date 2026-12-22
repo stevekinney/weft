@@ -8,9 +8,9 @@
  * @module server/runtime/websocket-registration-admission
  */
 
-import type { ServerWebSocket } from 'bun';
+import type { Socket } from '../../embedded/node-host/src/index.ts';
 
-import { isAuthenticated } from "../../embedded/backchannel/src/internals.ts";
+import { isAuthenticated } from '../../embedded/backchannel/src/internals.ts';
 import type { WebSocketData } from '../json-rpc-websocket-runtime.ts';
 import type {
   WorkerAdmissionDecision,
@@ -58,7 +58,7 @@ export const HIJACK_MESSAGE = 'workerId is already registered to an active conne
  */
 export function isActiveWorkerIdHijack(
   context: ServerContext,
-  ws: ServerWebSocket<WebSocketData>,
+  ws: Socket<WebSocketData>,
   workerId: string,
 ): boolean {
   if (context.pendingWorkerRequeues.has(workerId)) return false;

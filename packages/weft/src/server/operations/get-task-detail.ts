@@ -48,9 +48,9 @@
 
 import type { z } from 'zod';
 
-import { defineOperation } from "../../embedded/backchannel/src/index.ts";
-import type { UnknownRestBinding } from "../../embedded/backchannel/src/internals.ts";
-import type { Storage } from "../../embedded/storage/src/index.ts";
+import { defineOperation } from '../../embedded/backchannel/src/index.ts';
+import type { UnknownRestBinding } from '../../embedded/backchannel/src/internals.ts';
+import type { Storage } from '../../embedded/storage/src/index.ts';
 import {
   decodeTaskAttemptRecord,
   taskAttemptPrefix,

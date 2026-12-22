@@ -11,8 +11,8 @@
 
 import { z } from 'zod';
 
-import { type OperationFault, defineOperation } from "../../embedded/backchannel/src/index.ts";
-import type { UnknownRestBinding } from "../../embedded/backchannel/src/internals.ts";
+import { type OperationFault, defineOperation } from '../../embedded/backchannel/src/index.ts';
+import type { UnknownRestBinding } from '../../embedded/backchannel/src/internals.ts';
 import type { WorkflowRevisionRecord } from '../../core/catalog/index.ts';
 import { isWeftError } from '../../core/weft-error.ts';
 import { assertOperationWorkflowMethods } from './operation-helpers.ts';

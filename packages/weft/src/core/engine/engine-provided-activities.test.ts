@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { z } from 'zod';
 import { buildWorkflowContract } from '../contract/build.ts';
 import { contractHash } from '../contract/hash.ts';

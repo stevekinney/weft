@@ -24,8 +24,8 @@ import {
   type FaultCode as FaultCodeFromRoot,
   isFaultCode as isFaultCodeFromClientBarrel,
   isFaultCode as isFaultCodeFromRoot,
-} from "../embedded/backchannel/src/index.ts";
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+} from '../embedded/backchannel/src/index.ts';
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
 import { Engine } from '../core/engine.ts';
 import { type WorkflowContext, workflow } from '../core/types.ts';
 import {

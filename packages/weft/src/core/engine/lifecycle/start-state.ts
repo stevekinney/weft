@@ -20,6 +20,7 @@ import {
 import type { Checkpoint, Duration, StartOptions, TimerEntry, WorkflowState } from '../../types.ts';
 import { type WorkflowVersionTuple } from '../../workflow-version-tuple.ts';
 import type { EngineInternals } from '../internals.ts';
+import { assertRegisteredRevisionMatchesWorkerBinding } from '../pinned-revision-guard.ts';
 import { type LifecycleCallbacks, type RegistrationEntry } from './shared.ts';
 
 export function parseStartOptionDuration(
@@ -63,7 +64,39 @@ function shouldInheritParentWorkerBinding(
   );
 }
 
+/**
+ * The binding a start commits, refused when it names a revision other than the one this engine
+ * will run in process (COR-3120). A fresh binding is selected for `revision` and always matches;
+ * an inherited one (a terminal run's, on a restart) can name the revision of a build this engine
+ * no longer registers. Runs before the terminal run is purged, so a refusal leaves it intact.
+ */
 export async function resolveInitialWorkerBinding(
+  internals: EngineInternals,
+  registration: RegistrationEntry,
+  workflowId: string,
+  type: string,
+  revision: string,
+  options: StartOptions | undefined,
+  terminalRunToPurge: WorkflowState | null,
+  parentWorkerBinding: WorkflowWorkerBinding | undefined,
+  submissionTime: number,
+): Promise<WorkflowWorkerBinding | undefined> {
+  const binding = await selectInitialWorkerBinding(
+    internals,
+    registration,
+    workflowId,
+    type,
+    revision,
+    options,
+    terminalRunToPurge,
+    parentWorkerBinding,
+    submissionTime,
+  );
+  assertRegisteredRevisionMatchesWorkerBinding(internals, workflowId, binding, revision);
+  return binding;
+}
+
+async function selectInitialWorkerBinding(
   internals: EngineInternals,
   registration: RegistrationEntry,
   workflowId: string,

@@ -1,8 +1,11 @@
-import { spawnWithHangGuard } from "../../test-support/embedded/testing/src/hang-guard.ts";
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { spawnWithHangGuard } from '../../test-support/embedded/testing/src/hang-guard.ts';
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { describe, expect, it } from 'bun:test';
 
-import { outcomeOf, rethrow } from "../../test-support/embedded/testing/src/module-scope-scenario.ts";
+import {
+  outcomeOf,
+  rethrow,
+} from '../../test-support/embedded/testing/src/module-scope-scenario.ts';
 import type { WeftServer } from '../server/index.ts';
 import {
   stopWorker,

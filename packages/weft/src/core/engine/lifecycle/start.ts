@@ -1,4 +1,4 @@
-import type { BatchOperation } from "../../../embedded/storage/src/index.ts";
+import type { BatchOperation } from '../../../embedded/storage/src/index.ts';
 import type { WorkflowWorkerBinding } from '../../../worker/versioning-policy.ts';
 import { serializeCheckpoint } from '../../checkpoint.ts';
 import { assertPayloadWithinLimit } from '../../payload-size.ts';
@@ -6,6 +6,7 @@ import {
   assertValidOnTerminalConflict,
   coerceReplayWorkflowId,
   coerceStartWorkflowId,
+  mintWorkflowId,
 } from '../../start-workflow-validation.ts';
 import type { StartOptions, StartWorkflowOptions, TimerEntry } from '../../types.ts';
 import {
@@ -71,9 +72,20 @@ export async function start(
   return startWorkflow(internals, type, input, options, undefined, callbacks);
 }
 
+/**
+ * A random UUID cannot meet an existing run, so it skips the duplicate-id read. An id the caller
+ * names, or the host's `generateWorkflowId` returns (which may repeat), does not.
+ */
+function idMayCollideWithExistingRun(
+  internals: EngineInternals,
+  options: StartOptions | undefined,
+): boolean {
+  return options?.id !== undefined || internals.options.generateWorkflowId !== undefined;
+}
+
 type StartWorkflowPreparation = {
   workflowId: string;
-  callerProvidedId: boolean;
+  mayCollideWithExistingRun: boolean;
   parentHeaders: Map<string, string> | undefined;
   executionStateOwnerId: string | undefined;
   parentWorkflowId: string | undefined;
@@ -102,13 +114,13 @@ export function prepareStartWorkflow(
    */
   skipAdmissionIdCheck: boolean | 'reattach-only' | 'bulk-retry-only',
 ): StartWorkflowPreparation {
-  const callerProvidedId = options?.id !== undefined;
+  const mayCollideWithExistingRun = idMayCollideWithExistingRun(internals, options);
   const workflowId =
     options?.id !== undefined
       ? skipAdmissionIdCheck
         ? coerceReplayWorkflowId(options.id, 'options.id')
         : coerceStartWorkflowId(options.id, 'options.id')
-      : crypto.randomUUID();
+      : mintWorkflowId(internals.options.generateWorkflowId);
 
   // Capture and clear pending parent headers immediately, before any async
   // work, to prevent a concurrent child-workflow start from overwriting them.
@@ -139,7 +151,7 @@ export function prepareStartWorkflow(
 
   return {
     workflowId,
-    callerProvidedId,
+    mayCollideWithExistingRun,
     parentHeaders,
     executionStateOwnerId,
     parentWorkflowId,
@@ -287,7 +299,7 @@ export async function startWorkflow(
   );
   const {
     workflowId,
-    callerProvidedId,
+    mayCollideWithExistingRun,
     parentHeaders,
     executionStateOwnerId,
     parentWorkflowId,
@@ -323,7 +335,7 @@ export async function startWorkflow(
       resolveCachedStartRevision(internals, type, resolvedRevision) ??
       (await resolveStartRevisionUncached(internals, type));
 
-    // Only caller-supplied ids can collide; a generated UUID skips the read. Decide the
+    // Only a named or `generateWorkflowId` id can collide; a random UUID skips the read. Decide the
     // duplicate-id outcome up front (throws for a non-terminal or default-policy collision),
     // but DEFER any destructive purge until just before the create commit below, so a
     // `'start-new'` restart rejected by later validation leaves the prior terminal run intact.
@@ -333,7 +345,7 @@ export async function startWorkflow(
       duplicateIdCondition,
       duplicateIdGenerationCondition,
       observedGenerationBytes,
-    } = callerProvidedId
+    } = mayCollideWithExistingRun
       ? await resolveTerminalConflictForRestart(internals, workflowId, options)
       : GENERATED_ID_START_DECISION;
     enforceReplayOnlyIdFence(skipAdmissionIdCheck, workflowId, terminalRunToPurge);

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 import type { z } from 'zod';
 
-import { anonymousPrincipal, principalFromApiKey } from "../../embedded/backchannel/src/index.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { rejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { anonymousPrincipal, principalFromApiKey } from '../../embedded/backchannel/src/index.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { rejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { Engine } from '../../core/engine.ts';
 import { handleRequest } from '../handler.ts';
 import { createLiveOperationRegistry } from '../rest-bindings.ts';
@@ -142,6 +142,24 @@ describe('storage REST operations', () => {
         conditionalBatch: true,
         boundedRangeDelete: true,
       }).success,
+    ).toBe(false);
+  });
+
+  it('accepts the optional deadline capability and continues to reject unknown fields', () => {
+    const profile = new MemoryStorage().capabilities();
+    expect(storageCapabilitiesOperation.outputSchema.parse(profile)).toEqual(profile);
+    const { conditionalBatchDeadline: _deadline, ...withoutDeadline } = profile;
+    expect(storageCapabilitiesOperation.outputSchema.parse(withoutDeadline)).toEqual(
+      withoutDeadline,
+    );
+    expect(
+      storageCapabilitiesOperation.outputSchema.safeParse({
+        ...profile,
+        conditionalBatchDeadline: 'yes',
+      }).success,
+    ).toBe(false);
+    expect(
+      storageCapabilitiesOperation.outputSchema.safeParse({ ...profile, unexpected: true }).success,
     ).toBe(false);
   });
 

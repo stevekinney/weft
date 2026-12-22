@@ -1,4 +1,4 @@
-import { storageKeys } from "../../embedded/storage/src/index.ts";
+import { storageKeys } from '../../embedded/storage/src/index.ts';
 import { ActivityFailedEvent } from '../../core/events.ts';
 import { tagWorkflowEventGeneration } from '../../core/events/workflow-event-generation.ts';
 import {

@@ -1,5 +1,5 @@
-import type { FaultCode } from "../embedded/backchannel/src/index.ts";
-import type { CatalogFetch } from "../embedded/backchannel/src/client/index.ts";
+import type { FaultCode } from '../embedded/backchannel/src/index.ts';
+import type { CatalogFetch } from '../embedded/backchannel/src/client/index.ts';
 import { resolveConnection } from '../connection.ts';
 import { failureCategoryForFaultCode } from '../core/fault-code.ts';
 import type { FailureCategory } from '../core/types/identity.ts';

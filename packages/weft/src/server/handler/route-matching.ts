@@ -2,7 +2,7 @@ import {
   DIRECT_HTTP_ROUTES,
   MalformedRouteParameterError,
   toRegex,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 
 /** Union of all handler names derived from the shared direct-route model. */
 export type DirectRouteHandlerName = (typeof DIRECT_HTTP_ROUTES)[number]['handler'];

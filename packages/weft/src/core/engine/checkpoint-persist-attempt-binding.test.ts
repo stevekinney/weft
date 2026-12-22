@@ -15,13 +15,13 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage, type Storage } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage, type Storage } from '../../embedded/storage/src/index.ts';
 import {
   createDeferred,
   drainMicrotasks,
   waitForCondition,
   waitForever,
-} from "../../../test-support/embedded/testing/src/fake-timers.ts";
+} from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { decode, encode } from '../codec/api.ts';
 import { workflow, type Checkpoint } from '../types.ts';

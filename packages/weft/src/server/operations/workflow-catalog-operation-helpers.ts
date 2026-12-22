@@ -9,14 +9,14 @@
 
 import { z } from 'zod';
 
-import type { OperationFault } from "../../embedded/backchannel/src/index.ts";
+import type { OperationFault } from '../../embedded/backchannel/src/index.ts';
 import {
   invalidParamsFault,
   isOperationFault,
   readRestJsonBody,
   type AccessPolicy,
   type RestInputContext,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import {
   WorkflowCatalogConflictError,
   WorkflowRevisionNotInstalledError,

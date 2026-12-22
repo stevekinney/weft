@@ -1,4 +1,7 @@
-import type { BatchOperation, ConditionalBatchCondition } from "../../../embedded/storage/src/index.ts";
+import type {
+  BatchOperation,
+  ConditionalBatchCondition,
+} from '../../../embedded/storage/src/index.ts';
 import { WEFT_RESERVED_KEY_PREFIXES } from '../../../storage/key-prefixes.ts';
 import { parseCronExpression } from '../../schedule.ts';
 import { parseDuration } from '../../scheduler.ts';
@@ -216,6 +219,7 @@ function validateScheduleFilterBound(
   }
 }
 
+/** Checks a schedule listing's filter as `listSchedules` does, throwing on a malformed field. */
 export function normalizeScheduleFilter(
   filter: ScheduleFilter | undefined,
 ): ScheduleFilter | undefined {

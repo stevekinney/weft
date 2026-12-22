@@ -13,7 +13,7 @@ import {
   type ConditionalBatchCondition,
   type Storage,
   MemoryStorage,
-} from "../embedded/storage/src/index.ts";
+} from '../embedded/storage/src/index.ts';
 import type {
   ApplicationCommandInput,
   MailboxEventSink,

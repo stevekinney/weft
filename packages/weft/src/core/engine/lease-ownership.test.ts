@@ -11,10 +11,17 @@
  */
 import { describe, expect, it, spyOn } from 'bun:test';
 
-import { type Storage, type StorageCapabilities, MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { BunSQLiteStorage } from "../../embedded/storage-bun-sqlite/src/index.ts";
-import { waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
-import { rejectionOf, throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import {
+  type Storage,
+  type StorageCapabilities,
+  MemoryStorage,
+} from '../../embedded/storage/src/index.ts';
+import { BunSQLiteStorage } from '../../embedded/storage-bun-sqlite/src/index.ts';
+import { waitForCondition } from '../../../test-support/embedded/testing/src/fake-timers.ts';
+import {
+  rejectionOf,
+  throwingRejectionOf,
+} from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { workflow } from '../types.ts';
 import {

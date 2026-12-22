@@ -1,4 +1,7 @@
-import { type UnknownRestBinding, bindingPathMatches } from "../../embedded/backchannel/src/internals.ts";
+import {
+  type UnknownRestBinding,
+  bindingPathMatches,
+} from '../../embedded/backchannel/src/internals.ts';
 
 /**
  * Find a REST binding that matches the request's method and path.

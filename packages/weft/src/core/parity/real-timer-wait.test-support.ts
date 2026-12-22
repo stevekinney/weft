@@ -1,5 +1,8 @@
-import { waitForRealTimersForTesting } from "../../../test-support/embedded/testing/src/fake-timers.ts";
-import { HANG_GUARD_MILLISECONDS, afterAwakeTime } from "../../../test-support/embedded/testing/src/hang-guard.ts";
+import { waitForRealTimersForTesting } from '../../../test-support/embedded/testing/src/fake-timers.ts';
+import {
+  HANG_GUARD_MILLISECONDS,
+  afterAwakeTime,
+} from '../../../test-support/embedded/testing/src/hang-guard.ts';
 
 /**
  * Poll `predicate` on real timers until it holds. The deadline is the awake-time hang guard, so a

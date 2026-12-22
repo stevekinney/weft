@@ -1,4 +1,7 @@
-import { invalidParamsFault, type UnknownRestBinding } from "../../embedded/backchannel/src/internals.ts";
+import {
+  invalidParamsFault,
+  type UnknownRestBinding,
+} from '../../embedded/backchannel/src/internals.ts';
 import { bulkCancelOutputSchema } from './bulk-output-schemas.ts';
 import {
   assertOperationEngineMethods,
@@ -7,7 +10,7 @@ import {
   readOptionalJsonBody,
 } from './operation-helpers.ts';
 
-import { defineOperation } from "../../embedded/backchannel/src/index.ts";
+import { defineOperation } from '../../embedded/backchannel/src/index.ts';
 import { BulkOperationConfirmationError } from '../../core/engine.ts';
 import type { BulkCancelResult, BulkOperationDryRunResult } from '../../core/types.ts';
 import { parseBulkListFilterFromBody } from './bulk-filter-body.ts';

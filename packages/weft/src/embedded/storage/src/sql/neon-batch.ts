@@ -1,5 +1,10 @@
 import { storageValuesEqual, type ConditionalBatchCondition } from '../interface.ts';
-import { toBytea, toStorageValue, type BatchNetEffect } from './neon-value-mapping.ts';
+import {
+  affectedRowCount,
+  toBytea,
+  toStorageValue,
+  type BatchNetEffect,
+} from './neon-value-mapping.ts';
 import type { PostgresKeyValueQueries } from './postgres-key-value-queries.ts';
 import type { PostgresPoolClient } from './postgres-pool.ts';
 
@@ -47,6 +52,15 @@ export async function conditionsHold(
   return true;
 }
 
+/** The keys whose condition asserts they are absent. */
+export function keysConditionedAbsent(conditions: ConditionalBatchCondition[]): Set<string> {
+  return new Set(
+    conditions
+      .filter((condition) => condition.expectedValue === null)
+      .map((condition) => condition.key),
+  );
+}
+
 /**
  * Write a resolved batch net effect with at most one upsert and one delete
  * statement — the put-set as a single `unnest`-driven multi-row upsert, the
@@ -60,17 +74,36 @@ export async function writeBatchNetEffect(
   queries: PostgresKeyValueQueries,
   netEffect: BatchNetEffect,
   writtenAt: number,
-): Promise<void> {
+  insertOnlyKeys: ReadonlySet<string> = new Set(),
+): Promise<boolean> {
   if (netEffect.puts.size > 0) {
     const keys: string[] = [];
     const values: Buffer[] = [];
+    const absentKeys: string[] = [];
+    const absentValues: Buffer[] = [];
     for (const [key, value] of netEffect.puts) {
-      keys.push(key);
-      values.push(toBytea(value));
+      const target = insertOnlyKeys.has(key)
+        ? { keys: absentKeys, values: absentValues }
+        : { keys, values };
+      target.keys.push(key);
+      target.values.push(toBytea(value));
     }
-    await client.query(queries.upsertValuesByKeys, [keys, values, writtenAt]);
+    if (absentKeys.length > 0) {
+      // A key conditioned absent is inserted, never overwritten: a plain writer that created it
+      // after the condition read leaves the insert short, and the batch's precondition failed.
+      const inserted = await client.query(queries.insertAbsentValuesByKeys, [
+        absentKeys,
+        absentValues,
+        writtenAt,
+      ]);
+      if (affectedRowCount(inserted) !== absentKeys.length) return false;
+    }
+    if (keys.length > 0) {
+      await client.query(queries.upsertValuesByKeys, [keys, values, writtenAt]);
+    }
   }
   if (netEffect.deletes.size > 0) {
     await client.query(queries.deleteValuesByKeys, [[...netEffect.deletes]]);
   }
+  return true;
 }

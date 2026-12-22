@@ -1,4 +1,4 @@
-import { waitUntil } from "../../../../test-support/embedded/testing/src/wait-until.ts";
+import { waitUntil } from '../../../../test-support/embedded/testing/src/wait-until.ts';
 import { describe, expect, it } from 'bun:test';
 import { z } from 'zod';
 

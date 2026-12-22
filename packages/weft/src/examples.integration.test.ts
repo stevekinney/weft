@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
-import { spawnWithHangGuard } from "../test-support/embedded/testing/src/hang-guard.ts";
-import { outcomeOf, rethrow } from "../test-support/embedded/testing/src/module-scope-scenario.ts";
+import { spawnWithHangGuard } from '../test-support/embedded/testing/src/hang-guard.ts';
+import { outcomeOf, rethrow } from '../test-support/embedded/testing/src/module-scope-scenario.ts';
 import {
   customerProfileWorkflow,
   loadCustomerProfileActivity,

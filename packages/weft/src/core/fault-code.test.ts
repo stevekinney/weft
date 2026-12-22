@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { isFaultCode, type FaultCode } from "../embedded/backchannel/src/index.ts";
+import { isFaultCode, type FaultCode } from '../embedded/backchannel/src/index.ts';
 import { FAULT_CODE_TO_FAILURE_CATEGORY, failureCategoryForFaultCode } from './fault-code.ts';
 
 const ALL_FAULT_CODES: readonly FaultCode[] = [

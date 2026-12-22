@@ -2,7 +2,7 @@ import {
   sleepForTesting,
   waitForCondition,
   waitForRealTimersForTesting,
-} from "../../../test-support/embedded/testing/src/fake-timers.ts";
+} from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import { describe, expect, it } from 'bun:test';
 
 import {
@@ -10,8 +10,8 @@ import {
   type BatchOperation,
   type ConditionalBatchCondition,
   type ScanOptions,
-} from "../../embedded/storage/src/index.ts";
-import { quietFor } from "../../../test-support/embedded/testing/src/wait-until.ts";
+} from '../../embedded/storage/src/index.ts';
+import { quietFor } from '../../../test-support/embedded/testing/src/wait-until.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { ActivityRegistry } from '../activity-registry.ts';
 import { decode, encode } from '../codec.ts';

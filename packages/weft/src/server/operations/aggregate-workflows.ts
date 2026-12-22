@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-import { defineOperation, type OperationFault } from "../../embedded/backchannel/src/index.ts";
-import type { UnknownRestBinding } from "../../embedded/backchannel/src/internals.ts";
+import { defineOperation, type OperationFault } from '../../embedded/backchannel/src/index.ts';
+import type { UnknownRestBinding } from '../../embedded/backchannel/src/internals.ts';
 import {
   AggregateDistinctKeyCapExceededError,
   AggregateOptionsValidationError,

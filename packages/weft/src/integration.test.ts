@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 import { settleInlineLaunches } from './testing/inline-launch-settle.test-support.ts';
 
-import { MemoryStorage } from "./embedded/storage/src/index.ts";
-import { throwingRejectionOf } from "../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage } from './embedded/storage/src/index.ts';
+import { throwingRejectionOf } from '../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { workflow } from './core/types/workflow-function.ts';
 import { Engine, WorkflowCompletedEvent, WorkflowStartedEvent } from './index.ts';
 
@@ -180,7 +180,7 @@ describe('integration: full workflow lifecycle', () => {
   });
 
   it('BunSQLiteStorage works as engine backend', async () => {
-    const { BunSQLiteStorage } = await import("./embedded/storage-bun-sqlite/src/index.ts");
+    const { BunSQLiteStorage } = await import('./embedded/storage-bun-sqlite/src/index.ts');
 
     using storage = new BunSQLiteStorage(':memory:');
     await using engine = new Engine({ storage });

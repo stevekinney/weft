@@ -1,4 +1,4 @@
-import type { BatchOperation } from "../../../embedded/storage/src/index.ts";
+import type { BatchOperation } from '../../../embedded/storage/src/index.ts';
 import { KEYS } from '../../../storage/keys.ts';
 import { encode } from '../../codec.ts';
 import { WorkflowSuspendedEvent } from '../../events.ts';

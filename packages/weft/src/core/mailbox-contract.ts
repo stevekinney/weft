@@ -14,7 +14,11 @@
  * @module core/mailbox-contract
  */
 
-import type { BatchOperation, ConditionalBatchCondition, Storage } from "../embedded/storage/src/index.ts";
+import type {
+  BatchOperation,
+  ConditionalBatchCondition,
+  Storage,
+} from '../embedded/storage/src/index.ts';
 import type { JSONValue } from './json.ts';
 import type {
   ApplicationCommandCausation,
@@ -335,6 +339,7 @@ export type {
   ApplicationCommandCleanupResult,
   ApplicationCommandRenewalResult,
   ApplicationCommandSettleResult,
+  MailboxClaimOptions,
   MailboxClaimResult,
   MailboxMaintenanceReport,
   MailboxWaitOptions,

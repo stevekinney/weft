@@ -17,14 +17,14 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../../../embedded/storage/src/index.ts';
 import {
   advanceTimersByTime,
   flushMicrotasks,
   restoreRealTimers,
   useFakeTimers,
   waitForCondition,
-} from "../../../../test-support/embedded/testing/src/fake-timers.ts";
+} from '../../../../test-support/embedded/testing/src/fake-timers.ts';
 import { KEYS } from '../../../storage/keys.ts';
 import { collectTeardownEvents } from '../../__tests__/finalizer-teardown.test-support.ts';
 import { decode } from '../../codec.ts';

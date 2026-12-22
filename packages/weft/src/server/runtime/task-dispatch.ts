@@ -1,4 +1,4 @@
-import type { ConditionalBatchCondition } from "../../embedded/storage/src/index.ts";
+import type { ConditionalBatchCondition } from '../../embedded/storage/src/index.ts';
 import { ActivityStartedEvent } from '../../core/events.ts';
 import { tagWorkflowEventGeneration } from '../../core/events/workflow-event-generation.ts';
 import {

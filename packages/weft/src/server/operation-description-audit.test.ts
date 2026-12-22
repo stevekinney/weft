@@ -8,11 +8,11 @@
 import { describe, expect, it } from 'bun:test';
 import { z } from 'zod';
 
-import { defineOperation, findUndescribedOperations } from "../embedded/backchannel/src/index.ts";
+import { defineOperation, findUndescribedOperations } from '../embedded/backchannel/src/index.ts';
 import {
   createOperationRegistry,
   generateOpenRpcDocument,
-} from "../embedded/backchannel/src/internals.ts";
+} from '../embedded/backchannel/src/internals.ts';
 import { createLiveOperationRegistry } from './rest-bindings.ts';
 
 function operation(options: {

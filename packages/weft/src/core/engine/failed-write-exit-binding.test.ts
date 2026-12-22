@@ -16,11 +16,12 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage, type BatchOperation } from "../../embedded/storage/src/index.ts";
-import { drainMicrotasks } from "../../../test-support/embedded/testing/src/fake-timers.ts";
-import { rejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage, type BatchOperation } from '../../embedded/storage/src/index.ts';
+import { drainMicrotasks } from '../../../test-support/embedded/testing/src/fake-timers.ts';
+import { rejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
+import { bunWorkerFactory } from '@lostgradient/weft/bun';
+import { flushPortableMicrotasks } from '../../portable-event-loop.ts';
 import { KEYS } from '../../storage/keys.ts';
-import { flushPortableMicrotasks } from '../../testing/event-loop.ts';
 import { deserializeCheckpoint, serializeCheckpoint } from '../checkpoint.ts';
 import { decode, encode } from '../codec/api.ts';
 import { Engine, ENGINE_WAIT_FOR_SIGNAL_WAITER_FOR_TESTING } from '../engine.ts';
@@ -121,7 +122,12 @@ async function openParked(
       ? new Engine({
           storage: refusing.storage,
           workflowExecutionMode: 'worker',
-          workerExecution: { workerUrl, poolSize: 1, workflowTurnTimeoutMs: 30_000 },
+          workerExecution: {
+            workerUrl,
+            createWorker: bunWorkerFactory,
+            poolSize: 1,
+            workflowTurnTimeoutMs: 30_000,
+          },
         })
       : new Engine({ storage: refusing.storage });
   engine.register(definition);

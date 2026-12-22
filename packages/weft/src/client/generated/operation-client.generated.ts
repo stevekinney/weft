@@ -24,7 +24,7 @@ import {
   createCatalogClient,
   type CatalogClient,
   type ClientRestOperationBinding,
-} from "../../embedded/backchannel/src/client/index.ts";
+} from '../../embedded/backchannel/src/client/index.ts';
 import { httpJsonRpcTransport, type WeftClientConnection } from '../weft-connection-transport.ts';
 
 /**

@@ -9,7 +9,7 @@ import {
   buildSseMessages,
   buildWebSocketChannel,
   buildWebSocketMessages,
-} from "../embedded/backchannel/src/internals.ts";
+} from '../embedded/backchannel/src/internals.ts';
 import type { DefinitionSchemaDirection } from '../core/types/definition-schema-to-json.ts';
 import { createLiveOperationRegistry } from './rest-bindings.ts';
 

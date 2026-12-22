@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { MemoryStorage, type ScanOptions } from "../embedded/storage/src/index.ts";
-import { sleepForTesting } from "../../test-support/embedded/testing/src/fake-timers.ts";
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
-import { awakeTurns } from "../../test-support/embedded/testing/src/wait-until.ts";
+import { MemoryStorage, type ScanOptions } from '../embedded/storage/src/index.ts';
+import { sleepForTesting } from '../../test-support/embedded/testing/src/fake-timers.ts';
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
+import { awakeTurns } from '../../test-support/embedded/testing/src/wait-until.ts';
 import { flush } from '../testing/storage-backends.test-support.ts';
 import { encode } from './codec.ts';
 import {

@@ -1,13 +1,13 @@
 import { z } from 'zod';
 
-import { defineOperation } from "../../embedded/backchannel/src/index.ts";
+import { defineOperation } from '../../embedded/backchannel/src/index.ts';
 import {
   invalidParamsFault,
   isOperationFault,
   readRestJsonBody,
   type AccessPolicy,
   type UnknownRestBinding,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import { AsyncActivityTokenNotFoundError, type Engine } from '../../core/engine.ts';
 import {
   DEFAULT_PENDING_ASYNC_ACTIVITY_LIMIT,

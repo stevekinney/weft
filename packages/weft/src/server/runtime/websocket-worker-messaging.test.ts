@@ -1,7 +1,7 @@
 import type { ServerWebSocket } from 'bun';
 import { describe, expect, it } from 'bun:test';
 
-import { waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+import { waitForCondition } from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import type { WebSocketData } from '../json-rpc-websocket-runtime.ts';
 import { closeWorkerSocket } from './websocket-worker-messaging.ts';
 

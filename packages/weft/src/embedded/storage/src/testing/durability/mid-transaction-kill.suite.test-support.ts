@@ -37,11 +37,17 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { spawnPipedWithHangGuard, type PipedChildProcess } from "../../../../../../test-support/embedded/testing/src/hang-guard.ts";
-import { outcomeOf, rethrow } from "../../../../../../test-support/embedded/testing/src/module-scope-scenario.ts";
+import {
+  spawnPipedWithHangGuard,
+  type PipedChildProcess,
+} from '../../../../../../test-support/embedded/testing/src/hang-guard.ts';
+import {
+  outcomeOf,
+  rethrow,
+} from '../../../../../../test-support/embedded/testing/src/module-scope-scenario.ts';
 import { afterAll, describe, expect, it } from 'bun:test';
 
-import { awakeTurns } from "../../../../../../test-support/embedded/testing/src/wait-until.ts";
+import { awakeTurns } from '../../../../../../test-support/embedded/testing/src/wait-until.ts';
 import {
   closeIfOpen,
   FixtureScope,

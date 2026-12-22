@@ -5,9 +5,12 @@ import {
   principalFromApiKey,
   principalFromJwtClaims,
   type AuthenticatedPrincipal,
-} from "../../embedded/backchannel/src/index.ts";
-import { executeOperation, type OperationRegistry } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+} from '../../embedded/backchannel/src/index.ts';
+import {
+  executeOperation,
+  type OperationRegistry,
+} from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { Engine } from '../../core/engine.ts';
 
 /** Engine backed by `MemoryStorage` for operation tests. */

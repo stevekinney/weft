@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'bun:test';
 
-import { type OperationFault } from "../../embedded/backchannel/src/index.ts";
-import { invalidParamsFault, shapeOperationFaultAsJson } from "../../embedded/backchannel/src/internals.ts";
+import { type OperationFault } from '../../embedded/backchannel/src/index.ts';
+import {
+  invalidParamsFault,
+  shapeOperationFaultAsJson,
+} from '../../embedded/backchannel/src/internals.ts';
 import { fleetEventsSseRestBinding } from './fleet-events-sse.ts';
 import { shapeRestFault } from './operation-helpers.ts';
 import { workflowEventsSseRestBinding } from './workflow-events-sse.ts';

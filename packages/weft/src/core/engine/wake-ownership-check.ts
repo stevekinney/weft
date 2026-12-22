@@ -38,7 +38,7 @@
  * @module core/engine/wake-ownership-check
  */
 
-import { type Storage } from "../../embedded/storage/src/index.ts";
+import { type Storage } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import {
   emitWorkflowWakeDiscardedWarning,

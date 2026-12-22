@@ -5,8 +5,9 @@
  */
 import { expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { rejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { rejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
+import { bunWorkerFactory } from '@lostgradient/weft/bun';
 import { KEYS } from '../../storage/keys.ts';
 import { decode } from '../codec/api.ts';
 import { Engine } from '../engine.ts';
@@ -29,7 +30,12 @@ it('ends a worker-run workflow with CheckpointCommitFailedError when its checkpo
   await using engine = new Engine({
     storage: refusing.storage,
     workflowExecutionMode: 'worker',
-    workerExecution: { workerUrl, poolSize: 1, workflowTurnTimeoutMs: 30_000 },
+    workerExecution: {
+      workerUrl,
+      createWorker: bunWorkerFactory,
+      poolSize: 1,
+      workflowTurnTimeoutMs: 30_000,
+    },
   });
   engine.register(waitSignalThenComplete);
   getInternals(engine).storageWriteRetryDelaysForTesting = [0, 0, 0, 0];

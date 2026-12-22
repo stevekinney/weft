@@ -1,7 +1,7 @@
-import { sleepForTesting } from "../../test-support/embedded/testing/src/fake-timers.ts";
+import { sleepForTesting } from '../../test-support/embedded/testing/src/fake-timers.ts';
 import { describe, expect, it } from 'bun:test';
 
-import { type Storage as WeftStorage, MemoryStorage } from "../embedded/storage/src/index.ts";
+import { type Storage as WeftStorage, MemoryStorage } from '../embedded/storage/src/index.ts';
 import { KEYS } from '../storage/keys.ts';
 import {
   cleanupPartialStreamChunks,

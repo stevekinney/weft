@@ -22,15 +22,15 @@ import { fileURLToPath } from 'node:url';
 
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
 
-import { browserSmokeEnabled } from "../../test-support/embedded/testing/src/browser-smoke-gate.ts";
-import { awakeTurns } from "../../test-support/embedded/testing/src/wait-until.ts";
+import { browserSmokeEnabled } from '../../test-support/embedded/testing/src/browser-smoke-gate.ts';
+import { awakeTurns } from '../../test-support/embedded/testing/src/wait-until.ts';
 
 const repositoryRoot = new URL('../..', import.meta.url);
 const engineModulePath = fileURLToPath(new URL('src/core/engine.ts', repositoryRoot));
 const typesModulePath = fileURLToPath(new URL('src/core/types.ts', repositoryRoot));
 const handlerModulePath = fileURLToPath(new URL('src/server/handler.ts', repositoryRoot));
 const indexedDatabaseStorageModulePath = fileURLToPath(
-  import.meta.resolve('@lostgradient/storage-indexeddb'),
+  import.meta.resolve('../embedded/storage-indexeddb/src/index.ts'),
 );
 const serviceWorkerModulePath = fileURLToPath(
   new URL('src/service-worker/index.ts', repositoryRoot),

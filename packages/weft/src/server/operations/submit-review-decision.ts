@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
-import { type OperationFault, defineOperation } from "../../embedded/backchannel/src/index.ts";
+import { type OperationFault, defineOperation } from '../../embedded/backchannel/src/index.ts';
 import {
   type UnknownRestBinding,
   isOperationFault,
   readRestJsonBody,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import type { ReviewDecision, SubmitReviewOptions } from '../../core/types.ts';
 import { assertOperationEngineMethods } from './operation-helpers.ts';
 

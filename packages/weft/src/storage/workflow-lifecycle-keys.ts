@@ -12,7 +12,10 @@
  * @module storage/workflow-lifecycle-keys
  */
 
-import { encodeStorageKeyComponent, formatSortableStorageTimestamp } from "../embedded/storage/src/index.ts";
+import {
+  encodeStorageKeyComponent,
+  formatSortableStorageTimestamp,
+} from '../embedded/storage/src/index.ts';
 import { DEFAULT_SCOPE } from './default-scope.ts';
 
 const formatSortableTimestamp = formatSortableStorageTimestamp;

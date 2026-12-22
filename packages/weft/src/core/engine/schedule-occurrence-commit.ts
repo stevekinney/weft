@@ -7,7 +7,7 @@
  * schedule as it is now.
  */
 
-import type { BatchOperation } from "../../embedded/storage/src/index.ts";
+import type { BatchOperation } from '../../embedded/storage/src/index.ts';
 import { encode } from '../codec.ts';
 import type { ScheduleState } from '../types.ts';
 import type { EngineInternals } from './internals.ts';

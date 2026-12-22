@@ -1,8 +1,9 @@
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
+import { bunServerHost } from '@lostgradient/weft/bun';
 import { afterEach, describe, expect, it } from 'bun:test';
 import { AUTHORIZATION_SCOPES } from '../authorization-scopes.ts';
 
-import { parseServerSentEventChunk } from "../embedded/backchannel/src/client/index.ts";
+import { parseServerSentEventChunk } from '../embedded/backchannel/src/client/index.ts';
 import { headerCarryingWebSocketFactory } from '../client/event-stream-transport.ts';
 import { HttpClient } from '../client/index.ts';
 import { Engine } from '../core/engine.ts';
@@ -64,6 +65,7 @@ function startServer(): { server: WeftServer; engine: Engine } {
   engine.register(gated);
   engines.push(engine);
   const server = serve({
+    host: bunServerHost,
     engine,
     port: 0,
     auth: { apiKeys: [API_KEY], defaultApiKeyScopes: AUTHORIZATION_SCOPES },

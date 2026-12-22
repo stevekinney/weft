@@ -36,9 +36,11 @@ export class PersistedDataIncompatibleError extends WeftError<'PersistedDataInco
   constructor(foundVersion: number | null, expectedVersion: number) {
     super(
       'PersistedDataIncompatibleError',
-      `Persisted workflow data was written by an older Weft version (schema ${
-        foundVersion === null ? 'pre-versioned' : `v${foundVersion}`
-      }, current v${expectedVersion}) and is incompatible with the workflow-builder refactor. Delete the database or start fresh.`,
+      foundVersion !== null && foundVersion > expectedVersion
+        ? `Persisted workflow data was written by a newer Weft version (schema v${foundVersion}, this Weft requires v${expectedVersion}). Run a Weft release that supports schema v${foundVersion}, or delete the database and start fresh.`
+        : `Persisted workflow data was written by an older Weft version (schema ${
+            foundVersion === null ? 'pre-versioned' : `v${foundVersion}`
+          }, current v${expectedVersion}) and is incompatible with the workflow-builder refactor. Delete the database or start fresh.`,
     );
     this.foundVersion = foundVersion;
     this.expectedVersion = expectedVersion;

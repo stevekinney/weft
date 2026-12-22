@@ -4,9 +4,9 @@
 
 import { afterEach, describe, expect, it, spyOn } from 'bun:test';
 
-import { principalFromApiKey } from "../../embedded/backchannel/src/index.ts";
-import { executeOperation } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { principalFromApiKey } from '../../embedded/backchannel/src/index.ts';
+import { executeOperation } from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { WorkflowRevisionTombstonedError } from '../../core/catalog/errors.ts';
 import { WorkflowCatalog } from '../../core/catalog/index.ts';
 import { Engine } from '../../core/engine.ts';

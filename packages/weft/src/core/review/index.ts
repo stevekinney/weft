@@ -9,7 +9,7 @@
 
 import { z } from 'zod';
 
-import type { BatchOperation, Storage } from "../../embedded/storage/src/index.ts";
+import type { BatchOperation, Storage } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { decode, encode } from '../codec.ts';
 import { WeftError } from '../weft-error.ts';

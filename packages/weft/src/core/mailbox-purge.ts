@@ -9,7 +9,7 @@
  * @module core/mailbox-purge
  */
 
-import { storageConditionalBatch, storageDeletePrefix } from "../embedded/storage/src/index.ts";
+import { storageConditionalBatch, storageDeletePrefix } from '../embedded/storage/src/index.ts';
 import {
   MAX_MAILBOX_TRANSITION_ATTEMPTS,
   MailboxContentionError,

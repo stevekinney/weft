@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 import { z } from 'zod';
 
-import { anonymousPrincipal } from "../../embedded/backchannel/src/index.ts";
+import { anonymousPrincipal } from '../../embedded/backchannel/src/index.ts';
 import {
   createOperationRegistry,
   executeOperation,
   generateOpenRpcDocument,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import {
   WorkflowAlreadyExistsError,
   WorkflowNotRegisteredError,

@@ -14,8 +14,11 @@
 
 import { z } from 'zod';
 
-import { type OperationFault, defineOperation } from "../../embedded/backchannel/src/index.ts";
-import { type UnknownRestBinding, invalidParamsFault } from "../../embedded/backchannel/src/internals.ts";
+import { type OperationFault, defineOperation } from '../../embedded/backchannel/src/index.ts';
+import {
+  type UnknownRestBinding,
+  invalidParamsFault,
+} from '../../embedded/backchannel/src/internals.ts';
 import type { WorkflowReplay } from '../../core/types.ts';
 import { negotiatedResponse } from '../handler/response-helpers.ts';
 import { assertOperationEngineMethods } from './operation-helpers.ts';

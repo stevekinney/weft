@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage, type Storage } from "../../embedded/storage/src/index.ts";
-import { rejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
-import { quietFor, waitUntil } from "../../../test-support/embedded/testing/src/wait-until.ts";
+import { MemoryStorage, type Storage } from '../../embedded/storage/src/index.ts';
+import { rejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
+import { quietFor, waitUntil } from '../../../test-support/embedded/testing/src/wait-until.ts';
+import { yieldToPortableEventLoop } from '../../portable-event-loop.ts';
 import { KEYS } from '../../storage/keys.ts';
-import { yieldToPortableEventLoop } from '../../testing/event-loop.ts';
 import { EngineLeaseAcquisitionTimeoutError, EngineLeaseCorruptedError } from './lease-errors.ts';
 import {
   createLeaseManager,

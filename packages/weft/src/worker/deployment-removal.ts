@@ -15,7 +15,7 @@
  * after the third the answer is `busy`, a retryable outcome. Nothing is held between the steps, so
  * a crash at any point leaves nothing behind to reconcile.
  */
-import { storageConditionalBatch, type Storage } from "../embedded/storage/src/index.ts";
+import { storageConditionalBatch, type Storage } from '../embedded/storage/src/index.ts';
 import { encode } from '../core/codec/index.ts';
 import { countBuildReference } from './deployment-build-references.ts';
 import {

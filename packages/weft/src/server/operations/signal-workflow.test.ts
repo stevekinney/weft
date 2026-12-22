@@ -1,9 +1,9 @@
-import { sleepForTesting } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+import { sleepForTesting } from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import { describe, expect, it } from 'bun:test';
 
-import { createOperationRegistry } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { awakeTurns } from "../../../test-support/embedded/testing/src/wait-until.ts";
+import { createOperationRegistry } from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { awakeTurns } from '../../../test-support/embedded/testing/src/wait-until.ts';
 import { Engine } from '../../core/engine.ts';
 import { type WorkflowContext, signal, workflow } from '../../core/types.ts';
 import { handleRequestAsLocalUser as handleRequest } from '../local-user-request.test-support.ts';

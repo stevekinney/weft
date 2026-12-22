@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
 import { restoreWorkflowCatalog } from './catalog/storage-io.ts';
 import { WorkflowCatalog } from './catalog/workflow-catalog.ts';
 import { buildWorkflowContract } from './contract/build.ts';

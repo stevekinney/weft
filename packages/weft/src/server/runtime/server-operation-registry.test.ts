@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 
-import { principalFromApiKey } from "../../embedded/backchannel/src/index.ts";
-import { executeOperation } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage, type Storage } from "../../embedded/storage/src/index.ts";
-import { waitUntil } from "../../../test-support/embedded/testing/src/wait-until.ts";
+import { principalFromApiKey } from '../../embedded/backchannel/src/index.ts';
+import { executeOperation } from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage, type Storage } from '../../embedded/storage/src/index.ts';
+import { waitUntil } from '../../../test-support/embedded/testing/src/wait-until.ts';
 import { Engine } from '../../core/engine.ts';
 import {
   decodeRemoteTaskRecord,

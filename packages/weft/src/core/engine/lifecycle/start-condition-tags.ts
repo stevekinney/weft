@@ -8,7 +8,7 @@
  * @module core/engine/lifecycle/start-condition-tags
  */
 
-import type { ConditionalBatchCondition } from "../../../embedded/storage/src/index.ts";
+import type { ConditionalBatchCondition } from '../../../embedded/storage/src/index.ts';
 
 export type TaggedStartCondition = {
   source:

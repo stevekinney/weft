@@ -15,15 +15,18 @@ import { describe, expect, it } from 'bun:test';
 import { z } from 'zod';
 import { record, records } from './protocol.test-support.ts';
 
-import { type UnarySchemaOperationDefinition, defineOperation } from "../embedded/backchannel/src/index.ts";
+import {
+  type UnarySchemaOperationDefinition,
+  defineOperation,
+} from '../embedded/backchannel/src/index.ts';
 import {
   type ErasedOperation,
   type OperationRegistry,
   type ParameterizedAccessHint,
   createOperationRegistry,
   generateOpenRpcDocument,
-} from "../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+} from '../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
 import { Engine } from '../core/engine.ts';
 import { workflow } from '../core/types.ts';
 import { listMcpTools } from '../mcp/tools.ts';
@@ -59,7 +62,7 @@ function makeOp(overrides: {
   readonly name: string;
   readonly inputSchema?: z.ZodObject;
   readonly outputSchema?: z.ZodType;
-  readonly access?: import("../embedded/backchannel/src/internals.ts").AccessPolicy;
+  readonly access?: import('../embedded/backchannel/src/internals.ts').AccessPolicy;
   readonly discoverable?: boolean;
   readonly mcpExposable?: boolean;
   readonly mcpTool?: { readonly workflowType: string };

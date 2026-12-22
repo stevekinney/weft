@@ -1,4 +1,4 @@
-import type { CatalogClient } from "../embedded/backchannel/src/client/index.ts";
+import type { CatalogClient } from '../embedded/backchannel/src/client/index.ts';
 import type { WeftClient as WeftClientFromCliBarrel } from '../cli/index.ts';
 import type {
   CatalogOperationTypes,

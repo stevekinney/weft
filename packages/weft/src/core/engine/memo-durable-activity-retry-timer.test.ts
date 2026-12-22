@@ -4,11 +4,11 @@
  * The retry sleep scheduled its timer without the run's execution token but bound
  * its resolver to that token, so the timer could never match the resolver: the
  * fire was collected as another generation's, and a retry with a real backoff
- * never ran. Time is driven by hand through the scheduler, never by sleeping.
+ * never ran. The fixture advances a virtual clock and drives it through host maintenance.
  */
 import { expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { durableActivity } from '../context/durable-activity.ts';
 import { activity, workflow, type WorkflowContext } from '../types.ts';
 import { ENGINE_WAIT_FOR_SLEEP_RESOLVER_FOR_TESTING, Engine } from './index.ts';
@@ -45,8 +45,12 @@ it('runs the next attempt of a memo helper activity when its retry timer fires',
   await engine[ENGINE_WAIT_FOR_SLEEP_RESOLVER_FOR_TESTING]('memo-retry-timer');
   expect(attempts).toBe(1);
 
-  now += 5_000;
-  await engine.scheduler.tick(now);
+  now += 4_999;
+  await engine.runMaintenance();
+  expect(attempts).toBe(1);
+
+  now += 1;
+  await engine.runMaintenance();
 
   expect(await handle.result()).toEqual({ attempts: 2, tool: 'lookup' });
 });

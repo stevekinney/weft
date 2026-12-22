@@ -12,8 +12,8 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
-import { rejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
+import { rejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { encode } from '../core/codec/index.ts';
 import { Engine } from '../core/engine.ts';
 import { workflow } from '../core/types.ts';

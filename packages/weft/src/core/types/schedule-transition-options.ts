@@ -1,4 +1,7 @@
-import type { BatchOperation, ConditionalBatchCondition } from "../../embedded/storage/src/index.ts";
+import type {
+  BatchOperation,
+  ConditionalBatchCondition,
+} from '../../embedded/storage/src/index.ts';
 
 /**
  * Options accepted by {@link Engine.pauseSchedule}, {@link Engine.resumeSchedule},

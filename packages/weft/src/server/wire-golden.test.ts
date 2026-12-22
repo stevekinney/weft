@@ -14,7 +14,7 @@ import {
   GOLDEN_VERSION,
   goldenFailure,
   listGoldenDirectory,
-} from "../embedded/backchannel/src/testing.ts";
+} from '../embedded/backchannel/src/testing.ts';
 import {
   buildWireGolden,
   WIRE_GOLDEN_DIRECTORY,

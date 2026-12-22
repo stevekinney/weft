@@ -11,7 +11,7 @@
  * @module server/worker-admission-policy
  */
 
-import type { Principal } from "../embedded/backchannel/src/index.ts";
+import type { Principal } from '../embedded/backchannel/src/index.ts';
 import type { WorkerManifest } from '../worker/manifest/types.ts';
 
 /**

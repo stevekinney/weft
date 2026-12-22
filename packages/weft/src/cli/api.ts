@@ -1,5 +1,8 @@
-import type { CatalogAccessSnapshot, CatalogOperationSnapshot } from "../embedded/backchannel/src/index.ts";
-import type { ErasedOperation } from "../embedded/backchannel/src/internals.ts";
+import type {
+  CatalogAccessSnapshot,
+  CatalogOperationSnapshot,
+} from '../embedded/backchannel/src/index.ts';
+import type { ErasedOperation } from '../embedded/backchannel/src/internals.ts';
 import { sendJsonRpcRequest } from '../client/json-rpc-request.ts';
 import { createCatalogSnapshot, createLiveOperationRegistry } from '../index.ts';
 import { findNearestCandidate } from './command-suggestions.ts';

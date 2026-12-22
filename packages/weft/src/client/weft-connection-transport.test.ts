@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { CatalogClientError, type CatalogFetch } from "../embedded/backchannel/src/client/index.ts";
+import { CatalogClientError, type CatalogFetch } from '../embedded/backchannel/src/client/index.ts';
 import { httpJsonRpcTransport } from './weft-connection-transport.ts';
 
 type Seen = { url: string; authorization: string | null; signal: AbortSignal | null | undefined };

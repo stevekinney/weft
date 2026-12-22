@@ -9,7 +9,7 @@
  */
 
 import { KEYS } from '../../../storage/keys.ts';
-import { deserializeCheckpoint, serializeCheckpoint } from '../../checkpoint.ts';
+import { serializeCheckpoint } from '../../checkpoint.ts';
 import { encode } from '../../codec.ts';
 import { Context, setContextWorkflowInterceptor } from '../../context.ts';
 import { EventLog, type EventHeadRecord } from '../../event-log.ts';
@@ -25,8 +25,10 @@ import { completeExecutionAttemptLaunch } from '../execution-attempts.ts';
 import { commitFencedEngineWrite } from '../fenced-write.ts';
 import { getWorkflowExecutionStartedAt, type WorkflowHandle } from '../handles.ts';
 import type { EngineInternals } from '../internals.ts';
+import { assertResumedRunMatchesWorkerBinding } from '../pinned-revision-guard.ts';
 import { recordResumedRunIdentity } from '../run-concurrency.ts';
 import { loadWorkflowState } from '../storage-io.ts';
+import { deserializeStoredCheckpoint } from '../stored-record-decode.ts';
 import { getComposedWorkflowInterceptor } from '../strategy-helpers.ts';
 import { visibilityIndexOperations } from '../workflow-visibility-maintenance.ts';
 import { prepareResumeState } from './persist.ts';
@@ -409,7 +411,7 @@ export async function performResumeAfterClaimAcquired(
     throw new Error(`Checkpoint not found for workflow "${workflowId}"`);
   }
 
-  const checkpoint = deserializeCheckpoint(checkpointBytes);
+  const checkpoint = deserializeStoredCheckpoint(workflowId, checkpointBytes);
 
   // Look up registration, awaiting dynamic-source resolution when `state.type`
   // is not eagerly registered. Always resolved against `state.revision` — the
@@ -426,6 +428,7 @@ export async function performResumeAfterClaimAcquired(
         ),
     );
 
+  await assertResumedRunMatchesWorkerBinding(internals, state, resolvedRevision);
   const preparedResumeState = await prepareResumeState(
     internals,
     workflowId,

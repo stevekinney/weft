@@ -83,6 +83,7 @@ export type WeftErrorCode =
   | 'DynamicWorkflowSourceUnavailableError'
   | 'WorkflowRevisionUnavailableError'
   | 'EagerRecoveryRevisionRefusedError'
+  | 'PinnedWorkflowRevisionDivergedError'
   | 'ForkSourceReplacedError'
   | 'WorkflowCheckpointConflictError'
   | 'ScheduleOccurrenceNotNextError';
@@ -176,6 +177,7 @@ const publicWeftErrorCodeMap = {
   DynamicWorkflowSourceUnavailableError: true,
   WorkflowRevisionUnavailableError: true,
   EagerRecoveryRevisionRefusedError: true,
+  PinnedWorkflowRevisionDivergedError: true,
   ForkSourceReplacedError: true,
   WorkflowCheckpointConflictError: true,
   ScheduleOccurrenceNotNextError: true,

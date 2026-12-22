@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { throwingRejectionOf } from "../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { throwingRejectionOf } from '../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import {
   ConnectionConfigurationError,
   DEFAULT_WEFT_ADDRESS,

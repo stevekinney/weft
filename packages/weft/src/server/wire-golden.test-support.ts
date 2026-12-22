@@ -9,12 +9,12 @@ import {
   generateAsyncApiDocument,
   generateOpenApiDocument,
   generateOpenRpcDocument,
-} from "../embedded/backchannel/src/internals.ts";
+} from '../embedded/backchannel/src/internals.ts';
 import {
   formatGoldenJson,
   withGoldenVersion,
   writeGoldenDirectory,
-} from "../embedded/backchannel/src/testing.ts";
+} from '../embedded/backchannel/src/testing.ts';
 import { createLiveOperationRegistry, createLiveRestBindings } from './rest-bindings.ts';
 import { createCatalogSnapshot } from './weft-catalog-snapshot.ts';
 import { weftDiscoveryInfo } from './weft-documents.ts';

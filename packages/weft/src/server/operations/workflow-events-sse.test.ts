@@ -4,10 +4,13 @@ import {
   anonymousPrincipal,
   principalFromApiKey,
   type ReplayLiveSubscribeOptions,
-} from "../../embedded/backchannel/src/index.ts";
-import { createOperationRegistry, type EventSelector } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { rejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+} from '../../embedded/backchannel/src/index.ts';
+import {
+  createOperationRegistry,
+  type EventSelector,
+} from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { rejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { Engine } from '../../core/engine.ts';
 import { workflow, type WorkflowContext } from '../../core/types.ts';
 import { handleRequest, type HandlerOptions } from '../handler.ts';

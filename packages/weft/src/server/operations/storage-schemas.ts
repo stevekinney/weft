@@ -1,4 +1,4 @@
-import { MAX_BATCH_OPERATIONS, MAX_SCAN_LIMIT } from "../../embedded/storage/src/index.ts";
+import { MAX_BATCH_OPERATIONS, MAX_SCAN_LIMIT } from '../../embedded/storage/src/index.ts';
 import { z } from 'zod';
 
 const binaryValueSchema: z.ZodType<Uint8Array, Uint8Array> = z

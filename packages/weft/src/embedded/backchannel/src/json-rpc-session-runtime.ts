@@ -102,7 +102,7 @@ export function handleJsonRpcWebSocketMessage(
 ): void {
   const session = ws.data.jsonRpcSession;
   if (!session) {
-    console.error('[weft] /jsonrpc WS frame received with no session attached — closing');
+    console.error('/jsonrpc WS frame received with no session attached — closing');
     ws.close(1011, 'no jsonrpc session attached');
     return;
   }
@@ -118,7 +118,7 @@ export function handleJsonRpcWebSocketMessage(
     return;
   }
   session.handleMessage(text).catch((error) => {
-    console.error('[weft] /jsonrpc WS message error', error);
+    console.error('/jsonrpc WS message error', error);
   });
 }
 
@@ -144,7 +144,7 @@ export function openGenericJsonRpcWebSocketSession(options: {
     options.ws.data.jsonRpcSession = session;
     options.activeSessions.add(session);
   } catch (error) {
-    console.error('[weft] generic JSON-RPC WS session construction failed', error);
+    console.error('generic JSON-RPC WS session construction failed', error);
     options.ws.close(1011, 'session construction failed');
   }
 }
@@ -159,6 +159,6 @@ export function closeJsonRpcWebSocketSession(options: {
 
   activeSessions.delete(session);
   void session.close().catch((error) => {
-    console.error('[weft] /jsonrpc WS session close error', error);
+    console.error('/jsonrpc WS session close error', error);
   });
 }

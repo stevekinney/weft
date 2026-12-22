@@ -6,8 +6,8 @@
  */
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import type { Storage } from "../../embedded/storage/src/index.ts";
-import { rejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import type { Storage } from '../../embedded/storage/src/index.ts';
+import { rejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { getInternals } from './internals.ts';
 import {

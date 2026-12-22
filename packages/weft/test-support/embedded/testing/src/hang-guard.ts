@@ -395,6 +395,30 @@ export interface CompletedProcess {
 }
 
 /**
+ * Options for {@link runWithHangGuard}. With `outputIsProgress`, every chunk the child writes to
+ * either stream counts as progress ({@link HangGuardProgress}): the guard then bounds the silence
+ * between two writes rather than the whole run, for a child such as a release pack that works
+ * through many steps and announces each.
+ */
+export type RunWithHangGuardOptions<In extends SpawnOptions.Writable> = Omit<
+  HangGuardedSpawnOptions<In, 'pipe', 'pipe'>,
+  'stdout' | 'stderr'
+> & { outputIsProgress?: boolean };
+
+/** Read a stream to its end, calling `onChunk` for each chunk read. */
+async function readAll(stream: ReadableStream<Uint8Array>, onChunk: () => void): Promise<Buffer> {
+  const chunks: Uint8Array[] = [];
+  const reader = stream.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    onChunk();
+  }
+  return Buffer.concat(chunks);
+}
+
+/**
  * The asynchronous replacement for `Bun.spawnSync`: run `command` under the awake-time hang
  * guard and resolve once it exits, with both streams read in full. A synchronous spawn blocks
  * the thread, so no awake-time guard can tick while it runs; that is why test files may not use
@@ -402,24 +426,30 @@ export interface CompletedProcess {
  */
 export async function runWithHangGuard<const In extends SpawnOptions.Writable = 'ignore'>(
   command: string[],
-  options?: Omit<HangGuardedSpawnOptions<In, 'pipe', 'pipe'>, 'stdout' | 'stderr'>,
+  options?: RunWithHangGuardOptions<In>,
 ): Promise<CompletedProcess> {
+  const { outputIsProgress = false, ...spawnOptions } = options ?? {};
+  const progress = outputIsProgress
+    ? (spawnOptions.progress ?? new HangGuardProgress())
+    : undefined;
   const child = spawnWithHangGuard<In, 'pipe', 'pipe'>(command, {
-    ...options,
+    ...spawnOptions,
+    ...(progress === undefined ? {} : { progress }),
     stdout: 'pipe',
     stderr: 'pipe',
   });
+  const report = (): void => progress?.progressed();
   const [stdout, stderr] = await Promise.all([
-    new Response(child.stdout).arrayBuffer(),
-    new Response(child.stderr).arrayBuffer(),
+    readAll(child.stdout, report),
+    readAll(child.stderr, report),
     child.exited,
   ]);
   return {
     exitCode: child.exitCode,
     signalCode: child.signalCode,
     success: child.exitCode === 0,
-    stdout: Buffer.from(stdout),
-    stderr: Buffer.from(stderr),
+    stdout,
+    stderr,
     pid: child.pid,
   };
 }

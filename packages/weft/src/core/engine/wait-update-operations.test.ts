@@ -1,6 +1,6 @@
 import { describe, expect, it, mock } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import type { UpdateRequest } from '../updates.ts';
 import type { EngineInternals } from './internals.ts';
 import type { UpdateCallbacks } from './updates.ts';

@@ -16,13 +16,13 @@ import type { JSONValue } from '../core/json.ts';
 import type { JSONValue as JSONValueFromRoot } from '../index.ts';
 import type { JSONValue as JSONValueFromStorageBarrel } from './index.ts';
 
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
 import {
   collect,
   createCoreStorageAdapter,
   createFullStorageAdapter,
-} from "../embedded/storage/src/testing/index.ts";
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+} from '../embedded/storage/src/testing/index.ts';
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import {
   type ConditionalTypedStorage,
   type MessagePackValue,

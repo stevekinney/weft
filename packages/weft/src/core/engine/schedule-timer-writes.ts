@@ -6,7 +6,7 @@
  * other writer recorded meanwhile (COR-1829).
  */
 
-import type { BatchOperation } from "../../embedded/storage/src/index.ts";
+import type { BatchOperation } from '../../embedded/storage/src/index.ts';
 import type { ScheduleState } from '../types.ts';
 import type { EngineInternals } from './internals.ts';
 import { getNextScheduleOccurrence, withSkippedOccurrences } from './schedule-occurrence.ts';

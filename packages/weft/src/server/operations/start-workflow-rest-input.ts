@@ -3,7 +3,7 @@ import {
   invalidParamsFault,
   isOperationFault,
   readRestJsonBody,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 
 export type SharedStartWorkflowRestFields = {
   readonly type: unknown;

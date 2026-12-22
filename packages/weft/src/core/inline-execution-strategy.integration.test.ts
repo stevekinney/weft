@@ -1,8 +1,14 @@
-import { sleepForTesting, waitForCondition } from "../../test-support/embedded/testing/src/fake-timers.ts";
-import { spawnWithHangGuard } from "../../test-support/embedded/testing/src/hang-guard.ts";
+import {
+  sleepForTesting,
+  waitForCondition,
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
+import { spawnWithHangGuard } from '../../test-support/embedded/testing/src/hang-guard.ts';
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { outcomeOf, rethrow } from "../../test-support/embedded/testing/src/module-scope-scenario.ts";
+import {
+  outcomeOf,
+  rethrow,
+} from '../../test-support/embedded/testing/src/module-scope-scenario.ts';
 import { Context } from './context.ts';
 import { InlineExecutionStrategy } from './inline-execution-strategy.ts';
 import type { WorkerOutboundMessage, WorkflowFunction } from './types.ts';

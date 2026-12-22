@@ -3,10 +3,10 @@ import { HISTORY_CIRCUIT_BREAKER_REASON } from '../types.ts';
 import { validateAttributeValueSizes } from './attributes-tags.ts';
 import { createTerminationCallbacks } from './callback-creators-core.ts';
 import { persistCheckpointAbandoningOnConflict } from './checkpoint-conflict-abandon.ts';
+import { pruneCheckpointHistory } from './checkpoint-history-prune.ts';
 import {
   appendTimelineBatchOperations,
   persistCheckpoint,
-  pruneCheckpointHistory,
   type MidOperationCommitReport,
   type PersistCheckpointCallbacks,
 } from './checkpoint-io.ts';

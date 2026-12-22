@@ -1,3 +1,4 @@
+import { bunServerHost } from '@lostgradient/weft/bun';
 /**
  * `weft.conformance.targets` / `weft.conformance.report` — the server-side
  * counterpart of `cli/cli-conformance.integration.test.ts` and
@@ -17,13 +18,19 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { principalFromApiKey } from "../../embedded/backchannel/src/index.ts";
-import { createOperationRegistry, executeOperation } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { HANG_GUARD_MILLISECONDS } from "../../../test-support/embedded/testing/src/hang-guard.ts";
-import { outcomeOf, rethrow } from "../../../test-support/embedded/testing/src/module-scope-scenario.ts";
-import { throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
-import { waitUntil } from "../../../test-support/embedded/testing/src/wait-until.ts";
+import { principalFromApiKey } from '../../embedded/backchannel/src/index.ts';
+import {
+  createOperationRegistry,
+  executeOperation,
+} from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { HANG_GUARD_MILLISECONDS } from '../../../test-support/embedded/testing/src/hang-guard.ts';
+import {
+  outcomeOf,
+  rethrow,
+} from '../../../test-support/embedded/testing/src/module-scope-scenario.ts';
+import { throwingRejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
+import { waitUntil } from '../../../test-support/embedded/testing/src/wait-until.ts';
 import { executeConformance } from '../../cli/conformance.ts';
 import { createWeftClient } from '../../client/generated/operation-client.generated.ts';
 import { runConformanceReport } from '../../conformance/run-conformance.ts';
@@ -235,6 +242,7 @@ const replacementCleanup = await outcomeOf(async () => {
 const servedTargets = await outcomeOf(async () => {
   const engine = new Engine({ storage: new MemoryStorage() });
   const server = serve({
+    host: bunServerHost,
     engine,
     port: 0,
     hostname: '127.0.0.1',
@@ -433,12 +441,13 @@ describe('weft.conformance.report — target selection and access', () => {
 });
 
 describe('weft.conformance.* — served through serve() and the generated client', () => {
-  it('lists and runs serve({ conformanceTargets }) targets over JSON-RPC HTTP', () =>
+  it('lists and runs serve({ host: bunServerHost, conformanceTargets }) targets over JSON-RPC HTTP', () =>
     rethrow(servedTargets));
 
   it('registers no targets when conformanceTargets is omitted', async () => {
     const engine = new Engine({ storage: new MemoryStorage() });
     const server = serve({
+      host: bunServerHost,
       engine,
       port: 0,
       hostname: '127.0.0.1',

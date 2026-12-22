@@ -24,7 +24,7 @@
  * all current callers invoke it sequentially.
  */
 
-import type { MemoryStorage } from "../embedded/storage/src/index.ts";
+import type { MemoryStorage } from '../embedded/storage/src/index.ts';
 import type { WorkflowEvent, WorkflowState, WorkflowTimelineEntry } from '../core/types.ts';
 
 type RandomUuid = ReturnType<Crypto['randomUUID']>;

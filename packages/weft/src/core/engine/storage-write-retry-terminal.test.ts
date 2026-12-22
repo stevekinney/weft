@@ -6,22 +6,29 @@
  * every retry is refused; the retry carries the conditions of the first attempt; it runs under
  * `ownership: 'lease'`; disposal during an attempt starts no further attempt; and the error's message
  * never carries the storage adapter's text.
+ *
+ * COR-3024: a run failed while its body is suspended leaves no execution behind, so `retryFailed`
+ * replays it in the same engine.
  */
 import { describe, expect, it } from 'bun:test';
 
-import { sleepForTesting } from "../../../test-support/embedded/testing/src/fake-timers.ts";
-import { rejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { sleepForTesting } from '../../../test-support/embedded/testing/src/fake-timers.ts';
+import { rejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
+import { waitUntil } from '../../../test-support/embedded/testing/src/wait-until.ts';
+import { yieldToPortableEventLoop } from '../../portable-event-loop.ts';
 import { KEYS } from '../../storage/keys.ts';
-import { yieldToPortableEventLoop } from '../../testing/event-loop.ts';
 import { decode, encode } from '../codec/api.ts';
+import { Engine, ENGINE_WAIT_FOR_SIGNAL_WAITER_FOR_TESTING } from '../engine.ts';
 import { WorkflowCompletedEvent } from '../events.ts';
-import type { WorkflowState } from '../types.ts';
+import { workflow, type WorkflowContext, type WorkflowState } from '../types.ts';
 import { CheckpointCommitFailedError } from './checkpoint-commit-failed-error.ts';
 import { EngineDisposedError } from './errors.ts';
 import { abandonedExecutionAttemptCount } from './execution-attempts.ts';
 import { WorkflowHandle } from './handles.ts';
 import { getInternals } from './internals.ts';
 import {
+  createRefusingStorage,
   putsCheckpoint,
   putsWorkflowStatus,
   REFUSED_WRITE_MESSAGE,
@@ -29,6 +36,7 @@ import {
 import {
   ATTEMPTS,
   failsAfterSignal,
+  NO_WAIT,
   readState,
   startParked,
   statusOf,
@@ -393,5 +401,235 @@ describe('the error message', () => {
     const state = await readState(run.refusing, 'generic-message');
     expect(state.error).toBe(reason.message);
     expect(state.error).not.toContain(REFUSED_WRITE_MESSAGE);
+  });
+});
+
+const RACED = 'raced';
+const RACE_TIMEOUT_MS = 60_000;
+
+/** One counted activity, a race of a `refresh` signal against a timer, then a second one. */
+function raceAgainstTimer(activities: string[]) {
+  return workflow({ name: 'retry-race' }).execute(async function* (ctx: WorkflowContext) {
+    const first = yield* ctx.run(() => {
+      activities.push('before');
+      return 'a';
+    });
+    const refresh = yield* ctx.race([
+      ctx.waitForSignal<string>('refresh'),
+      ctx.sleep(RACE_TIMEOUT_MS),
+    ]);
+    const second = yield* ctx.run(() => {
+      activities.push('after');
+      return 'b';
+    });
+    return [first, refresh ?? 'timeout', second].join(':');
+  });
+}
+
+/**
+ * A {@link raceAgainstTimer} run that storage failed: the checkpoint of the race's outcome was
+ * refused through the whole retry budget, the run is a durable `system` failure, and writes are
+ * accepted again.
+ */
+async function startFailedRace() {
+  const activities: string[] = [];
+  const clock = { offset: 0 };
+  const definition = raceAgainstTimer(activities);
+  const refusing = createRefusingStorage(new MemoryStorage());
+  const open = (): Engine => {
+    const engine: Engine = new Engine({
+      storage: refusing.storage,
+      getNow: () => Date.now() + clock.offset,
+    });
+    engine.register(definition);
+    getInternals(engine).storageWriteRetryDelaysForTesting = NO_WAIT;
+    return engine;
+  };
+  const engine = open();
+  const handle = await engine.start(definition.name, null, { id: RACED });
+  const result = handle.result();
+  void result.catch(() => {});
+  await engine[ENGINE_WAIT_FOR_SIGNAL_WAITER_FOR_TESTING](RACED);
+  refusing.arm();
+  refusing.refuse({ matches: putsCheckpoint(RACED), times: ATTEMPTS });
+  await engine.signal(RACED, 'refresh', 'one');
+  expect(await rejectionOf(result)).toBeInstanceOf(CheckpointCommitFailedError);
+  const failed = await readState(refusing, RACED);
+  expect([failed.status, failed.failureCategory]).toEqual(['failed', 'system']);
+  return { engine, open, refusing, activities, clock, token: failed.workflowExecutionToken };
+}
+
+type FailedRace = Awaited<ReturnType<typeof startFailedRace>>;
+
+/** A `result()` asked for now: the handle that started the run keeps the failed run's rejection. */
+function resultNow(engine: Engine): Promise<unknown> {
+  const result = new WorkflowHandle(RACED, getInternals(engine).engine).result();
+  void result.catch(() => {});
+  return result;
+}
+
+/** The same run completed as `expected`, each activity once, with no wait left registered. */
+async function expectCompletedOnce(run: FailedRace, engine: Engine, expected: string) {
+  expect(await resultNow(engine)).toBe(expected);
+  const state = await readState(run.refusing, RACED);
+  expect([state.id, state.status, state.workflowExecutionToken]).toEqual([
+    RACED,
+    'completed',
+    run.token,
+  ]);
+  expect(run.activities).toEqual(['before', 'after']);
+  expect(getInternals(engine).signalWaiters.size).toBe(0);
+}
+
+const RETRIED = { workflowId: RACED, status: 'retried' } as const;
+
+describe('a race checkpoint refused through the retry budget, then retried in the same engine', () => {
+  it('leaves no execution of the failed run behind', async () => {
+    const run = await startFailedRace();
+    await using engine = run.engine;
+    const { inlineStrategy, signalWaiters } = getInternals(engine);
+
+    expect(inlineStrategy!.hasGenerator(RACED)).toBe(false);
+    expect(inlineStrategy!.getContext(RACED)).toBeUndefined();
+    expect(inlineStrategy!.waitForWorkflowTurn(RACED)).toBeUndefined();
+    expect(signalWaiters.size).toBe(0);
+  });
+
+  it('completes the original run on a fresh signal', async () => {
+    const run = await startFailedRace();
+    await using engine = run.engine;
+
+    expect(await engine.retryFailed(RACED)).toEqual(RETRIED);
+    await engine.signal(RACED, 'refresh', 'two');
+
+    await expectCompletedOnce(run, engine, 'a:two:b');
+  });
+
+  it("completes the original run when the race's timer wins", async () => {
+    const run = await startFailedRace();
+    await using engine = run.engine;
+    // The replayed sleep keeps the deadline of the run's last committed checkpoint.
+    run.clock.offset = RACE_TIMEOUT_MS;
+
+    expect(await engine.retryFailed(RACED)).toEqual(RETRIED);
+
+    await expectCompletedOnce(run, engine, 'a:timeout:b');
+  });
+
+  it('ends it again after the same budget while writes stay refused', async () => {
+    const run = await startFailedRace();
+    await using engine = run.engine;
+    run.refusing.refuse({ matches: putsCheckpoint(RACED) });
+
+    expect(await engine.retryFailed(RACED)).toEqual(RETRIED);
+    const result = resultNow(engine);
+    await engine.signal(RACED, 'refresh', 'two');
+
+    expect(await rejectionOf(result)).toBeInstanceOf(CheckpointCommitFailedError);
+    expect(run.refusing.attemptsMatching(putsCheckpoint(RACED))).toHaveLength(2 * ATTEMPTS);
+    const state = await readState(run.refusing, RACED);
+    expect([state.status, state.failureCategory]).toEqual(['failed', 'system']);
+    expect(run.activities).toEqual(['before']);
+
+    run.refusing.disarm();
+    expect(await engine.retryFailed(RACED)).toEqual(RETRIED);
+    await engine.signal(RACED, 'refresh', 'three');
+    await expectCompletedOnce(run, engine, 'a:three:b');
+  });
+
+  it('reactivates it once under two concurrent retries', async () => {
+    const run = await startFailedRace();
+    await using engine = run.engine;
+
+    const outcomes = await Promise.all([engine.retryFailed(RACED), engine.retryFailed(RACED)]);
+
+    expect(outcomes.map((outcome) => outcome.status).toSorted()).toEqual(['not-failed', 'retried']);
+    await engine.signal(RACED, 'refresh', 'two');
+    await expectCompletedOnce(run, engine, 'a:two:b');
+  });
+
+  // A signal sent while `retryFailed` is still running, at points where it waits on storage. Until
+  // the reactivation commits the run is still `failed`, and a signal to a terminal run is dropped;
+  // after it, the signal is buffered for the replayed race.
+  it.each([
+    ['before anything is read', 'dropped'],
+    ['as the reactivation is about to commit', 'dropped'],
+    ['as the resume reads the checkpoint', 'kept'],
+  ] as const)('completes the run around a signal sent %s, which is %s', async (point, fate) => {
+    const run = await startFailedRace();
+    await using engine = run.engine;
+    const reached = Promise.withResolvers<void>();
+    const release = Promise.withResolvers<void>();
+    const hold = async (): Promise<void> => {
+      reached.resolve();
+      await release.promise;
+    };
+    const read = run.refusing.base.get.bind(run.refusing.base);
+    run.refusing.refuse({
+      matches: putsWorkflowStatus(RACED, 'running'),
+      mode: 'pass',
+      times: 1,
+      before: async () => {
+        if (point === 'as the reactivation is about to commit') return hold();
+        if (point !== 'as the resume reads the checkpoint') return;
+        // The first read of the checkpoint after the reactivation is the resume's.
+        let held = false;
+        run.refusing.base.get = async (key) => {
+          if (!held && key === KEYS.checkpoint(RACED)) {
+            held = true;
+            await hold();
+          }
+          return read(key);
+        };
+      },
+    });
+
+    const retry = engine.retryFailed(RACED);
+    if (point === 'before anything is read') reached.resolve();
+    await reached.promise;
+    await engine.signal(RACED, 'refresh', 'two');
+    release.resolve();
+
+    expect(await retry).toEqual(RETRIED);
+    if (fate === 'dropped') await engine.signal(RACED, 'refresh', 'later');
+    await expectCompletedOnce(run, engine, fate === 'dropped' ? 'a:later:b' : 'a:two:b');
+  });
+
+  it('completes the original run when the database is reopened first (control)', async () => {
+    const run = await startFailedRace();
+    run.engine[Symbol.dispose]();
+    await using engine = run.open();
+
+    expect(await engine.retryFailed(RACED)).toEqual(RETRIED);
+    await engine.signal(RACED, 'refresh', 'two');
+
+    await expectCompletedOnce(run, engine, 'a:two:b');
+  });
+});
+
+describe('a run failed from outside its body', () => {
+  it('leaves no execution behind after a review timeout, and a retry asks again', async () => {
+    const clock = { offset: 0 };
+    await using engine: Engine = new Engine({ getNow: () => Date.now() + clock.offset });
+    const reviewed = workflow({ name: 'retry-review' }).execute(async function* (
+      ctx: WorkflowContext,
+    ) {
+      yield* ctx.review({ artifact: 'draft', timeout: RACE_TIMEOUT_MS });
+      return 'reviewed';
+    });
+    engine.register(reviewed);
+    const { inlineStrategy, reviewWaiters, scheduler } = getInternals(engine);
+    const handle = await engine.start(reviewed.name, null, { id: 'reviewed' });
+    const result = handle.result();
+    void result.catch(() => {});
+    await waitUntil(() => reviewWaiters.size === 1, { message: 'the review to be requested' });
+
+    clock.offset = 2 * RACE_TIMEOUT_MS;
+    await scheduler.tick();
+    await rejectionOf(result);
+
+    expect(inlineStrategy!.hasGenerator('reviewed')).toBe(false);
+    expect(await engine.retryFailed('reviewed')).toMatchObject({ status: 'retried' });
+    await waitUntil(() => reviewWaiters.size === 1, { message: 'the review to be asked again' });
   });
 });

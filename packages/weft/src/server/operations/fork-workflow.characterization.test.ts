@@ -26,8 +26,8 @@
 
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { createOperationRegistry } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { createOperationRegistry } from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { Engine } from '../../core/engine.ts';
 import { WorkflowRevisionUnavailableError } from '../../core/engine/revision-errors.ts';
 import { type WorkflowContext, workflow } from '../../core/types.ts';

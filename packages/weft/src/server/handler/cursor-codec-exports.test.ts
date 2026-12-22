@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { decodeCursor, encodeCursor } from "../../embedded/backchannel/src/index.ts";
+import { decodeCursor, encodeCursor } from '../../embedded/backchannel/src/index.ts';
 
 import * as handlerSurface from './index.ts';
 

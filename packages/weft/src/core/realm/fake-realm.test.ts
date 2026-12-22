@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 
-import { rejectionOf, throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import {
+  rejectionOf,
+  throwingRejectionOf,
+} from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { buildInternalRealmManifest } from '../../worker/manifest/internal-realm.ts';
 import { WORKER_PROTOCOL_VERSION } from '../worker-protocol.ts';
 import { FakeRealm, type FakeRealmActivation } from './fake-realm.test-support.ts';

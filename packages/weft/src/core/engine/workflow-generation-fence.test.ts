@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { decodeGeneration, encodeGeneration } from './generation-codec.ts';
 import type { WorkflowClaimTransitionFragment } from './workflow-claim-transitions.ts';

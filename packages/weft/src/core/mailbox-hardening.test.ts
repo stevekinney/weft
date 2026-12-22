@@ -13,14 +13,14 @@ import { describe, expect, it } from 'bun:test';
 
 import { collectKeys } from '../testing/storage-backends.test-support.ts';
 
-import { MemoryStorage, type Storage } from "../embedded/storage/src/index.ts";
+import { MemoryStorage, type Storage } from '../embedded/storage/src/index.ts';
 import {
   advanceTimersByTime,
   flushMicrotasks,
   restoreRealTimers,
   useFakeTimers,
-} from "../../test-support/embedded/testing/src/fake-timers.ts";
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { KEYS } from '../storage/keys.ts';
 import { computePayloadDigest } from './application-payload-digest.ts';
 import { WaitBudgetElapsedError } from './application-primitive-abort.ts';

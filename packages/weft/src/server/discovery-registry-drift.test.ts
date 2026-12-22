@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import type { OperationRegistry } from "../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+import type { OperationRegistry } from '../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
 import { Engine } from '../core/engine.ts';
 import { handleJsonRpcHttpRequestSafely } from './json-rpc-transport-helpers.ts';
 import { handleRequestAsLocalUser as handleRequest } from './local-user-request.test-support.ts';

@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { quietFor, waitUntil } from "../../../test-support/embedded/testing/src/wait-until.ts";
+import { quietFor, waitUntil } from '../../../test-support/embedded/testing/src/wait-until.ts';
 import type { Engine } from '../engine.ts';
 import type { WorkflowContext } from '../types.ts';
 import {

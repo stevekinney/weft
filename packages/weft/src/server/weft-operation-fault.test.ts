@@ -2,12 +2,12 @@ import { Glob } from 'bun';
 import { describe, expect, it } from 'bun:test';
 import { join, relative } from 'node:path';
 
-import type { OperationFault } from "../embedded/backchannel/src/index.ts";
+import type { OperationFault } from '../embedded/backchannel/src/index.ts';
 import {
   faultToHttpResponse,
   shapeOperationFaultAsJson,
   shapeRestFaultAsJson,
-} from "../embedded/backchannel/src/internals.ts";
+} from '../embedded/backchannel/src/internals.ts';
 import {
   shapeWeftOperationFaultAsJson,
   shapeWeftRestFaultAsJson,

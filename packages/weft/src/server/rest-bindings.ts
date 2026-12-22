@@ -19,8 +19,8 @@ import {
   type OperationRegistry,
   type RegistrableOperation,
   type UnknownRestBinding,
-} from "../embedded/backchannel/src/internals.ts";
-import type { Storage } from "../embedded/storage/src/index.ts";
+} from '../embedded/backchannel/src/internals.ts';
+import type { Storage } from '../embedded/storage/src/index.ts';
 import type { ConformanceTargetRunner } from '../conformance/targets.ts';
 import type { RegistryAgnosticEngine } from '../core/engine.ts';
 import type { RemoteTaskQueued } from '../core/task-ledger/task-ledger-types.ts';

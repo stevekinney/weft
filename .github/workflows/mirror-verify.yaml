@@ -107,6 +107,7 @@ jobs:
             "private": true,
             "type": "module",
             "dependencies": {
+              "@a2a-js/sdk": "1.3.0",
               "@lostgradient/weft": "file:${{ runner.temp }}/mirror-verify/tarballs/lostgradient-weft.tgz"
             }
           }
@@ -118,12 +119,16 @@ jobs:
           cat > smoke.mjs <<'MIRROR_VERIFY_EOF'
           import * as module0 from '@lostgradient/weft';
           import * as module1 from '@lostgradient/weft/a2a';
-          import * as module2 from '@lostgradient/weft/storage';
-          import * as module3 from '@lostgradient/weft/storage/bun-sqlite';
-          import * as module4 from '@lostgradient/weft/storage/indexeddb';
-          import * as module5 from '@lostgradient/weft/worker';
-          import * as module6 from '@lostgradient/weft/worker/authoring';
-          import * as module7 from '@lostgradient/weft/worker/generated-authoring';
+          import * as module2 from '@lostgradient/weft/bun';
+          import * as module3 from '@lostgradient/weft/client';
+          import * as module4 from '@lostgradient/weft/node';
+          import * as module5 from '@lostgradient/weft/storage';
+          import * as module6 from '@lostgradient/weft/storage/bun-sqlite';
+          import * as module7 from '@lostgradient/weft/storage/indexeddb';
+          import * as module8 from '@lostgradient/weft/testing';
+          import * as module9 from '@lostgradient/weft/worker';
+          import * as module10 from '@lostgradient/weft/worker/authoring';
+          import * as module11 from '@lostgradient/weft/worker/generated-authoring';
           const loaded = [
             module0,
             module1,
@@ -132,14 +137,22 @@ jobs:
             module4,
             module5,
             module6,
-            module7
+            module7,
+            module8,
+            module9,
+            module10,
+            module11
           ];
           const specifierNames = [
             "@lostgradient/weft",
             "@lostgradient/weft/a2a",
+            "@lostgradient/weft/bun",
+            "@lostgradient/weft/client",
+            "@lostgradient/weft/node",
             "@lostgradient/weft/storage",
             "@lostgradient/weft/storage/bun-sqlite",
             "@lostgradient/weft/storage/indexeddb",
+            "@lostgradient/weft/testing",
             "@lostgradient/weft/worker",
             "@lostgradient/weft/worker/authoring",
             "@lostgradient/weft/worker/generated-authoring"
@@ -157,11 +170,14 @@ jobs:
           cat > smoke-node.mjs <<'MIRROR_VERIFY_EOF'
           import * as module0 from '@lostgradient/weft';
           import * as module1 from '@lostgradient/weft/a2a';
-          import * as module2 from '@lostgradient/weft/storage';
-          import * as module3 from '@lostgradient/weft/storage/indexeddb';
-          import * as module4 from '@lostgradient/weft/worker';
-          import * as module5 from '@lostgradient/weft/worker/authoring';
-          import * as module6 from '@lostgradient/weft/worker/generated-authoring';
+          import * as module2 from '@lostgradient/weft/client';
+          import * as module3 from '@lostgradient/weft/node';
+          import * as module4 from '@lostgradient/weft/storage';
+          import * as module5 from '@lostgradient/weft/storage/indexeddb';
+          import * as module6 from '@lostgradient/weft/testing';
+          import * as module7 from '@lostgradient/weft/worker';
+          import * as module8 from '@lostgradient/weft/worker/authoring';
+          import * as module9 from '@lostgradient/weft/worker/generated-authoring';
           const loaded = [
             module0,
             module1,
@@ -169,13 +185,19 @@ jobs:
             module3,
             module4,
             module5,
-            module6
+            module6,
+            module7,
+            module8,
+            module9
           ];
           const specifierNames = [
             "@lostgradient/weft",
             "@lostgradient/weft/a2a",
+            "@lostgradient/weft/client",
+            "@lostgradient/weft/node",
             "@lostgradient/weft/storage",
             "@lostgradient/weft/storage/indexeddb",
+            "@lostgradient/weft/testing",
             "@lostgradient/weft/worker",
             "@lostgradient/weft/worker/authoring",
             "@lostgradient/weft/worker/generated-authoring"
@@ -192,12 +214,12 @@ jobs:
         run: |
           bun install --linker=isolated
 
-      - name: import 8 specifier(s) from the packed tarballs
+      - name: import 12 specifier(s) from the packed tarballs
         working-directory: ${{ runner.temp }}/mirror-verify/consumer
         run: |
           bun run smoke.mjs
 
-      - name: import 7 specifier(s) from the packed tarballs under node
+      - name: import 10 specifier(s) from the packed tarballs under node
         working-directory: ${{ runner.temp }}/mirror-verify/consumer
         run: |
           node smoke-node.mjs

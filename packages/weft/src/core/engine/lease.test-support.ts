@@ -1,4 +1,4 @@
-import { type Storage } from "../../embedded/storage/src/index.ts";
+import { type Storage } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 
 type GatePhase = 'beforeCommit' | 'afterCommit';

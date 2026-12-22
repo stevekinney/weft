@@ -19,8 +19,8 @@
 
 import { describe, expect, it } from 'bun:test';
 
-import type { OperationFault } from "../embedded/backchannel/src/index.ts";
-import { classifyEngineError } from "../embedded/backchannel/src/internals.ts";
+import type { OperationFault } from '../embedded/backchannel/src/index.ts';
+import { classifyEngineError } from '../embedded/backchannel/src/internals.ts';
 import { weftFaultPolicy } from './weft-fault-policy.ts';
 
 describe('classifyEngineError — producibleFaults enforcement', () => {

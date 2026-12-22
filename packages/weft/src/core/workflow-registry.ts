@@ -85,6 +85,7 @@ export {
   OwnershipModeMismatchError,
   PersistedDataCorruptError,
   PersistedDataIncompatibleError,
+  PinnedWorkflowRevisionDivergedError,
   ScheduleHandle,
   ScheduleOccurrenceNotNextError,
   ScheduleReservedKeyError,

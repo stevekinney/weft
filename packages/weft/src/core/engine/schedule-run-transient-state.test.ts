@@ -21,8 +21,11 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage, type BatchOperation } from "../../embedded/storage/src/index.ts";
-import { createDeferred, waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+import { MemoryStorage, type BatchOperation } from '../../embedded/storage/src/index.ts';
+import {
+  createDeferred,
+  waitForCondition,
+} from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { decode } from '../codec/api.ts';
 import {

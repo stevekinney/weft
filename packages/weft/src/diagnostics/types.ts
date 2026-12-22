@@ -167,7 +167,88 @@ export interface DiagnosticReport {
   database: DatabaseHealth;
   workflows: WorkflowStatistics;
   queues: QueueStatistics[];
+  /** The store's schema stamp against the versions this Weft supports. */
+  schemaVersions: SchemaVersionReport;
+  /** The ownership mode the store records and whether its storage can fence. */
+  ownership: OwnershipReport;
+  /** Which row of the supported-configurations registry the store falls under. */
+  support: SupportReport;
   recommendations: Recommendation[];
+}
+
+// ---------------------------------------------------------------------------
+// Ownership and support
+// ---------------------------------------------------------------------------
+
+/** The ownership-mode marker a store records, and the storage's fencing capability. */
+export interface OwnershipReport {
+  /**
+   * The mode in the store's `ownership-mode-marker`: `null` when none is recorded, and
+   * `unreadable` when the marker exists but does not decode.
+   */
+  recordedMode: 'lease' | 'workflow-lease' | 'unreadable' | null;
+  /** When the first fencing engine stamped the marker, in milliseconds, or `null`. */
+  establishedAt: number | null;
+  /** Whether the storage reports `conditionalBatch`, which both fencing modes require. */
+  conditionalBatch: boolean;
+}
+
+/**
+ * The supported-configurations row a store matches (see "Supported configurations" in the operating
+ * contract). A store no row names matches `unlisted`, which is Not claimed.
+ */
+export interface SupportReport {
+  /** The adapter class that holds the store, or `null` when the caller did not name one. */
+  storageAdapter: string | null;
+  /** The matching registry row's id. */
+  configuration: string;
+  /** Support verdict for the selected configuration. */
+  status: 'Supported' | 'Experimental' | 'Not claimed';
+  /** The test files that are the row's evidence. */
+  gates: string[];
+  /** The command that reruns them from the repository root, or `null` when the row has none. */
+  rerun: string | null;
+  /** Why the verdict is not the row's own status, when it is not. */
+  note: string | null;
+}
+
+// ---------------------------------------------------------------------------
+// Schema versions
+// ---------------------------------------------------------------------------
+
+/**
+ * Whether the store's persisted-data and checkpoint schema versions are the ones this Weft
+ * supports, reported by `weft doctor`.
+ *
+ * Weft opens a store only at exactly the supported versions, so any entry in `mismatches` means
+ * `Engine.create` and `recoverAll()` would refuse part of this store until its in-flight runs are
+ * drained (see "Upgrades, retention and maintenance" in the operating contract).
+ */
+export interface SchemaVersionReport {
+  /** The versions this Weft supports. */
+  supported: {
+    /** The `weft:schema-version` stamp the engine requires. */
+    persistedData: number;
+    /** The `schemaVersion` every checkpoint must carry. */
+    checkpoint: number;
+  };
+  /** The store's `weft:schema-version` stamp as written, or `null` when it has none. */
+  storeStamp: string | null;
+  /**
+   * How many live checkpoints (`wf:{id}:ckpt`) carry each schema version. Keys are the version
+   * number, `pre-versioned` for a checkpoint with none, and `unreadable` for bytes that do not
+   * decode.
+   */
+  checkpointsBySchemaVersion: Record<string, number>;
+  /**
+   * The same counts for checkpoint history entries (`wf:{id}:ckpt:{step}`), which time travel,
+   * replay and fork-from-step read through the same version check.
+   */
+  historyBySchemaVersion: Record<string, number>;
+  /** One sentence per mismatch found; empty when the store matches. */
+  mismatches: string[];
+  /** `true` when `mismatches` is empty. */
+  compatible: boolean;
 }
 
 // ---------------------------------------------------------------------------

@@ -24,7 +24,7 @@ import {
   type StorageCapabilities,
   type StorageEntryMetadata,
   type StorageScanEntryWithMetadata,
-} from "../embedded/storage/src/index.ts";
+} from '../embedded/storage/src/index.ts';
 
 /**
  * {@link Storage} decorator that transparently compresses payloads above a

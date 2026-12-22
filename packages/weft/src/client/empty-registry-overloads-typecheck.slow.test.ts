@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'bun:test';
 import { resolve } from 'node:path';
 
-import { spawnWithHangGuard } from "../../test-support/embedded/testing/src/hang-guard.ts";
-import { outcomeOf, rethrow } from "../../test-support/embedded/testing/src/module-scope-scenario.ts";
+import { spawnWithHangGuard } from '../../test-support/embedded/testing/src/hang-guard.ts';
+import {
+  outcomeOf,
+  rethrow,
+} from '../../test-support/embedded/testing/src/module-scope-scenario.ts';
 
 // Spawns a real `tsc --noEmit` subprocess against an isolated tsconfig, on
 // purpose: it is the only way to reproduce a genuinely unaugmented

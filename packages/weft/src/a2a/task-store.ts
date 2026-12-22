@@ -16,7 +16,11 @@
 import { type ListTasksRequest, type ListTasksResponse, Task, TaskState } from '@a2a-js/sdk';
 import type { ServerCallContext, TaskStore } from '@a2a-js/sdk/server';
 
-import { type BatchOperation, requireStorageCapability, type Storage } from "../embedded/storage/src/index.ts";
+import {
+  type BatchOperation,
+  requireStorageCapability,
+  type Storage,
+} from '../embedded/storage/src/index.ts';
 import { bytesEqual } from '../core/application-primitive-commit.ts';
 import {
   type A2APageCursor,

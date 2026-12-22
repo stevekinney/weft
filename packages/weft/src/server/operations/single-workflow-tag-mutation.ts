@@ -5,12 +5,12 @@ import {
   type AuthorizationScope,
   type OperationFault,
   type SchemaOperationDefinition,
-} from "../../embedded/backchannel/src/index.ts";
+} from '../../embedded/backchannel/src/index.ts';
 import {
   isOperationFault,
   readRestJsonBody,
   type RestBinding,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import type { Engine } from '../../core/engine.ts';
 import { WorkflowNotFoundError } from '../../core/engine/errors.ts';
 import {

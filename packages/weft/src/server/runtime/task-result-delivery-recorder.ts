@@ -28,7 +28,7 @@
  * @module server/runtime/task-result-delivery-recorder
  */
 
-import { storageConditionalBatch, type Storage } from "../../embedded/storage/src/index.ts";
+import { storageConditionalBatch, type Storage } from '../../embedded/storage/src/index.ts';
 import { TaskResultDeliveryEvent } from '../../core/events.ts';
 import { tagWorkflowEventGeneration } from '../../core/events/workflow-event-generation.ts';
 import { isBoundedIdentifier } from '../../core/task-ledger/task-ledger-codec.ts';

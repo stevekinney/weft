@@ -1,4 +1,7 @@
-import { decodeStorageKeyComponent, type BatchOperation } from "../../embedded/storage/src/index.ts";
+import {
+  decodeStorageKeyComponent,
+  type BatchOperation,
+} from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 
 import { registerCancelHandler } from './cancel-handlers.ts';
