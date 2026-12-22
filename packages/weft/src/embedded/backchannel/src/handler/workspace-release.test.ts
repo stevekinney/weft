@@ -1,6 +1,13 @@
 import { expect, test } from 'bun:test';
+import { z } from 'zod';
+import { defineOperation } from '../operation-registry.ts';
 import { principalFromApiKey, type AuthenticatedPrincipal } from '../principal.ts';
-import { createWorkspaceRevalidation, guardWorkspaceResponse } from './workspace-release.ts';
+import { createOperationHandler } from './operation-handler.ts';
+import {
+  answerWithinWorkspace,
+  createWorkspaceRevalidation,
+  guardWorkspaceResponse,
+} from './workspace-release.ts';
 
 function principal(): AuthenticatedPrincipal {
   return {
@@ -55,6 +62,175 @@ test('workspace revalidation fails closed when authentication throws', async () 
   );
 
   expect(await check?.()).toBe(false);
+});
+
+const JSON_HEADERS = { 'content-type': 'application/json' };
+
+/**
+ * A handler whose one caller the test can change while that caller's body is still arriving: an
+ * operation on `/jsonrpc`, and a mounted adapter that reads its own body and dispatches nothing.
+ */
+function held(method: 'browser-session' | 'api-key' = 'api-key') {
+  const caller = { value: principalWith(method) as AuthenticatedPrincipal | undefined };
+  const stored: unknown[] = [];
+  const handler = createOperationHandler({
+    host: {},
+    authenticate: async () =>
+      caller.value === undefined
+        ? new Response('Authentication required', { status: 401 })
+        : { method, principal: caller.value },
+    operations: [
+      defineOperation({
+        name: 'probe.store',
+        mcpExposable: false,
+        summary: 'Store a value',
+        destructive: false,
+        inputSchema: z.object({ value: z.string() }),
+        outputSchema: z.object({}),
+        access: { kind: 'public' },
+        transports: {
+          http: false,
+          jsonRpcHttp: true,
+          jsonRpcWebSocket: false,
+          jsonRpcStdio: false,
+        },
+        unknownKeyPolicy: { http: 'reject', jsonRpc: 'reject' },
+        invoke: async ({ input }) => {
+          stored.push(input.value);
+          return {};
+        },
+      }),
+    ],
+    mounts: [
+      {
+        pathPrefix: '/adapter',
+        // An adapter that shrugs off an unreadable body must still not be handed a whole one.
+        fetch: async (request) => {
+          stored.push(await request.json().then((body: { value: string }) => body.value));
+          return new Response('stored');
+        },
+      },
+    ],
+  });
+  /** Send the body in two parts, running `meanwhile` once the handler is waiting for the second. */
+  const send = async (path: string, text: string, meanwhile: () => void) => {
+    const waiting = Promise.withResolvers<void>();
+    const rest = Promise.withResolvers<void>();
+    const encoder = new TextEncoder();
+    let sent = 0;
+    const body = new ReadableStream<Uint8Array>(
+      {
+        async pull(controller) {
+          sent += 1;
+          if (sent === 1) return controller.enqueue(encoder.encode(text.slice(0, 5)));
+          waiting.resolve();
+          await rest.promise;
+          controller.enqueue(encoder.encode(text.slice(5)));
+          controller.close();
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    const answered = handler(
+      new Request(`http://localhost${path}`, { method: 'POST', body, headers: JSON_HEADERS }),
+    );
+    const early = await Promise.race([waiting.promise, answered]);
+    if (early !== undefined) throw new Error(`Answered ${early.status} before the body arrived.`);
+    meanwhile();
+    rest.resolve();
+    return answered;
+  };
+  return { caller, stored, handler, send };
+}
+
+function principalWith(method: 'browser-session' | 'api-key'): AuthenticatedPrincipal {
+  const original = principal();
+  return {
+    ...original,
+    method,
+    workspace: { ...original.workspace!, capabilities: ['workspace:use', 'workspace:manage'] },
+  };
+}
+
+const exchanges = [
+  [
+    '/jsonrpc',
+    JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'probe.store', params: { value: 'written' } }),
+  ],
+  ['/adapter', JSON.stringify({ value: 'written' })],
+] as const;
+
+type Caller = ReturnType<typeof held>['caller'];
+
+const losses: readonly [string, (caller: Caller) => void][] = [
+  ['the credential stops verifying', (caller) => (caller.value = undefined)],
+  [
+    'the caller loses a capability',
+    (caller) => {
+      const current = caller.value!;
+      caller.value = {
+        ...current,
+        workspace: { ...current.workspace!, capabilities: ['workspace:use'] },
+      };
+    },
+  ],
+  [
+    'the caller is removed from the workspace',
+    (caller) => {
+      const { workspace: _removed, ...rest } = caller.value!;
+      caller.value = rest;
+    },
+  ],
+];
+
+for (const [path, text] of exchanges) {
+  test.each(losses)(
+    `nothing sent to ${path} is acted on when %s while the body arrives`,
+    async (_name, lose) => {
+      const { caller, stored, send } = held();
+      const response = await send(path, text, () => lose(caller));
+      expect(response.status).toBe(403);
+      expect(stored).toEqual([]);
+    },
+  );
+
+  test(`an unchanged caller's body sent to ${path} in parts is acted on`, async () => {
+    const { stored, send } = held('browser-session');
+    const response = await send(path, text, () => {});
+    expect(response.status).toBe(200);
+    expect(stored).toEqual(['written']);
+  });
+}
+
+test("an unchanged caller's failure stays a failure, not a refusal", async () => {
+  const request = new Request('http://localhost/adapter', { method: 'POST', body: 'x' });
+  const failed = answerWithinWorkspace(
+    request,
+    async () => true,
+    async () => {
+      throw new Error('the adapter broke');
+    },
+  );
+  const failure = await failed.then(
+    () => undefined,
+    (error: unknown) => error,
+  );
+  expect(failure).toEqual(new Error('the adapter broke'));
+});
+
+test('a caller with no credential is refused without its body being read', async () => {
+  const { caller, handler } = held();
+  caller.value = undefined;
+  let pulled = 0;
+  const body = new ReadableStream<Uint8Array>(
+    { pull: () => void (pulled += 1) },
+    {
+      highWaterMark: 0,
+    },
+  );
+  const response = await handler(new Request('http://localhost/jsonrpc', { method: 'POST', body }));
+  expect(response.status).toBe(401);
+  expect(pulled).toBe(0);
 });
 
 test('a buffered private frame is discarded when membership is removed before release', async () => {

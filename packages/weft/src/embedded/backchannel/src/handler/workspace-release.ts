@@ -63,6 +63,57 @@ export function createWorkspaceRevalidation(
   };
 }
 
+/**
+ * A request whose body ends only while `revalidate` still holds. A body arrives as slowly as its
+ * sender likes, so a caller admitted on the headers can lose its authority before the last byte.
+ * Whoever reads the body gets an error at its end in place of a whole body, and so has nothing to
+ * act on. Nothing is buffered, so each reader's own size limit applies as before. A request with no
+ * body is returned as it is: nothing waits between its admission and its handler.
+ *
+ * @example
+ * ```ts
+ * import { revalidateAfterBody } from '@lostgradient/backchannel';
+ *
+ * const request = new Request('http://localhost/write', { method: 'POST', body: 'value' });
+ * const judged = revalidateAfterBody(request, async () => false);
+ * console.log(await judged.text().catch(() => 'refused')); // refused
+ * ```
+ */
+export function revalidateAfterBody(request: Request, revalidate: () => Promise<boolean>): Request {
+  if (request.body === null) return request;
+  const body = request.body.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      async flush() {
+        if (!(await revalidate())) throw new Error('Workspace membership required');
+      },
+    }),
+  );
+  // A runtime that follows the Fetch Standard refuses a stream body without `duplex`.
+  const init = { method: request.method, body, duplex: 'half' as const };
+  return new Request(request, init);
+}
+
+/**
+ * Answer a request with `respond`, judging the caller again when the body has arrived and before the
+ * response is released. A request without `revalidate` has no authority to lose.
+ */
+export async function answerWithinWorkspace(
+  request: Request,
+  revalidate: (() => Promise<boolean>) | undefined,
+  respond: (received: Request) => Promise<Response>,
+): Promise<Response> {
+  if (revalidate === undefined) return respond(request);
+  let response: Response;
+  try {
+    response = await respond(revalidateAfterBody(request, revalidate));
+  } catch (error) {
+    // A reader that let the refused body's error through is answered as any other refusal.
+    if (await revalidate()) throw error;
+    response = new Response(null, { status: 403 });
+  }
+  return guardWorkspaceResponse(response, revalidate);
+}
+
 /** Check immediately before returning a response and before releasing each buffered body chunk. */
 export async function guardWorkspaceResponse(
   response: Response,

@@ -7,6 +7,7 @@ import { WorkflowAlreadyExistsError } from '../errors.ts';
 import type { EngineInternals } from '../internals.ts';
 import { decodeEpoch } from '../lease-codec.ts';
 import { WorkflowClaimUnavailableError } from '../lease-errors.ts';
+import { assertResumedRunMatchesWorkerBinding } from '../pinned-revision-guard.ts';
 import { loadWorkflowState } from '../storage-io.ts';
 import {
   releasePreparedWorkflowReservation,
@@ -44,7 +45,7 @@ function matchesPrepared(
   type: string,
   expectedInput: Uint8Array,
   expectedTags: string,
-): boolean {
+): state is WorkflowState {
   if (!state || state.status !== 'pending' || state.type !== type) return false;
   const actual = encode(state.input);
   return (
@@ -81,6 +82,20 @@ function adoptedContext(
   };
 }
 
+/** Check inline pins before claiming; other modes still resolve only after acquiring ownership. */
+async function assertPreparedInlineBinding(
+  internals: EngineInternals,
+  state: WorkflowState,
+  callbacks: LifecycleCallbacks,
+): Promise<void> {
+  if (state.workerBinding?.current === undefined || internals.inlineStrategy === null) return;
+  const registration = await callbacks.resolveExecutableRegistrationForRevision(
+    state.type,
+    state.revision,
+  );
+  await assertResumedRunMatchesWorkerBinding(internals, state, registration.revision);
+}
+
 /** Reacquire an exact pending workflow without repeating its initial durable write. */
 export async function adoptPreparedWorkflow(
   internals: EngineInternals,
@@ -98,15 +113,10 @@ export async function adoptPreparedWorkflow(
   internals.pendingStarts.add(workflowId);
   let acquired: Awaited<ReturnType<typeof acquireStandaloneClaimBeforeResume>> | undefined;
   try {
-    if (
-      !matchesPrepared(
-        await loadWorkflowState(internals, workflowId),
-        type,
-        expectedInput,
-        expectedTags,
-      )
-    )
+    const initialState = await loadWorkflowState(internals, workflowId);
+    if (!matchesPrepared(initialState, type, expectedInput, expectedTags))
       throw new WorkflowAlreadyExistsError(workflowId);
+    await assertPreparedInlineBinding(internals, initialState, callbacks);
     acquired = await acquireReservedWorkflowClaim(internals, workflowId);
     const state = await loadWorkflowState(internals, workflowId);
     if (!matchesPrepared(state, type, expectedInput, expectedTags))
@@ -116,8 +126,9 @@ export async function adoptPreparedWorkflow(
       throw new Error(`Cannot adopt workflow "${workflowId}": its checkpoint is missing.`);
     const registration = await callbacks.resolveExecutableRegistrationForRevision(
       type,
-      state!.revision,
+      state.revision,
     );
+    await assertResumedRunMatchesWorkerBinding(internals, state, registration.revision);
     const launch = createLaunchAdoption(internals, workflowId);
     launch.adopt(deserializeCheckpoint(checkpointBytes), checkpointBytes, {
       options,

@@ -53,7 +53,7 @@ import {
   DEFAULT_MAX_STREAM_DURATION_MS,
   handleSubscriptionRequest,
 } from './operation-handler-subscription.ts';
-import { createWorkspaceRevalidation, guardWorkspaceResponse } from './workspace-release.ts';
+import { answerWithinWorkspace, createWorkspaceRevalidation } from './workspace-release.ts';
 
 /**
  * Options for {@link createOperationHandler}.
@@ -300,15 +300,10 @@ export function createOperationHandler<Host>(
     const revalidate = createWorkspaceRevalidation(authenticate, request, principal);
 
     const mount = mounts.match(pathname);
-    if (mount !== undefined) {
-      return guardWorkspaceResponse(
-        await mount.fetch(request, mountContext(registry, options.host, principal, request.signal)),
-        revalidate,
-      );
-    }
-    return guardWorkspaceResponse(
-      await routeCatalog({ request, pathname, principal, registry, documents, options }),
-      revalidate,
+    return answerWithinWorkspace(request, revalidate, (received) =>
+      mount === undefined
+        ? routeCatalog({ request: received, pathname, principal, registry, documents, options })
+        : mount.fetch(received, mountContext(registry, options.host, principal, received.signal)),
     );
   };
 
