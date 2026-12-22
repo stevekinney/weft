@@ -4,8 +4,11 @@
 
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { principalFromApiKey } from "../../embedded/backchannel/src/index.ts";
-import { createOperationRegistry, executeOperation } from "../../embedded/backchannel/src/internals.ts";
+import { principalFromApiKey } from '../../embedded/backchannel/src/index.ts';
+import {
+  createOperationRegistry,
+  executeOperation,
+} from '../../embedded/backchannel/src/internals.ts';
 import { Engine } from '../../core/engine.ts';
 import { REMOTE_WORKER_PROTOCOL_VERSION } from '../../worker/protocol-version.ts';
 import { testWorkerManifest } from '../../worker/registry-fixtures.test-support.ts';

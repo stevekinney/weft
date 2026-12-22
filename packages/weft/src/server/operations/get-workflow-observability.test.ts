@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { createOperationRegistry } from "../../embedded/backchannel/src/internals.ts";
+import { createOperationRegistry } from '../../embedded/backchannel/src/internals.ts';
 import { encode } from '../../core/codec.ts';
 import { Engine } from '../../core/engine.ts';
 import { encodeScheduleRunMetadata } from '../../core/engine/schedule-run-metadata.ts';

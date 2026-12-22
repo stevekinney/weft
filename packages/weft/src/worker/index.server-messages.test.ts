@@ -8,8 +8,8 @@ import {
   createDeferred,
   restoreRealTimers,
   waitForCondition,
-} from "../../test-support/embedded/testing/src/fake-timers.ts";
-import { rejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
+import { rejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { afterEach, describe, expect, it, spyOn } from 'bun:test';
 import { RemoteWorker } from './index.ts';
 import type { RemoteWorkerActivityFunction } from './workflow-activity-binding.ts';

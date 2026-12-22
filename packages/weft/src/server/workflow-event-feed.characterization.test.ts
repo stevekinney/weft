@@ -14,11 +14,11 @@
  * pure internal refactor of `drainLive`.
  */
 
-import { sleepForTesting } from "../../test-support/embedded/testing/src/fake-timers.ts";
+import { sleepForTesting } from '../../test-support/embedded/testing/src/fake-timers.ts';
 
 import { describe, expect, it } from 'bun:test';
 
-import { decodeCursor, encodeCursor } from "../embedded/backchannel/src/index.ts";
+import { decodeCursor, encodeCursor } from '../embedded/backchannel/src/index.ts';
 import { createInMemoryEventBackend } from './in-memory-event-feed-backend.test-support.ts';
 import { createWorkflowEventFeed, type EventEnvelope } from './workflow-event-feed.ts';
 

@@ -49,7 +49,7 @@
  * @module core/engine/workflow-claim-registry
  */
 
-import { storageConditionalBatch, type Storage } from "../../embedded/storage/src/index.ts";
+import { storageConditionalBatch, type Storage } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { emitWorkflowClaimLostWarning, type EmitWorkflowLeaseWarning } from './lease-deposition.ts';
 import { decodeEpoch, decodeWorkflowClaimHolder } from './workflow-claim-codec.ts';
@@ -209,6 +209,22 @@ export class WorkflowClaimRegistry {
    */
   listHeldWorkflowIds(): readonly string[] {
     return [...this.#claims.keys()];
+  }
+
+  /** Earliest renewal from the locally held claims' last committed holder bytes; reads never advance it. */
+  nextRenewalDueAt(): number | undefined {
+    let earliest: number | undefined;
+    for (const { holderBytes } of this.#claims.values()) {
+      const holder = decodeWorkflowClaimHolder(holderBytes);
+      if (holder === null) {
+        throw new Error(
+          'nextRenewalDueAt: committed holder bytes did not decode to a valid holder record',
+        );
+      }
+      const dueAt = holder.expiresAt - this.#claimTtlMs + this.#claimRenewIntervalMs;
+      if (earliest === undefined || dueAt < earliest) earliest = dueAt;
+    }
+    return earliest;
   }
 
   /**

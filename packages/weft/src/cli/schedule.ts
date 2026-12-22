@@ -206,7 +206,7 @@ export async function executeSchedule(options: ScheduleCommand): Promise<Command
     return scheduleUsageFailure(storageValidationError, options.json);
   }
 
-  const { Engine } = await import('../index.ts');
+  const { Engine } = await import('../core/engine.ts');
   const storage = await createStorage(options.storage, options.database);
   const engine = new Engine({ storage });
 

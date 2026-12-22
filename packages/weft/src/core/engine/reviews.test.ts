@@ -1,7 +1,7 @@
 import { describe, expect, it, mock, spyOn } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { throwingRejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { encode } from '../codec.ts';
 import { ReviewTimeoutError, type HumanReviewResult, type ReviewRequest } from '../review/index.ts';

@@ -13,7 +13,10 @@
  * @module storage/mailbox-keys
  */
 
-import { encodeStorageKeyComponent, formatSortableStorageTimestamp } from "../embedded/storage/src/index.ts";
+import {
+  encodeStorageKeyComponent,
+  formatSortableStorageTimestamp,
+} from '../embedded/storage/src/index.ts';
 
 /**
  * Mailbox header, command record, FIFO delivery index, idempotency binding, and

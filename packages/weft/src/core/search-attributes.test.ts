@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import type { BatchOperation } from "../embedded/storage/src/index.ts";
+import type { BatchOperation } from '../embedded/storage/src/index.ts';
 import {
   MAX_ENCODED_VALUE_BYTES,
   buildIndexOperations,

@@ -1,7 +1,7 @@
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { WEFT_SCOPE_VOCABULARY } from '../authorization-scopes.ts';
 
-import { principalFromStdioLocal } from "../embedded/backchannel/src/index.ts";
+import { principalFromStdioLocal } from '../embedded/backchannel/src/index.ts';
 import type { Engine, RegistryAgnosticEngine } from '../core/engine.ts';
 import { McpChangeFeed } from './change-feed.ts';
 import { createMcpServerFactory, type McpServerRegistrar } from './server.ts';

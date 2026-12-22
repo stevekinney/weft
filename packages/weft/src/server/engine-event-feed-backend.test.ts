@@ -1,4 +1,7 @@
-import { sleepForTesting, waitForCondition } from "../../test-support/embedded/testing/src/fake-timers.ts";
+import {
+  sleepForTesting,
+  waitForCondition,
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
 /**
  * Tests for `createEngineEventFeedBackend` — the production
  * `WorkflowEventFeedBackend` implementation that wraps engine-owned
@@ -14,8 +17,8 @@ import { sleepForTesting, waitForCondition } from "../../test-support/embedded/t
 
 import { describe, expect, it } from 'bun:test';
 
-import { encodeCursor } from "../embedded/backchannel/src/index.ts";
-import { MemoryStorage, type ScanOptions } from "../embedded/storage/src/index.ts";
+import { encodeCursor } from '../embedded/backchannel/src/index.ts';
+import { MemoryStorage, type ScanOptions } from '../embedded/storage/src/index.ts';
 import { encode } from '../core/codec.ts';
 import { Engine } from '../core/engine.ts';
 import { workflow, type WorkflowContext } from '../core/types.ts';

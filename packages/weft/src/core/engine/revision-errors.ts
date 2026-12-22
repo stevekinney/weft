@@ -171,3 +171,79 @@ export class EagerRecoveryRevisionRefusedError extends WeftError<'EagerRecoveryR
     this.compatibilityReasons = details.compatibilityReasons ?? [];
   }
 }
+
+/**
+ * Thrown when a run bound to a worker deployment build (a `workerVersioningPolicy` workflow)
+ * would run in this engine on a workflow definition whose revision differs from the revision the
+ * bound build declares for the type (COR-3120).
+ *
+ * Under `workflowExecutionMode: 'inline'` the workflow body runs whatever definition this engine
+ * has registered, so the pin routes the run's remote activities to the bound build but cannot
+ * select the body's code. After a redeploy that changed the definition, the engine refuses to
+ * resume or recover the run on code the pin does not name, before any workflow code runs and
+ * without marking the run failed. `engine.resume(id)` rejects with it; `engine.recoverAll()`
+ * isolates it to the run, as it does for a corrupt row: it skips the run, dispatches a
+ * `WorkflowRecoverySkippedEvent` with reason `'pinned-revision-diverged'`, and recovers every
+ * other run. `engine.retryFailed(id)`, a default `engine.fork(id)` and a restart
+ * (`onTerminalConflict: 'start-new'`) that would inherit a terminal run's binding for another
+ * revision reject with it too, before they write anything. A due delayed start is left pending
+ * instead. The guarantee is single-host: under `ownership: 'workflow-lease'` a divergent engine can
+ * hold the run's claim. The run stays recoverable: it resumes once an engine
+ * registers the definition at `boundRevision`.
+ *
+ * `workflowExecutionMode: 'worker'` never throws it: the worker runs the body, routed under the
+ * binding.
+ *
+ * @example
+ * ```ts
+ * import { Engine, PinnedWorkflowRevisionDivergedError } from '@lostgradient/weft';
+ *
+ * const engine = new Engine();
+ * try {
+ *   await engine.resume('workflow-id');
+ * } catch (err) {
+ *   if (err instanceof PinnedWorkflowRevisionDivergedError) {
+ *     console.error(err.boundRevision, err.registeredRevision, err.buildId);
+ *   }
+ * }
+ * ```
+ */
+export class PinnedWorkflowRevisionDivergedError extends WeftError<'PinnedWorkflowRevisionDivergedError'> {
+  /** The workflow whose binding this engine's registered code does not match. */
+  readonly workflowId: string;
+  /** The workflow type. */
+  readonly workflowType: string;
+  /** The workflow revision the bound build's manifest declares for the type. */
+  readonly boundRevision: string;
+  /** The revision of the definition this engine has registered for the type. */
+  readonly registeredRevision: string;
+  /** The deployment the run is bound to. */
+  readonly deploymentName: string;
+  /** The build of that deployment the run is bound to. */
+  readonly buildId: string;
+
+  constructor(details: {
+    workflowId: string;
+    workflowType: string;
+    boundRevision: string;
+    registeredRevision: string;
+    deploymentName: string;
+    buildId: string;
+  }) {
+    super(
+      'PinnedWorkflowRevisionDivergedError',
+      `Cannot run workflow "${details.workflowId}" of type "${details.workflowType}" in this ` +
+        `process: it is pinned to build "${details.buildId}" of deployment ` +
+        `"${details.deploymentName}", which declares revision "${details.boundRevision}", but this ` +
+        `engine registers revision "${details.registeredRevision}". An in-process workflow body ` +
+        'runs the registered code, so the pin cannot be honored. Register the definition at the ' +
+        'bound revision, then retry.',
+    );
+    this.workflowId = details.workflowId;
+    this.workflowType = details.workflowType;
+    this.boundRevision = details.boundRevision;
+    this.registeredRevision = details.registeredRevision;
+    this.deploymentName = details.deploymentName;
+    this.buildId = details.buildId;
+  }
+}

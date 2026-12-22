@@ -1,4 +1,4 @@
-import type { Storage } from "../embedded/storage/src/index.ts";
+import type { Storage } from '../embedded/storage/src/index.ts';
 import { encode } from '../core/codec.ts';
 
 export async function storeHistoricalReviewDecisionWithoutRequestMetadata(

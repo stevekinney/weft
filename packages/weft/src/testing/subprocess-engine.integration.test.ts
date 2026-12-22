@@ -3,11 +3,14 @@ import { mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { sleepForTesting } from "../../test-support/embedded/testing/src/fake-timers.ts";
-import { HANG_GUARD_MILLISECONDS } from "../../test-support/embedded/testing/src/hang-guard.ts";
-import { outcomeOf, rethrow } from "../../test-support/embedded/testing/src/module-scope-scenario.ts";
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
-import { awakeTurns } from "../../test-support/embedded/testing/src/wait-until.ts";
+import { sleepForTesting } from '../../test-support/embedded/testing/src/fake-timers.ts';
+import { HANG_GUARD_MILLISECONDS } from '../../test-support/embedded/testing/src/hang-guard.ts';
+import {
+  outcomeOf,
+  rethrow,
+} from '../../test-support/embedded/testing/src/module-scope-scenario.ts';
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
+import { awakeTurns } from '../../test-support/embedded/testing/src/wait-until.ts';
 import { HttpClient } from '../client/http-client.ts';
 import type { WorkflowState } from '../core/types.ts';
 import {
@@ -18,8 +21,9 @@ import {
 
 const repositoryRoot = new URL('../..', import.meta.url);
 const indexModuleUrl = new URL('src/index.ts', repositoryRoot).href;
+const bunHostModuleUrl = new URL('src/bun-host.ts', repositoryRoot).href;
 const serverModuleUrl = new URL('src/server/index.ts', repositoryRoot).href;
-const sqliteModuleUrl = import.meta.resolve('@lostgradient/storage-bun-sqlite');
+const sqliteModuleUrl = import.meta.resolve('../embedded/storage-bun-sqlite/src/index.ts');
 
 const createdFixtures: string[] = [];
 let handles: SubprocessServerHandle[] = [];
@@ -70,6 +74,7 @@ const databasePath = readOption('--database', ':memory:');
 function durableEntrypointSource(): string {
   return `
 import { Engine, activity, workflow } from ${JSON.stringify(indexModuleUrl)};
+import { bunServerHost } from ${JSON.stringify(bunHostModuleUrl)};
 import { serve } from ${JSON.stringify(serverModuleUrl)};
 import { BunSQLiteStorage } from ${JSON.stringify(sqliteModuleUrl)};
 
@@ -130,7 +135,7 @@ engine.register(activityThenSignal);
 engine.register(blockingActivityWorkflow);
 engine.register(signalOnly);
 await engine.recoverAll();
-const server = serve({ engine, port, hostname: '127.0.0.1' });
+const server = serve({ host: bunServerHost, engine, port, hostname: '127.0.0.1' });
 console.log('WEFT_SUBPROCESS_READY ' + server.url);
 
 async function stop(exitCode) {

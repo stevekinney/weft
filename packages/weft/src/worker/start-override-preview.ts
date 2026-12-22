@@ -1,9 +1,10 @@
+import { timingSafeEqualText } from '@lostgradient/cryptography';
 import {
   storageConditionalBatch,
   type BatchOperation,
   type ConditionalBatchCondition,
   type Storage,
-} from "../embedded/storage/src/index.ts";
+} from '../embedded/storage/src/index.ts';
 import { hashString } from '../runtime/portable.ts';
 import type { WorkflowWorkerBinding } from './versioning-policy.ts';
 
@@ -24,15 +25,6 @@ export type WorkerStartOverrideConsumption = Readonly<{
 }>;
 
 const OVERRIDE_CONSUMED_PREFIX = 'workflow-worker-override-consumed:';
-
-function constantTimeEqual(left: string, right: string): boolean {
-  const length = Math.max(left.length, right.length);
-  let difference = left.length ^ right.length;
-  for (let index = 0; index < length; index += 1) {
-    difference |= (left.charCodeAt(index) || 0) ^ (right.charCodeAt(index) || 0);
-  }
-  return difference === 0;
-}
 
 function activityContractsDigest(binding: WorkflowWorkerBinding): string {
   return hashString(
@@ -80,7 +72,7 @@ export function verifyWorkflowWorkerStartOverridePreview(
   if (preview.scope !== 'destructive:workflow-worker-version-binding' || preview.expiresAt < now) {
     return false;
   }
-  return constantTimeEqual(
+  return timingSafeEqualText(
     preview.token,
     signWorkflowWorkerStartOverridePreview(preview, serverSecret),
   );

@@ -4,8 +4,8 @@
 
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { createOperationRegistry } from "../../embedded/backchannel/src/internals.ts";
-import { throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { createOperationRegistry } from '../../embedded/backchannel/src/internals.ts';
+import { throwingRejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { Engine } from '../../core/engine.ts';
 import { handleRequest } from '../handler.ts';
 import {

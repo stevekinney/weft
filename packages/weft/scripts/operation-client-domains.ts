@@ -1,4 +1,4 @@
-import type { CatalogOperationSnapshot } from "../src/embedded/backchannel/src/index.ts";
+import type { CatalogOperationSnapshot } from '../src/embedded/backchannel/src/index.ts';
 
 /**
  * Names the generated file an operation's types go in. Catalog tags own the contract groups; task

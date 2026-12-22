@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import type { BatchOperation } from "../embedded/storage/src/index.ts";
+import type { BatchOperation } from '../embedded/storage/src/index.ts';
 
-import { BunSQLiteStorage } from "../embedded/storage-bun-sqlite/src/index.ts";
+import { BunSQLiteStorage } from '../embedded/storage-bun-sqlite/src/index.ts';
 import {
   createDiskBackedTestFixture,
   sqliteDatabaseSidecarSuffixes,
-} from "../embedded/storage/src/testing/index.ts";
+} from '../embedded/storage/src/testing/index.ts';
 import {
   ARCHITECTURE_BENCHMARK_WORKLOAD,
   benchmarkWorkload,

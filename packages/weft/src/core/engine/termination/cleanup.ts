@@ -1,4 +1,8 @@
-import { encodeStorageKeyComponent, storageHas, type BatchOperation } from "../../../embedded/storage/src/index.ts";
+import {
+  encodeStorageKeyComponent,
+  storageHas,
+  type BatchOperation,
+} from '../../../embedded/storage/src/index.ts';
 import { KEYS } from '../../../storage/keys.ts';
 import { CleanupWarningEvent, RemoteActivityCancellationRequestedEvent } from '../../events.ts';
 import type { WorkflowState, WorkflowStatus } from '../../types.ts';
@@ -429,6 +433,13 @@ export function cleanupTerminalWorkflowMemory(
   internals.pendingAtomicWorkflowCommitSideEffects ??= new Map();
   clearPendingAtomicWorkflowCommitSideEffects(internals, workflowId);
   internals.parkedInlineWorkflows.delete(workflowId);
+  // A run can also end from outside its body (a checkpoint storage never accepted, a review that
+  // timed out), which leaves the body suspended at a yield. Retire it: a held execution reads as
+  // live, so `resume()` of the retried run would replay nothing (COR-3024). A body that returned or
+  // threw holds no generator here, so its tracked turn is left alone.
+  if (internals.inlineStrategy?.hasGenerator(workflowId) === true) {
+    internals.strategy.retireWorkflow(workflowId);
+  }
   // Strategy-side twin of parkedInlineWorkflows above: a run that parked retains
   // its Context in the inline strategy so query handlers stay callable. Drop it
   // on every terminal path (complete/fail route here without strategy.cancelWorkflow),

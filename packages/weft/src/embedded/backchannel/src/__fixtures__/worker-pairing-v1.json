@@ -1,0 +1,29 @@
+{
+  "start": {
+    "kind": "start",
+    "version": 1,
+    "scopeId": "10000000-0000-4000-8000-000000000001",
+    "installationId": "10000000-0000-4000-8000-000000000002",
+    "origin": "https://control.example.test",
+    "attemptId": "10000000-0000-4000-8000-000000000003",
+    "previousGeneration": 0
+  },
+  "confirm": {
+    "kind": "confirm",
+    "version": 1,
+    "scopeId": "10000000-0000-4000-8000-000000000001",
+    "installationId": "10000000-0000-4000-8000-000000000002",
+    "origin": "https://control.example.test",
+    "attemptId": "10000000-0000-4000-8000-000000000003",
+    "generation": 1
+  },
+  "claim": {
+    "kind": "claim",
+    "version": 1,
+    "scopeId": "10000000-0000-4000-8000-000000000001",
+    "installationId": "10000000-0000-4000-8000-000000000002",
+    "origin": "https://control.example.test",
+    "attemptId": "10000000-0000-4000-8000-000000000003",
+    "generation": 1
+  }
+}

@@ -10,8 +10,8 @@
 
 import { describe, expect, it } from 'bun:test';
 
-import { isOperationFault } from "../../embedded/backchannel/src/internals.ts";
-import { rejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { isOperationFault } from '../../embedded/backchannel/src/internals.ts';
+import { rejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import {
   type WorkflowCatalogActivationResult,
   WorkflowCatalogConflictError,

@@ -30,7 +30,7 @@
  * @module core/engine/retained-recovery-record-count
  */
 
-import { type Storage, decodeStorageKeyComponent } from "../../embedded/storage/src/index.ts";
+import { type Storage, decodeStorageKeyComponent } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { decode } from '../codec.ts';
 import { isRecord } from '../debug-output.ts';

@@ -4,7 +4,7 @@ import {
   type ClientOptions,
 } from '@modelcontextprotocol/client';
 
-import type { Principal } from "../embedded/backchannel/src/index.ts";
+import type { Principal } from '../embedded/backchannel/src/index.ts';
 import { handleMcpHttpRequest, type McpEndpoint } from './http.ts';
 
 /** The official SDK client's protocol negotiation mode. */

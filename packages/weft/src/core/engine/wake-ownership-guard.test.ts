@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage, type Storage } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage, type Storage } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { Engine } from './index.ts';
 import { getInternals, type EngineInternals } from './internals.ts';

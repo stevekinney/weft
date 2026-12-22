@@ -1,4 +1,4 @@
-import type { Principal } from "../../embedded/backchannel/src/index.ts";
+import type { Principal } from '../../embedded/backchannel/src/index.ts';
 import { ActivityStartedEvent } from '../../core/events.ts';
 import { tagWorkflowEventGeneration } from '../../core/events/workflow-event-generation.ts';
 import type { JSONValue } from '../../core/json.ts';

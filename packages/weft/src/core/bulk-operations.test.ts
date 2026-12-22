@@ -1,4 +1,4 @@
-import { waitForCondition } from "../../test-support/embedded/testing/src/fake-timers.ts";
+import { waitForCondition } from '../../test-support/embedded/testing/src/fake-timers.ts';
 import { describe, expect, it } from 'bun:test';
 import { flush } from '../testing/storage-backends.test-support.ts';
 
@@ -8,8 +8,11 @@ import {
   type BatchOperation,
   type ConditionalBatchCondition,
   type ScanOptions,
-} from "../embedded/storage/src/index.ts";
-import { rejectionOf, throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+} from '../embedded/storage/src/index.ts';
+import {
+  rejectionOf,
+  throwingRejectionOf,
+} from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { KEYS } from '../storage/keys.ts';
 import { BULK_WORKFLOW_FILTER_ERROR_MESSAGE } from './bulk-workflow-filter.ts';
 import { decode, encode } from './codec.ts';

@@ -1,4 +1,4 @@
-import type { OperationRegistry } from "../../embedded/backchannel/src/internals.ts";
+import type { OperationRegistry } from '../../embedded/backchannel/src/internals.ts';
 import type { ConformanceTargetRunner } from '../../conformance/targets.ts';
 import type { MetricsCollector } from '../../observability/metrics.ts';
 import type { WorkerDeploymentCatalog } from '../../worker/deployment-routing.ts';

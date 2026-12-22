@@ -78,7 +78,7 @@ export {
   type OperationHandler,
   type OperationHandlerOptions,
 } from './handler/operation-handler.ts';
-export { guardWorkspaceResponse } from './handler/workspace-release.ts';
+export { guardWorkspaceResponse, revalidateAfterBody } from './handler/workspace-release.ts';
 export {
   createInMemoryReplayLiveBackend,
   type InMemoryReplayLiveBackend,
@@ -108,6 +108,7 @@ export {
   isValidOperationName,
   validateOperationName,
   type FaultPolicy,
+  type OperationBehavior,
   type OperationContext,
   type OperationKind,
   type StreamOperationInvocation,

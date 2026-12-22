@@ -1,11 +1,11 @@
 import { describe, expect, it, spyOn } from 'bun:test';
 
-import { principalFromApiKey } from "../../embedded/backchannel/src/index.ts";
+import { principalFromApiKey } from '../../embedded/backchannel/src/index.ts';
 import {
   type BatchOperation,
   type ConditionalBatchCondition,
   MemoryStorage,
-} from "../../embedded/storage/src/index.ts";
+} from '../../embedded/storage/src/index.ts';
 import { encode } from '../../core/codec.ts';
 import { TaskResultDeliveryEvent } from '../../core/events.ts';
 import { taskLedgerKey } from '../../core/task-ledger/task-ledger.ts';

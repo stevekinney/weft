@@ -1,4 +1,4 @@
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
 import { describe, expect, it } from 'bun:test';
 import { checkWorkflowCompatibility } from '../core/contract/compatibility.ts';
 import { Engine } from '../core/engine/index.ts';

@@ -1,0 +1,153 @@
+[
+  {
+    "version": 1,
+    "streamId": "checkout-observations",
+    "observedAt": "2026-01-01T00:00:00.000Z",
+    "phase": "provisional",
+    "identity": {
+      "execution": {
+        "kind": "execution",
+        "engine": "temporal",
+        "reference": {
+          "kind": "workflow-execution",
+          "connectionId": "fixture-connection",
+          "namespace": "fixture",
+          "workflowId": "checkout",
+          "runId": "f6c2ffb7-7458-414a-922b-d07e8338e237"
+        }
+      }
+    },
+    "eventId": "event-1",
+    "observationId": "model-1",
+    "sequence": 1,
+    "kind": "model",
+    "observation": {
+      "provider": "fixture-provider",
+      "model": "fixture-model",
+      "outcome": "started",
+      "inputTokens": 32
+    }
+  },
+  {
+    "version": 1,
+    "streamId": "checkout-observations",
+    "observedAt": "2026-01-01T00:00:00.000Z",
+    "phase": "committed",
+    "identity": {
+      "execution": {
+        "kind": "execution",
+        "engine": "temporal",
+        "reference": {
+          "kind": "workflow-execution",
+          "connectionId": "fixture-connection",
+          "namespace": "fixture",
+          "workflowId": "checkout",
+          "runId": "f6c2ffb7-7458-414a-922b-d07e8338e237"
+        }
+      }
+    },
+    "eventId": "event-2",
+    "observationId": "model-1",
+    "sequence": 2,
+    "kind": "model",
+    "observation": {
+      "provider": "fixture-provider",
+      "model": "fixture-model",
+      "outcome": "succeeded",
+      "inputTokens": 32,
+      "outputTokens": 16
+    }
+  },
+  {
+    "version": 1,
+    "streamId": "checkout-observations",
+    "observedAt": "2026-01-01T00:00:00.000Z",
+    "phase": "committed",
+    "identity": {
+      "execution": {
+        "kind": "execution",
+        "engine": "temporal",
+        "reference": {
+          "kind": "workflow-execution",
+          "connectionId": "fixture-connection",
+          "namespace": "fixture",
+          "workflowId": "checkout",
+          "runId": "f6c2ffb7-7458-414a-922b-d07e8338e237"
+        }
+      },
+      "attempt": {
+        "kind": "attempt",
+        "scope": "fixture-worker",
+        "id": "activity-attempt-2",
+        "execution": {
+          "kind": "execution",
+          "engine": "temporal",
+          "reference": {
+            "kind": "workflow-execution",
+            "connectionId": "fixture-connection",
+            "namespace": "fixture",
+            "workflowId": "checkout",
+            "runId": "f6c2ffb7-7458-414a-922b-d07e8338e237"
+          }
+        }
+      }
+    },
+    "eventId": "event-3",
+    "observationId": "tool-1",
+    "sequence": 3,
+    "kind": "tool",
+    "observation": {
+      "name": "price-check",
+      "outcome": "succeeded"
+    }
+  },
+  {
+    "version": 1,
+    "streamId": "checkout-observations",
+    "observedAt": "2026-01-01T00:00:00.000Z",
+    "phase": "committed",
+    "identity": {
+      "run": {
+        "kind": "agent-run",
+        "scope": "fixture-app",
+        "id": "agent-run-1"
+      }
+    },
+    "eventId": "event-4",
+    "observationId": "approval-1",
+    "sequence": 4,
+    "kind": "approval",
+    "observation": {
+      "approvalId": "approval-1",
+      "decision": "approved"
+    }
+  },
+  {
+    "version": 1,
+    "streamId": "checkout-observations",
+    "observedAt": "2026-01-01T00:00:00.000Z",
+    "phase": "committed",
+    "identity": {
+      "execution": {
+        "kind": "execution",
+        "engine": "temporal",
+        "reference": {
+          "kind": "workflow-execution",
+          "connectionId": "fixture-connection",
+          "namespace": "fixture",
+          "workflowId": "checkout",
+          "runId": "f6c2ffb7-7458-414a-922b-d07e8338e237"
+        }
+      }
+    },
+    "eventId": "event-5",
+    "observationId": "artifact-1",
+    "sequence": 5,
+    "kind": "artifact",
+    "observation": {
+      "artifactId": "artifact-1",
+      "mediaType": "application/json",
+      "byteLength": 64
+    }
+  }
+]

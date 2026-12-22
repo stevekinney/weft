@@ -9,7 +9,7 @@
  * compensate functions run in reverse order (last-completed first).
  */
 
-import { waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+import { waitForCondition } from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import { describe, expect, it } from 'bun:test';
 import { makeActivity } from '../../testing/activity.test-support.ts';
 import { settleInlineLaunches } from '../../testing/inline-launch-settle.test-support.ts';
@@ -18,8 +18,8 @@ import {
   type BatchOperation,
   type ConditionalBatchCondition,
   MemoryStorage,
-} from "../../embedded/storage/src/index.ts";
-import { throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+} from '../../embedded/storage/src/index.ts';
+import { throwingRejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { decode } from '../codec.ts';
 import { Engine } from '../engine.ts';

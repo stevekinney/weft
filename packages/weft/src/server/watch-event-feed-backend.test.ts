@@ -1,4 +1,4 @@
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
 import { afterEach, describe, expect, it } from 'bun:test';
 
 import { encode } from '../core/codec.ts';

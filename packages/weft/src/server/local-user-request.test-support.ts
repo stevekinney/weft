@@ -15,7 +15,7 @@ import { WEFT_SCOPE_VOCABULARY } from '../authorization-scopes.ts';
  * build) and must never be imported by production server code.
  */
 
-import { unauthenticatedLocalAuthContext } from "../embedded/backchannel/src/index.ts";
+import { unauthenticatedLocalAuthContext } from '../embedded/backchannel/src/index.ts';
 import { handleRequest, type HandlerOptions } from './handler.ts';
 
 /** The context `serve()` attaches to every request when it has no `auth`. */

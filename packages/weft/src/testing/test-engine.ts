@@ -8,7 +8,7 @@
  * @module testing/test-engine
  */
 
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
 import type {
   ActivityMetadata,
   ActivityRegistrationOptions,
@@ -20,9 +20,9 @@ import { runtimeWorkflowEngine } from '../core/runtime-workflow-engine.ts';
 import { parseDuration } from '../core/scheduler.ts';
 import type { Duration } from '../core/types.ts';
 import { activity as defineActivity } from '../core/types.ts';
+import { yieldToPortableEventLoop } from '../portable-event-loop.ts';
 import type { ChaosScenario, FailureCategory } from './chaos.ts';
 import { withChaos } from './chaos.ts';
-import { yieldToPortableEventLoop } from './event-loop.ts';
 import type { MockActivityFunction, MockHandle } from './mocks.ts';
 import { ActivityMockRegistry } from './mocks.ts';
 import { TimeControl } from './time-control.ts';
@@ -224,6 +224,7 @@ export class TestEngine extends Engine {
     activity: () => Promise<TResult> | TResult,
     implementation: () => TResult | Promise<TResult>,
   ): MockHandle<void, TResult>;
+  /** Replace a typed-input activity with the supplied mock implementation. */
   mock<TInput, TResult>(
     activity: (input: TInput) => Promise<TResult> | TResult,
     implementation: (input: TInput) => TResult | Promise<TResult>,

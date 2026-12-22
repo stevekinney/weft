@@ -2,8 +2,15 @@
  * Shared fixtures for the COR-1597 suites: a held top-level activity, a storage that holds one
  * write, and observers that read a promise's state without awaiting it.
  */
-import { type BatchOperation, type Storage, MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { createDeferred, yieldToEventLoop } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+import {
+  type BatchOperation,
+  type Storage,
+  MemoryStorage,
+} from '../../embedded/storage/src/index.ts';
+import {
+  createDeferred,
+  yieldToEventLoop,
+} from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import type { ActivityContext, WorkflowContext } from '../types.ts';
 import { activity, workflow } from '../types.ts';
 import type { Engine } from './index.ts';

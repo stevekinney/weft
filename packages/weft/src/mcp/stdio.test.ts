@@ -3,8 +3,8 @@ import type { JSONRPCMessage, Transport } from '@modelcontextprotocol/server';
 import { describe, expect, it, spyOn } from 'bun:test';
 import { z } from 'zod';
 
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
-import { waitForCondition } from "../../test-support/embedded/testing/src/fake-timers.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
+import { waitForCondition } from '../../test-support/embedded/testing/src/fake-timers.ts';
 import { Engine } from '../core/engine.ts';
 import type { WorkflowContext } from '../core/types.ts';
 import { workflow } from '../core/types/workflow-function.ts';

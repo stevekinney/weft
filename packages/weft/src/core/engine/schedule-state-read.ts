@@ -6,7 +6,7 @@
  * {@link ScheduleReadConditionLostError}, and the writer reads again.
  */
 
-import { type ConditionalBatchCondition } from "../../embedded/storage/src/index.ts";
+import { type ConditionalBatchCondition } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import type { ScheduleState } from '../types.ts';
 import type { EngineInternals } from './internals.ts';

@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test';
 
-import { principalFromApiKey } from "../embedded/backchannel/src/index.ts";
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
-import { IndexedDBStorage } from "../embedded/storage-indexeddb/src/index.ts";
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
-import { quietFor } from "../../test-support/embedded/testing/src/wait-until.ts";
+import { principalFromApiKey } from '../embedded/backchannel/src/index.ts';
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
+import { IndexedDBStorage } from '../embedded/storage-indexeddb/src/index.ts';
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
+import { quietFor } from '../../test-support/embedded/testing/src/wait-until.ts';
 import { Engine } from '../core/engine.ts';
 import { WorkflowResumedEvent } from '../core/events.ts';
 import { workflow } from '../core/types/workflow-function.ts';

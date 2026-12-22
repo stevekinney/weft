@@ -9,7 +9,7 @@
  * @module core/outbox.test-support
  */
 
-import { MemoryStorage, type Storage } from "../embedded/storage/src/index.ts";
+import { MemoryStorage, type Storage } from '../embedded/storage/src/index.ts';
 import { createIdSource, createMailboxClock, type MailboxClock } from './mailbox.test-support.ts';
 import type {
   ApplicationDeliveryAdapter,

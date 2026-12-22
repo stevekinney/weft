@@ -1,9 +1,9 @@
-import { sleepForTesting } from "../../test-support/embedded/testing/src/fake-timers.ts";
+import { sleepForTesting } from '../../test-support/embedded/testing/src/fake-timers.ts';
 import { describe, expect, it } from 'bun:test';
 import { settleInlineLaunches } from '../testing/inline-launch-settle.test-support.ts';
 
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { asConcreteContext } from './context/run-operation.ts';
 import { Engine } from './engine.ts';
 import {

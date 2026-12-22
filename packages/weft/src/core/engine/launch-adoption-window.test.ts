@@ -26,8 +26,11 @@ import {
   MemoryStorage,
   type BatchOperation,
   type ConditionalBatchCondition,
-} from "../../embedded/storage/src/index.ts";
-import { createDeferred, waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+} from '../../embedded/storage/src/index.ts';
+import {
+  createDeferred,
+  waitForCondition,
+} from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { decode } from '../codec/api.ts';
 import {

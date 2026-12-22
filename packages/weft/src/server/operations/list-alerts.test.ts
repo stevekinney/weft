@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { principalFromApiKey } from "../../embedded/backchannel/src/index.ts";
+import { principalFromApiKey } from '../../embedded/backchannel/src/index.ts';
 import {
   createOperationRegistry,
   executeOperation,
   handleJsonRpcHttpRequest,
-} from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+} from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { ALERT_METRICS } from '../../alerting/types.ts';
 import { Engine } from '../../core/engine.ts';
 import { WorkflowFailedEvent } from '../../core/events.ts';

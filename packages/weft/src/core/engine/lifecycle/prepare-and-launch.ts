@@ -45,36 +45,32 @@
 import { KEYS } from '../../../storage/keys.ts';
 import { resolveWorkflowWorkerStartBinding } from '../../../worker/versioning-policy.ts';
 import { deserializeCheckpoint, serializeCheckpoint } from '../../checkpoint.ts';
-import { encode } from '../../codec.ts';
 import { assertPayloadWithinLimit } from '../../payload-size.ts';
-import { buildTimerBatchOperations, normalizeStorageTimestamp } from '../../scheduler.ts';
 import {
   assertValidOnTerminalConflict,
   StartWorkflowValidationError,
 } from '../../start-workflow-validation.ts';
-import type { Checkpoint, StartWorkflowOptions, WorkflowState } from '../../types.ts';
+import type { Checkpoint, StartWorkflowOptions } from '../../types.ts';
 import { releaseInFlightStart } from '../catalog-removal.ts';
 import { adoptLaunchCheckpoint } from '../checkpoint-commit-snapshots.ts';
 import { WorkflowAlreadyExistsError } from '../errors.ts';
-import { commitFencedEngineWrite } from '../fenced-write.ts';
 import type { WorkflowHandle } from '../handles.ts';
 import type { EngineInternals } from '../internals.ts';
 import {
   handOverPendingLaunch,
   letGoOfPendingLaunch,
-  recordLaunchPending,
-  settleUncommittedLaunch,
   type PendingLaunch,
 } from '../local-execution.ts';
 import { validateInboundPayload } from '../payload-validation.ts';
+import { assertResumedRunMatchesWorkerBinding } from '../pinned-revision-guard.ts';
 import { selectPersistedWorkflowStartHeaders } from '../state-utilities.ts';
 import { loadWorkflowState, runSerializedWorkflowStateWrite } from '../storage-io.ts';
 import { buildWorkflowConcurrencyStartOperations } from '../workflow-concurrency.ts';
-import {
-  refreshWorkflowVisibilityMaintenance,
-  visibilityIndexOperations,
-} from '../workflow-visibility-maintenance.ts';
 import { createWorkflowVersionTuple, workflowVersionTupleFromState } from './persist.ts';
+import {
+  commitPendingToRunning,
+  resolveLaunchExecutionDeadline,
+} from './prepared-launch-commit.ts';
 import { reprovideRecoveredServices } from './recovered-services.ts';
 import {
   createWorkflowHandle,
@@ -124,8 +120,9 @@ export type PreparedWorkflowContext = {
   readonly workflowId: string;
   readonly type: string;
   readonly options: StartWorkflowOptions | undefined;
+  readonly claimEpoch: Uint8Array | undefined;
   inFlightRevision: string | undefined;
-  phase: 'prepared' | 'launched' | 'abandoned';
+  phase: 'prepared' | 'launched' | 'abandoned' | 'released';
   reservationReleased: boolean;
 };
 
@@ -135,7 +132,7 @@ export type PrepareWorkflowResult = {
 };
 
 /** Release the pre-commit admission guard held since `prepareWorkflow()`. Safe to call more than once. */
-function releasePreparedWorkflowReservation(
+export function releasePreparedWorkflowReservation(
   internals: EngineInternals,
   context: PreparedWorkflowContext,
 ): void {
@@ -158,7 +155,7 @@ export async function prepareWorkflow(
   const preparation = prepareStartWorkflow(internals, options, callbacks, false);
   const {
     workflowId,
-    callerProvidedId,
+    mayCollideWithExistingRun,
     parentHeaders,
     executionStateOwnerId,
     parentWorkflowId,
@@ -215,7 +212,7 @@ export async function prepareWorkflow(
       duplicateIdCondition,
       duplicateIdGenerationCondition,
       observedGenerationBytes,
-    } = callerProvidedId
+    } = mayCollideWithExistingRun
       ? await resolveTerminalConflictForRestart(internals, workflowId, options)
       : GENERATED_ID_START_DECISION;
     enforceReplayOnlyIdFence(false, workflowId, terminalRunToPurge);
@@ -328,6 +325,10 @@ export async function prepareWorkflow(
         workflowId,
         type,
         options,
+        claimEpoch:
+          internals.options.ownershipMode === 'workflow-lease'
+            ? (internals.workflowClaimRegistry?.currentEpochBytes(workflowId) ?? undefined)
+            : undefined,
         inFlightRevision,
         phase: 'prepared',
         reservationReleased: false,
@@ -378,6 +379,7 @@ export async function launchPreparedWorkflow(
       state.type,
       state.revision,
     );
+    await assertResumedRunMatchesWorkerBinding(internals, state, resolvedRegistration.revision);
     const registration = resolvedRegistration.entry;
 
     const now = internals.options.getNow();
@@ -395,7 +397,13 @@ export async function launchPreparedWorkflow(
     let launch: PendingLaunch | undefined;
     try {
       const committed = await runSerializedWorkflowStateWrite(internals, context.workflowId, () =>
-        commitPendingToRunning(internals, context.workflowId, executionDeadline, now),
+        commitPendingToRunning(
+          internals,
+          context.workflowId,
+          executionDeadline,
+          now,
+          context.claimEpoch,
+        ),
       );
       if (!committed) {
         throw new Error(`Cannot launch workflow "${context.workflowId}": it is no longer pending.`);
@@ -448,94 +456,6 @@ export async function launchPreparedWorkflow(
   }
 }
 
-function resolveLaunchExecutionDeadline(
-  internals: EngineInternals,
-  workflowId: string,
-  options: StartWorkflowOptions | undefined,
-  now: number,
-  callbacks: LifecycleCallbacks,
-): number | undefined {
-  if (options?.executionTimeout === undefined) {
-    return undefined;
-  }
-  // Already validated for format at `prepareWorkflow()` time; recomputed
-  // fresh here so the deadline counts from launch, not from prepare.
-  const executionTimeoutMs = parseStartOptionDuration(
-    internals,
-    options.executionTimeout,
-    'options.executionTimeout',
-    callbacks,
-  );
-  return normalizeStorageTimestamp(
-    now + executionTimeoutMs,
-    `Execution timeout for workflow "${workflowId}"`,
-  );
-}
-
-async function commitPendingToRunning(
-  internals: EngineInternals,
-  workflowId: string,
-  executionDeadline: number | undefined,
-  now: number,
-): Promise<{ state: WorkflowState; launch: PendingLaunch } | null> {
-  const latestState = await loadWorkflowState(internals, workflowId);
-  if (!latestState || latestState.status !== 'pending') {
-    return null;
-  }
-
-  const nextRunningState: WorkflowState = {
-    ...latestState,
-    status: 'running',
-    startedAt: now,
-    updatedAt: now,
-    ...(executionDeadline !== undefined && { executionDeadline }),
-  };
-
-  const visibilityMaintenance = refreshWorkflowVisibilityMaintenance(internals);
-  if (visibilityMaintenance !== undefined) await visibilityMaintenance;
-  const operations = [
-    {
-      type: 'put' as const,
-      key: KEYS.workflow(workflowId),
-      value: encode(nextRunningState),
-    },
-    ...visibilityIndexOperations(internals, latestState, nextRunningState),
-    ...(executionDeadline !== undefined
-      ? buildTimerBatchOperations({
-          id: `deadline:${workflowId}`,
-          workflowId,
-          fireAt: executionDeadline,
-          kind: 'execution-deadline',
-        })
-      : []),
-  ];
-
-  // Launching before the commit that makes the run visible as `running`, under the claim held
-  // since `prepare()`: a reclaim that lists that claim and resumes once the batch has applied, in
-  // the turns before this continuation, already finds the marker and defers (COR-1625). While the
-  // run is still `pending` the record changes nothing a reader sees.
-  const launch = recordLaunchPending(internals, workflowId);
-  try {
-    // Ownership was already acquired when `prepareWorkflow()`'s create batch
-    // committed (unlike a delayed start's create batch, which is deliberately
-    // claim-less) — fence on the already-held epoch, exactly like any other
-    // write this engine makes for a workflow it already owns.
-    await commitFencedEngineWrite(
-      internals,
-      workflowId,
-      operations,
-      [],
-      () => new Error(`Launch transition for workflow "${workflowId}" lost its CAS race.`),
-    );
-  } catch (error) {
-    // The run is not running under this launch: settle only the record. The claim stays as
-    // `prepare()` left it, and the error reaches the caller as it always did.
-    settleUncommittedLaunch(internals, launch);
-    throw error;
-  }
-  return { state: nextRunningState, launch };
-}
-
 /**
  * Abandon a `prepare()`d run that was never (and will never be) launched:
  * transitions it to the terminal `'cancelled'` status via the exact same
@@ -558,8 +478,10 @@ export async function abandonPreparedWorkflow(
   context: PreparedWorkflowContext,
   terminate: (workflowId: string) => Promise<void>,
 ): Promise<void> {
-  if (context.phase === 'launched') {
-    throw new Error(`Cannot abandon workflow "${context.workflowId}": it was already launched.`);
+  if (context.phase === 'launched' || context.phase === 'released') {
+    throw new Error(
+      `Cannot abandon workflow "${context.workflowId}": it was already ${context.phase}.`,
+    );
   }
   if (context.phase === 'abandoned') {
     return;

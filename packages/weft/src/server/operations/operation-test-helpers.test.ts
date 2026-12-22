@@ -1,8 +1,11 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { restoreRealTimers, useFakeTimers } from "../../../test-support/embedded/testing/src/fake-timers.ts";
-import { throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import {
+  restoreRealTimers,
+  useFakeTimers,
+} from '../../../test-support/embedded/testing/src/fake-timers.ts';
+import { throwingRejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { Engine } from '../../core/engine.ts';
 import type { WorkflowContext, WorkflowState, WorkflowStatus } from '../../core/types.ts';
 import { workflow } from '../../core/types.ts';

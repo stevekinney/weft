@@ -1,9 +1,12 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { principalFromApiKey } from "../../embedded/backchannel/src/index.ts";
-import { createOperationRegistry, dispatchJsonRpc } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { sleepForTesting } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+import { principalFromApiKey } from '../../embedded/backchannel/src/index.ts';
+import {
+  createOperationRegistry,
+  dispatchJsonRpc,
+} from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { sleepForTesting } from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import { Engine } from '../../core/engine.ts';
 import { UpdateCoordinator } from '../../core/updates.ts';
 import { handleRequestAsLocalUser as handleRequest } from '../local-user-request.test-support.ts';

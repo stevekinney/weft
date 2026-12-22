@@ -15,9 +15,9 @@ import {
   principalFromApiKey,
   type AuthorizationScope,
   type Principal,
-} from "../embedded/backchannel/src/index.ts";
-import { evaluateAccess } from "../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+} from '../embedded/backchannel/src/index.ts';
+import { evaluateAccess } from '../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
 import { Engine } from '../core/engine.ts';
 import { workflow, type WorkflowContext } from '../core/types.ts';
 import { handleRequestAsLocalUser as handleRequest } from './local-user-request.test-support.ts';

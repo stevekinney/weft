@@ -13,7 +13,7 @@ import {
   type BatchOperation,
   type ConditionalBatchCondition,
   MemoryStorage,
-} from "../../embedded/storage/src/index.ts";
+} from '../../embedded/storage/src/index.ts';
 import { workflow, type WorkflowContext } from '../types.ts';
 import { Engine } from './index.ts';
 

@@ -4,7 +4,7 @@ import {
   type UnknownRestBinding,
   isOperationFault,
   readRestJsonBody,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import { isSignalIdWithinByteLimit } from '../../core/signal-id.ts';
 import { standardSchemaValidationFault } from '../standard-schema-validation-fault.ts';
 import { undeclaredMessageFault } from './operation-helpers.ts';

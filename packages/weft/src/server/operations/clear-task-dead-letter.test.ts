@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'bun:test';
 
-import { type AuthorizationScope, principalFromApiKey } from "../../embedded/backchannel/src/index.ts";
-import { createOperationRegistry, executeOperation } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import {
+  type AuthorizationScope,
+  principalFromApiKey,
+} from '../../embedded/backchannel/src/index.ts';
+import {
+  createOperationRegistry,
+  executeOperation,
+} from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { Engine } from '../../core/engine.ts';
 import { taskLedgerKey } from '../../core/task-ledger/task-ledger.ts';
 import { clearTaskDeadLetterOperation } from './clear-task-dead-letter.ts';

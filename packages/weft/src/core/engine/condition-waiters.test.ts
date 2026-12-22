@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { drainMicrotasks } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { drainMicrotasks } from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { notifyConditionWaiters, notifyConditionWaitersForTimerFire } from './condition-waiters.ts';
 import { Engine } from './index.ts';

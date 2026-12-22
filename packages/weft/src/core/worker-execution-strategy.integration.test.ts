@@ -4,11 +4,14 @@ import {
   sleepForTesting,
   useFakeTimers,
   waitForCondition as waitForTestingCondition,
-} from "../../test-support/embedded/testing/src/fake-timers.ts";
-import { spawnWithHangGuard } from "../../test-support/embedded/testing/src/hang-guard.ts";
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
+import { spawnWithHangGuard } from '../../test-support/embedded/testing/src/hang-guard.ts';
 import { afterEach, describe, expect, it, mock } from 'bun:test';
 
-import { outcomeOf, rethrow } from "../../test-support/embedded/testing/src/module-scope-scenario.ts";
+import {
+  outcomeOf,
+  rethrow,
+} from '../../test-support/embedded/testing/src/module-scope-scenario.ts';
 import { buildInternalRealmManifest } from '../worker/manifest/internal-realm.ts';
 import type { WorkerPool } from '../workers/pool.ts';
 import type { WorkerOutboundMessage } from './types.ts';

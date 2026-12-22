@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'bun:test';
 
-import { principalFromApiKey } from "../../embedded/backchannel/src/index.ts";
+import { principalFromApiKey } from '../../embedded/backchannel/src/index.ts';
 import {
   createOperationRegistry,
   handleJsonRpcHttpRequest,
-} from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+} from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { Engine } from '../../core/engine.ts';
 import { handleRequestAsLocalUser as handleRequest } from '../local-user-request.test-support.ts';
 import { getStreamChunksOperation, getStreamChunksRestBinding } from './get-stream-chunks.ts';

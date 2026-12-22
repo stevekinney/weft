@@ -19,8 +19,8 @@
 
 import { z } from 'zod';
 
-import { defineOperation } from "../../embedded/backchannel/src/index.ts";
-import type { UnknownRestBinding } from "../../embedded/backchannel/src/internals.ts";
+import { defineOperation } from '../../embedded/backchannel/src/index.ts';
+import type { UnknownRestBinding } from '../../embedded/backchannel/src/internals.ts';
 import { decodeWorkflowState, isTerminalWorkflowStatus } from '../../core/engine/validation.ts';
 import { commitTaskLedgerTransition } from '../../core/task-ledger/task-ledger-runtime.ts';
 import {

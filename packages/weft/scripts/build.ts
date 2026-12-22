@@ -1,6 +1,6 @@
 import { $ } from 'bun';
 import { existsSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { dirname, resolve, sep } from 'node:path';
 
 import chalk from 'chalk';
 
@@ -52,6 +52,7 @@ async function writeUnbundledRuntimeModules(): Promise<void> {
       sourcePath.endsWith('.test.ts') ||
       sourcePath.endsWith('.test-d.ts') ||
       sourcePath.endsWith('.test-support.ts') ||
+      sourcePath.endsWith('.workerd-suite.ts') ||
       sourcePath.endsWith('.bench.ts') ||
       sourcePath.endsWith('-fixture.ts') ||
       sourcePath.startsWith('src/benchmarks/') ||
@@ -81,19 +82,17 @@ async function writeUnbundledRuntimeModules(): Promise<void> {
     // the root `@lostgradient/weft` package itself (see #710).
     const shebangMatch = /^#!.*\n/.exec(sourceText);
     await Bun.write(outputPath, shebangMatch ? shebangMatch[0] + rewritten : rewritten);
-  }
 
-  // A `.ts` file can `import` a sibling `.json` file directly (e.g.
-  // src/cli/api.ts's generated operation-catalog snapshot). Bundled entry
-  // points inline that data at build time, so this only matters for the
-  // unbundled tree: copy the JSON verbatim alongside its transpiled `.js`
-  // siblings so the real relative import above resolves at runtime instead
-  // of throwing "Cannot find module" for a file that was never copied.
-  const jsonGlob = new Bun.Glob('src/**/*.json');
-  for await (const sourcePath of jsonGlob.scan('.')) {
-    if (sourcePath.includes('/__tests__/') || sourcePath.includes('/__fixtures__/')) continue;
-    const outputPath = sourcePath.replace(/^src\//, 'dist/');
-    await Bun.write(outputPath, Bun.file(sourcePath));
+    // Copy JSON imported by the emitted JavaScript. Test-only manifests in embedded
+    // workspaces would otherwise establish unexpected package boundaries in dist.
+    if (!rewritten.includes('.json')) continue;
+    for (const { path } of typescriptTranspiler.scanImports(rewritten)) {
+      if (!/^\.\.?\//.test(path) || !path.endsWith('.json')) continue;
+      const input = resolve(dirname(sourcePath), path);
+      // The CLI imports the top-level package manifest, already outside dist.
+      if (!input.startsWith(resolve('src') + sep)) continue;
+      await Bun.write(resolve(dirname(outputPath), path), Bun.file(input));
+    }
   }
 }
 

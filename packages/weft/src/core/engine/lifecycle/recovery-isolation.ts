@@ -10,14 +10,52 @@
  */
 
 import { RegExpExtensionDecodeError } from '../../codec/extension-codec.ts';
+import { WorkflowRecoverySkippedEvent } from '../../events.ts';
 import { VersionMismatchError } from '../../versioning.ts';
 import { DynamicWorkflowSourceUnavailableError } from '../dynamic-source-errors.ts';
 import { TERMINAL_STATUSES } from '../guards.ts';
 import type { WorkflowHandle } from '../handles.ts';
+import type { EngineInternals } from '../internals.ts';
 import { WorkflowClaimUnavailableError } from '../lease-errors.ts';
-import { WorkflowRevisionUnavailableError } from '../revision-errors.ts';
+import { rememberSkippedRecoveryClaim } from '../next-due-at.ts';
+import {
+  PinnedWorkflowRevisionDivergedError,
+  WorkflowRevisionUnavailableError,
+} from '../revision-errors.ts';
+import { isRecoveryRecordCorruption } from '../stored-record-decode.ts';
 import type { LifecycleCallbacks, RecoverAllOptions } from './shared.ts';
 import { WorkflowNotResumableError } from './workflow-not-resumable-error.ts';
+
+/** A checkpoint this runtime cannot decode, or a damaged checkpoint or event-log row of the run. */
+function isUndecodableRecoveryRecord(workflowId: string, error: unknown): error is Error {
+  return (
+    error instanceof RegExpExtensionDecodeError || isRecoveryRecordCorruption(workflowId, error)
+  );
+}
+
+/**
+ * Whether `error` leaves the run untouched and skipped, the batch going on: another engine holds
+ * the claim, or the run is pinned to a build that declares another revision than the code this
+ * engine registered. The latter wrote nothing and ran no body, so the run stays `running`, byte
+ * for byte, for a matching build. One divergent run must not stop the rest of the batch (a Durable
+ * Object recovering in its constructor could not start), so it is reported and skipped.
+ */
+function skippedWithoutFailing(
+  workflowId: string,
+  callbacks: LifecycleCallbacks,
+  error: unknown,
+  internals: EngineInternals,
+): boolean {
+  if (error instanceof WorkflowClaimUnavailableError) {
+    rememberSkippedRecoveryClaim(internals, workflowId);
+    return true;
+  }
+  if (!(error instanceof PinnedWorkflowRevisionDivergedError)) return false;
+  callbacks.dispatchEvent(
+    new WorkflowRecoverySkippedEvent(workflowId, error.workflowType, 'pinned-revision-diverged'),
+  );
+  return true;
+}
 
 /**
  * Isolate one `recoverAll()` entry's failure to just this workflow when it
@@ -31,8 +69,9 @@ export async function isolateRecoveryFailure(
   callbacks: LifecycleCallbacks,
   options: RecoverAllOptions | undefined,
   error: unknown,
+  internals: EngineInternals,
 ): Promise<WorkflowHandle | null> {
-  if (error instanceof RegExpExtensionDecodeError) {
+  if (isUndecodableRecoveryRecord(workflowId, error)) {
     await callbacks.failWorkflowForCheckpointDecodeError(workflowId, error);
     return null;
   }
@@ -40,7 +79,7 @@ export async function isolateRecoveryFailure(
     await callbacks.failWorkflowForVersionMismatch(workflowId, error);
     return null;
   }
-  if (error instanceof WorkflowClaimUnavailableError) {
+  if (skippedWithoutFailing(workflowId, callbacks, error, internals)) {
     return null;
   }
   if (error instanceof WorkflowNotResumableError && TERMINAL_STATUSES.has(error.status)) {

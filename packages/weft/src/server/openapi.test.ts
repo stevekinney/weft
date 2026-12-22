@@ -1,7 +1,8 @@
+import { bunServerHost } from '@lostgradient/weft/bun';
 import { describe, expect, it } from 'bun:test';
 import { z } from 'zod';
 
-import { defineOperation } from "../embedded/backchannel/src/index.ts";
+import { defineOperation } from '../embedded/backchannel/src/index.ts';
 import {
   createOperationRegistry,
   DIRECT_HTTP_ROUTES,
@@ -13,12 +14,12 @@ import {
   type AccessPolicy,
   type ParameterizedAccessHint,
   type UnknownRestBinding,
-} from "../embedded/backchannel/src/internals.ts";
+} from '../embedded/backchannel/src/internals.ts';
 import {
   accessPolicyMetadataExamples,
   expectedParameterizedAccessMetadata,
   parameterizedAccessMetadataExample,
-} from "../embedded/backchannel/src/testing.ts";
+} from '../embedded/backchannel/src/testing.ts';
 import { VERSION } from '../version.ts';
 import { createLiveOperationRegistry, createLiveRestBindings } from './rest-bindings.ts';
 import { weftDiscoveryInfo } from './weft-documents.ts';
@@ -660,10 +661,11 @@ describe('OpenAPI security schemes — live server honesty', () => {
     const { serve } = await import('./index.ts');
 
     const { Engine } = await import('../core/engine.ts');
-    const { MemoryStorage } = await import("../embedded/storage/src/index.ts");
+    const { MemoryStorage } = await import('../embedded/storage/src/index.ts');
 
     const engine = new Engine({ storage: new MemoryStorage() });
     const server = serve({
+      host: bunServerHost,
       engine,
       port: 0,
       auth: { apiKeys: ['test-key'], defaultApiKeyScopes: ['workflows:read'] },

@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { assertOperationEngineMethods } from './operation-helpers.ts';
 
-import { defineOperation } from "../../embedded/backchannel/src/index.ts";
-import type { UnknownRestBinding } from "../../embedded/backchannel/src/internals.ts";
+import { defineOperation } from '../../embedded/backchannel/src/index.ts';
+import type { UnknownRestBinding } from '../../embedded/backchannel/src/internals.ts';
 import { mapScheduleErrorToFault } from './schedule-faults.ts';
 import { parseOptionalScheduleRestBodyRecord } from './schedule-rest-body.ts';
 

@@ -29,7 +29,7 @@ import { WeftError } from '../weft-error.ts';
  * @module core/effect-log
  */
 
-import type { Storage } from "../../embedded/storage/src/index.ts";
+import type { Storage } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { decode, encode } from '../codec.ts';
 import { isJSONValue, normalizeJSONValue, type JSONValue } from '../json.ts';

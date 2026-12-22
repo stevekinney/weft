@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, jest } from 'bun:test';
 
-import { restoreRealTimers, useFakeTimers } from "../../test-support/embedded/testing/src/fake-timers.ts";
+import {
+  restoreRealTimers,
+  useFakeTimers,
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
 import { settleInlineLaunches } from './inline-launch-settle.test-support.ts';
 
 describe('settleInlineLaunches', () => {

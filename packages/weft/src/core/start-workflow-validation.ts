@@ -67,6 +67,16 @@ export const coerceStartWorkflowId = (value: unknown, fieldName: string): string
 };
 
 /**
+ * The id of a run whose start names none: `generate`'s (`EngineConstructorOptions.generateWorkflowId`),
+ * or a random UUID. A generated id meets the rules a caller-supplied `options.id` does, and a
+ * generator that breaks them throws here, before anything is written.
+ */
+export function mintWorkflowId(generate: (() => string) | undefined): string {
+  if (generate === undefined) return crypto.randomUUID();
+  return coerceStartWorkflowId(generate(), 'generateWorkflowId()');
+}
+
+/**
  * Coerce a caller-supplied `options.id` for an internal REPLAY of a start
  * that was already accepted once before (WFT-95). Deliberately uses the
  * decode-compatible {@link assertDecodableWorkflowId}, not the strict

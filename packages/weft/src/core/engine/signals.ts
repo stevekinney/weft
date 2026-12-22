@@ -3,7 +3,7 @@ import {
   encodeStorageKeyComponent,
   requireStorageCapability,
   storageConditionalBatch,
-} from "../../embedded/storage/src/index.ts";
+} from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { decode, encode } from '../codec.ts';
 import { SignalDeliveredEvent, SignalReceivedEvent } from '../events.ts';

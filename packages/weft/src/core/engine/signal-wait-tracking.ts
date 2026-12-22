@@ -23,7 +23,7 @@
  *
  * @module core/engine/signal-wait-tracking
  */
-import { type ConditionalBatchCondition } from "../../embedded/storage/src/index.ts";
+import { type ConditionalBatchCondition } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { encode } from '../codec.ts';
 import { SignalWaitingEvent } from '../events.ts';

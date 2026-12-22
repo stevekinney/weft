@@ -2,9 +2,9 @@ import {
   restoreRealTimers,
   sleepForTesting,
   waitForCondition,
-} from "../../test-support/embedded/testing/src/fake-timers.ts";
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
-import { awakeTurns, quietFor } from "../../test-support/embedded/testing/src/wait-until.ts";
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
+import { awakeTurns, quietFor } from '../../test-support/embedded/testing/src/wait-until.ts';
 import { afterEach, describe, expect, it, spyOn } from 'bun:test';
 import type { ActivityInterceptor } from '../core/interceptor.ts';
 import { RemoteWorker } from './index.ts';

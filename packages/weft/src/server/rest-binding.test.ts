@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'bun:test';
 import { z } from 'zod';
 
-import { defineOperation } from "../embedded/backchannel/src/index.ts";
+import { defineOperation } from '../embedded/backchannel/src/index.ts';
 import {
   bindingPathMatches,
   faultToHttpResponse,
@@ -18,7 +18,7 @@ import {
   type ParamSource,
   type ResponseShape,
   type RestBinding,
-} from "../embedded/backchannel/src/internals.ts";
+} from '../embedded/backchannel/src/internals.ts';
 import { defaultShapeSuccess } from './handler/response-helpers.ts';
 
 // A minimal operation used as the lookup target for most binding tests.

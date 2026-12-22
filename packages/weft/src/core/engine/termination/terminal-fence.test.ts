@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage, type BatchOperation } from "../../../embedded/storage/src/index.ts";
+import { MemoryStorage, type BatchOperation } from '../../../embedded/storage/src/index.ts';
 import { KEYS } from '../../../storage/keys.ts';
 import {
   beginExecutionAttempt,

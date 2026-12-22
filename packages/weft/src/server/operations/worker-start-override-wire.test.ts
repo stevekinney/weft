@@ -6,10 +6,13 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { principalFromApiKey } from "../../embedded/backchannel/src/index.ts";
-import { createOperationRegistry, executeOperation } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+import { principalFromApiKey } from '../../embedded/backchannel/src/index.ts';
+import {
+  createOperationRegistry,
+  executeOperation,
+} from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { waitForCondition } from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import { decode } from '../../core/codec.ts';
 import { Engine } from '../../core/engine/index.ts';
 import { workflow, type WorkflowState } from '../../core/types.ts';

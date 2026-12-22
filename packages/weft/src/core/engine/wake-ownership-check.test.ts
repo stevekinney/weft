@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import type { EmitWorkflowLeaseWarning, WorkflowWakeKind } from './lease-deposition.ts';
 import { WeftWorkflowWakeDiscardedWarning } from './lease-deposition.ts';

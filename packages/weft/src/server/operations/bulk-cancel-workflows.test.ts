@@ -9,8 +9,8 @@ import {
   type OperationFault,
   defineOperation,
   principalFromApiKey,
-} from "../../embedded/backchannel/src/index.ts";
-import { createOperationRegistry } from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/index.ts';
+import { createOperationRegistry } from '../../embedded/backchannel/src/internals.ts';
 import { type WorkflowContext, workflow } from '../../core/types.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { handleRequest } from '../handler.ts';

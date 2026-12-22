@@ -3,7 +3,7 @@ import {
   type Storage,
   encodeStorageKeyComponent,
   storageKeys,
-} from "../../embedded/storage/src/index.ts";
+} from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { encode } from '../codec.ts';
 import type { HumanReviewResult, ReviewRequest } from '../review/index.ts';

@@ -9,7 +9,7 @@
  * @module core/event-log-verify
  */
 
-import type { Storage } from "../embedded/storage/src/index.ts";
+import type { Storage } from '../embedded/storage/src/index.ts';
 import { KEYS } from '../storage/keys.ts';
 import { decode } from './codec.ts';
 import { type EventLogWatermark, readEventLogWatermark } from './engine/event-log-compaction.ts';
@@ -171,10 +171,18 @@ async function scanChain(
   let entriesSeen = 0;
   let lastSequence = -1;
 
-  for await (const [, bytes] of storage.scan(prefix, options)) {
-    const decoded = decode(bytes);
-    // The head and watermark records are not WorkflowLogEntries; the guard skips them.
-    if (!isWorkflowLogEntry(decoded)) continue;
+  for await (const [key, bytes] of storage.scan(prefix, options)) {
+    const decoded = decodeLogRow(bytes);
+    if (decoded === UNDECODABLE_ROW || !isWorkflowLogEntry(decoded)) {
+      // A numbered row that is not an entry, because it no longer decodes or no longer has an
+      // entry's shape, breaks the chain at the sequence it expected next. The head and
+      // watermark records are not WorkflowLogEntries and are skipped.
+      if (!isEntryKey(prefix, key)) continue;
+      return {
+        outcome: 'invalid',
+        firstInvalidSequence: entriesSeen === 0 ? expectedFirstSequence : lastSequence + 1,
+      };
+    }
 
     const link = checkChainLink(decoded, previousHash, entriesSeen === 0, expectedFirstSequence);
     if (link.outcome === 'invalid') return link;
@@ -184,6 +192,21 @@ async function scanChain(
   }
 
   return { outcome: 'scanned', entriesSeen, lastSequence, lastHash: previousHash };
+}
+
+const UNDECODABLE_ROW = Symbol('undecodable-event-log-row');
+
+function decodeLogRow(bytes: Uint8Array): unknown {
+  try {
+    return decode(bytes);
+  } catch {
+    return UNDECODABLE_ROW;
+  }
+}
+
+/** Whether `key` is a numbered log entry; the head and watermark records share the prefix. */
+function isEntryKey(prefix: string, key: string): boolean {
+  return /^\d+$/.test(key.slice(prefix.length));
 }
 
 /**

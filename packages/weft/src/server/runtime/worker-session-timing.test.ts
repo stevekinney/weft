@@ -1,6 +1,6 @@
 import { describe, expect, it, spyOn } from 'bun:test';
 
-import { waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+import { waitForCondition } from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import { manifestForActivities } from '../../worker/registry-fixtures.test-support.ts';
 import { createServerWebSocketHandlers } from './authentication-bridge.ts';
 import { minimalServeOptions, minimalServerContext } from './server-context.test-support.ts';

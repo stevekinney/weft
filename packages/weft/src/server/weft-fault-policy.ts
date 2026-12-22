@@ -5,7 +5,7 @@
  * @module server/weft-fault-policy
  */
 
-import type { FaultPolicy, OperationFault } from "../embedded/backchannel/src/index.ts";
+import type { FaultPolicy, OperationFault } from '../embedded/backchannel/src/index.ts';
 import {
   WorkflowAlreadyExistsError,
   WorkflowNotFoundError,

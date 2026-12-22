@@ -172,7 +172,7 @@ const subOperationExecutors: SubOperationExecutorMap = {
       context.speculativeState,
     ),
   sleep: (context, operation) =>
-    executeSleepSubOperation(context.internals, operation, context.signal),
+    executeSleepSubOperation(context.internals, context.workflowId, operation, context.signal),
   'wait-signal': (context, operation) =>
     executeWaitSignalSubOperation(context.internals, context.workflowId, operation, context.signal),
   'wait-condition': () => {

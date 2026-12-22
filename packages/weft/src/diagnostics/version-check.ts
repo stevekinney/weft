@@ -8,7 +8,7 @@
  * @module diagnostics/version-check
  */
 
-import type { Storage } from "../embedded/storage/src/index.ts";
+import type { Storage } from '../embedded/storage/src/index.ts';
 import { decodeWorkflowState } from '../core/engine/validation.ts';
 import { isTopLevelWorkflowStateKey } from '../core/engine/workflow-state-stream.ts';
 import type { WorkflowDefinition } from '../core/types.ts';

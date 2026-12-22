@@ -15,8 +15,8 @@
  * @module server/watch-event-feed-backend
  */
 
-import { encodeCursor } from "../embedded/backchannel/src/index.ts";
-import { type EventSelector } from "../embedded/backchannel/src/internals.ts";
+import { encodeCursor } from '../embedded/backchannel/src/index.ts';
+import { type EventSelector } from '../embedded/backchannel/src/internals.ts';
 import type { Engine } from '../core/engine.ts';
 import { KEYS } from '../storage/keys.ts';
 import { createEngineEventFeedBackend } from './engine-event-feed-backend.ts';

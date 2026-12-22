@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'bun:test';
 import { WEFT_SCOPE_VOCABULARY } from '../../authorization-scopes.ts';
 
-import { principalFromStdioLocal } from "../../embedded/backchannel/src/index.ts";
-import { createOperationRegistry, executeOperation } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { principalFromStdioLocal } from '../../embedded/backchannel/src/index.ts';
+import {
+  createOperationRegistry,
+  executeOperation,
+} from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { encode } from '../../core/codec.ts';
 import type { WorkflowState } from '../../core/types.ts';
 import { KEYS } from '../../storage/keys.ts';

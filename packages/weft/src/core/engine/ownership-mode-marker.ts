@@ -26,7 +26,7 @@ import {
   requireStorageCapability,
   storageConditionalBatch,
   type Storage,
-} from "../../embedded/storage/src/index.ts";
+} from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { OwnershipModeMismatchError } from './lease-errors.ts';
 import {

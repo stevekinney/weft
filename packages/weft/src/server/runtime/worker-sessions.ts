@@ -1,4 +1,4 @@
-import type { Principal } from "../../embedded/backchannel/src/index.ts";
+import type { Principal } from '../../embedded/backchannel/src/index.ts';
 import {
   digestCanonicalWorkerManifest,
   parseWorkerManifest,

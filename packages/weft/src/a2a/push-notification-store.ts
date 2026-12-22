@@ -22,7 +22,7 @@ import type {
   StoredPushNotificationConfig,
 } from '@a2a-js/sdk/server';
 
-import { requireStorageCapability, type Storage } from "../embedded/storage/src/index.ts";
+import { requireStorageCapability, type Storage } from '../embedded/storage/src/index.ts';
 import { A2APushConfigurationConflictError } from './store-errors.ts';
 import {
   type A2ACallerScope,

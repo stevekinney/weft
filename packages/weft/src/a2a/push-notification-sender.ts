@@ -23,7 +23,7 @@ import {
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 
-import { canonicalJson } from "../embedded/backchannel/src/internals.ts";
+import { canonicalJson } from '../embedded/backchannel/src/internals.ts';
 import type { ApplicationDeliveryCausation } from '../core/outbox-types.ts';
 import type { Outbox } from '../core/outbox.ts';
 import {

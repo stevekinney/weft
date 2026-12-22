@@ -3,9 +3,9 @@ import {
   type ReplayLiveFeed,
   type ReplayLiveSubscribeOptions,
   createReplayLiveFeed,
-} from "../embedded/backchannel/src/index.ts";
-import type { EventSelector } from "../embedded/backchannel/src/internals.ts";
-import type { BatchOperation, ConditionalBatchCondition } from "../embedded/storage/src/index.ts";
+} from '../embedded/backchannel/src/index.ts';
+import type { EventSelector } from '../embedded/backchannel/src/internals.ts';
+import type { BatchOperation, ConditionalBatchCondition } from '../embedded/storage/src/index.ts';
 import type { WeftEventMap } from '../core/events.ts';
 
 /** Discriminator string carried on every feed envelope. */

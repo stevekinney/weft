@@ -13,8 +13,8 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { waitForCondition } from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import { decode } from '../codec.ts';
 import type { TimerEntry } from '../types.ts';
 import { activity, workflow } from '../types.ts';

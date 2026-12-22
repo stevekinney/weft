@@ -2,7 +2,7 @@ import {
   requireStorageCapability,
   storageConditionalBatch,
   type Storage,
-} from "../embedded/storage/src/index.ts";
+} from '../embedded/storage/src/index.ts';
 import { sleep as portableSleep } from '../runtime/portable.ts';
 import { KEYS } from '../storage/keys.ts';
 import {

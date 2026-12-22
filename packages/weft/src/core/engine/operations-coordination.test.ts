@@ -4,8 +4,8 @@ import {
   MemoryStorage,
   type BatchOperation,
   type ConditionalBatchCondition,
-} from "../../embedded/storage/src/index.ts";
-import { waitUntil } from "../../../test-support/embedded/testing/src/wait-until.ts";
+} from '../../embedded/storage/src/index.ts';
+import { waitUntil } from '../../../test-support/embedded/testing/src/wait-until.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { deserializeCheckpoint } from '../checkpoint.ts';
 import { encode } from '../codec.ts';

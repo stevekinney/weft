@@ -6,11 +6,11 @@
  */
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { principalFromApiKey } from "../../embedded/backchannel/src/index.ts";
-import { createOperationRegistry } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
-import { rejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { principalFromApiKey } from '../../embedded/backchannel/src/index.ts';
+import { createOperationRegistry } from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { waitForCondition } from '../../../test-support/embedded/testing/src/fake-timers.ts';
+import { rejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 
 import { handleRequest } from '../../server/handler.ts';
 import {

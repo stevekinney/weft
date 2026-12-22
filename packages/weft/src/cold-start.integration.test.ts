@@ -1,5 +1,8 @@
-import { HANG_GUARD_MILLISECONDS, spawnWithHangGuard } from "../test-support/embedded/testing/src/hang-guard.ts";
-import { outcomeOf, rethrow } from "../test-support/embedded/testing/src/module-scope-scenario.ts";
+import {
+  HANG_GUARD_MILLISECONDS,
+  spawnWithHangGuard,
+} from '../test-support/embedded/testing/src/hang-guard.ts';
+import { outcomeOf, rethrow } from '../test-support/embedded/testing/src/module-scope-scenario.ts';
 import { expect, it } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';

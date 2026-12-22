@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'bun:test';
 
-import { encodeCursor, principalFromApiKey } from "../embedded/backchannel/src/index.ts";
+import { encodeCursor, principalFromApiKey } from '../embedded/backchannel/src/index.ts';
 import {
   createJsonRpcWebSocketSession,
   type JsonRpcWebSocketEmitter,
-} from "../embedded/backchannel/src/internals.ts";
-import { HANG_GUARD_MILLISECONDS } from "../../test-support/embedded/testing/src/hang-guard.ts";
+} from '../embedded/backchannel/src/internals.ts';
+import { HANG_GUARD_MILLISECONDS } from '../../test-support/embedded/testing/src/hang-guard.ts';
 import { createInMemoryEventBackend } from './in-memory-event-feed-backend.test-support.ts';
 import { createLiveOperationRegistry } from './rest-bindings.ts';
 import {

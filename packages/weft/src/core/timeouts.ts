@@ -7,7 +7,7 @@
  * @module timeouts
  */
 
-import type { BatchOperation, Storage } from "../embedded/storage/src/index.ts";
+import type { BatchOperation, Storage } from '../embedded/storage/src/index.ts';
 import { KEYS } from '../storage/keys.ts';
 import { resolveNonEmptyPrefixRangeEnd } from '../storage/non-empty-prefix-range-end.ts';
 import { decode, encode } from './codec.ts';

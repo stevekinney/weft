@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, mock } from 'bun:test';
 
-import { restoreRealTimers, useFakeTimers } from "../../test-support/embedded/testing/src/fake-timers.ts";
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import {
+  restoreRealTimers,
+  useFakeTimers,
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import {
   flush,
   storageBackends,

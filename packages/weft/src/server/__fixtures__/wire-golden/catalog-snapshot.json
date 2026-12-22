@@ -21,6 +21,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.activities.complete",
       "outputSchema": {
         "additionalProperties": false,
@@ -75,6 +76,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.activities.fail",
       "outputSchema": {
         "additionalProperties": false,
@@ -110,6 +112,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.alerts.list",
       "outputSchema": {
         "additionalProperties": false,
@@ -179,6 +182,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.catalog.diagnostics",
       "outputSchema": {
         "additionalProperties": false,
@@ -322,6 +326,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.catalog.sources.list",
       "outputSchema": {
         "additionalProperties": false,
@@ -374,7 +379,7 @@
         "kind": "scoped",
         "scopes": ["system:admin"]
       },
-      "description": "Run the `weft conformance` check sequence (register, task completion, heartbeat, cancellation, reconnect, revision echo, graceful shutdown) against one target registered with `serve({ conformanceTargets })`, inside a private sandbox server, and return every check with its verdict and message plus protocol version metadata. The request names a target only; it cannot supply a command. Concurrent requests for one target share a single run.",
+      "description": "Run the `weft conformance` check sequence (register, task completion, heartbeat, cancellation, reconnect, revision echo, graceful shutdown) against one target registered with `serve({ host: bunServerHost, conformanceTargets })`, inside a private sandbox server, and return every check with its verdict and message plus protocol version metadata. The request names a target only; it cannot supply a command. Concurrent requests for one target share a single run.",
       "destructive": false,
       "inputSchema": {
         "additionalProperties": false,
@@ -389,6 +394,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.conformance.report",
       "outputSchema": {
         "additionalProperties": false,
@@ -464,7 +470,7 @@
         "kind": "scoped",
         "scopes": ["system:read"]
       },
-      "description": "Names and per-wait timeouts of the worker commands registered with `serve({ conformanceTargets })`, which `weft.conformance.report` can run. Commands are never returned. Empty when the server registers no targets.",
+      "description": "Names and per-wait timeouts of the worker commands registered with `serve({ host: bunServerHost, conformanceTargets })`, which `weft.conformance.report` can run. Commands are never returned. Empty when the server registers no targets.",
       "destructive": false,
       "inputSchema": {
         "additionalProperties": false,
@@ -472,6 +478,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.conformance.targets",
       "outputSchema": {
         "additionalProperties": false,
@@ -722,6 +729,7 @@
         "type": "object"
       },
       "kind": "stream",
+      "mcpExposable": false,
       "name": "weft.events.sse",
       "outputSchema": {},
       "producibleFaults": ["InvalidParams", "UnsupportedTransport"],
@@ -945,6 +953,7 @@
         "type": "object"
       },
       "kind": "subscription",
+      "mcpExposable": false,
       "name": "weft.events.subscribe",
       "outputSchema": {
         "additionalProperties": false,
@@ -982,6 +991,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.realms.diagnostics",
       "outputSchema": {
         "additionalProperties": false,
@@ -1059,6 +1069,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.recover.all",
       "outputSchema": {
         "additionalProperties": false,
@@ -1096,6 +1107,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.retention.get",
       "outputSchema": {},
       "producibleFaults": [],
@@ -1143,6 +1155,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.reviews.decision.submit",
       "outputSchema": {
         "additionalProperties": false,
@@ -1190,6 +1203,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.reviews.get",
       "outputSchema": {},
       "producibleFaults": ["NotFound"],
@@ -1228,6 +1242,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.reviews.list",
       "outputSchema": {
         "additionalProperties": false,
@@ -1407,6 +1422,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.schedules.cancel",
       "outputSchema": {},
       "producibleFaults": ["Conflict", "NotFound"],
@@ -1470,6 +1486,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.schedules.create",
       "outputSchema": {
         "additionalProperties": false,
@@ -1511,8 +1528,135 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.schedules.get",
-      "outputSchema": {},
+      "outputSchema": {
+        "additionalProperties": {},
+        "properties": {
+          "backfill": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "number"
+          },
+          "cronExpression": {
+            "type": "string"
+          },
+          "currentWorkflowId": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "intervalMs": {
+            "type": "number"
+          },
+          "jitterMs": {
+            "type": "number"
+          },
+          "lastFireAt": {
+            "type": "number"
+          },
+          "lastMissedFireAt": {
+            "type": "number"
+          },
+          "lastSkippedAt": {
+            "type": "number"
+          },
+          "metadata": {
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "missedFireCount": {
+            "type": "number"
+          },
+          "nextFireAt": {
+            "type": ["number", "null"]
+          },
+          "overlap": {
+            "enum": ["skip", "queue", "cancel-running", "allow"],
+            "type": "string"
+          },
+          "pinnedRevision": {
+            "type": "string"
+          },
+          "queuedRuns": {
+            "items": {
+              "additionalProperties": {},
+              "properties": {
+                "manual": {
+                  "const": true,
+                  "type": "boolean"
+                },
+                "occurrence": {
+                  "type": "number"
+                },
+                "queuedAt": {
+                  "type": "number"
+                },
+                "workflowId": {
+                  "type": "string"
+                }
+              },
+              "required": ["workflowId", "queuedAt"],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "revision": {
+            "type": "number"
+          },
+          "revisionPolicy": {
+            "enum": ["active-at-fire", "pinned"],
+            "type": "string"
+          },
+          "skippedCount": {
+            "type": "number"
+          },
+          "skippedOccurrences": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "status": {
+            "enum": ["active", "paused", "cancelled"],
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "number"
+          },
+          "workflowType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "workflowType",
+          "status",
+          "overlap",
+          "backfill",
+          "timeZone",
+          "revisionPolicy",
+          "revision",
+          "createdAt",
+          "updatedAt",
+          "missedFireCount",
+          "skippedCount",
+          "nextFireAt",
+          "queuedRuns"
+        ],
+        "type": "object"
+      },
       "producibleFaults": ["Conflict", "NotFound"],
       "summary": "Get a recurring schedule by id",
       "tags": ["Schedules"],
@@ -1534,23 +1678,217 @@
         "additionalProperties": false,
         "properties": {
           "limit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "items": {},
+                "type": "array"
+              }
+            ],
             "description": "Maximum number of schedules to return."
           },
           "offset": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "items": {},
+                "type": "array"
+              }
+            ],
             "description": "Number of schedules to skip before the first returned, for paging."
           },
           "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ],
             "description": "Return only schedules in this state: \"active\", \"paused\", or \"cancelled\"."
           },
           "workflowType": {
-            "description": "Return only schedules that start this workflow type."
+            "description": "Return only schedules that start this workflow type.",
+            "type": "string"
           }
         },
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.schedules.list",
-      "outputSchema": {},
+      "outputSchema": {
+        "additionalProperties": {},
+        "properties": {
+          "items": {
+            "items": {
+              "additionalProperties": {},
+              "properties": {
+                "backfill": {
+                  "type": "boolean"
+                },
+                "createdAt": {
+                  "type": "number"
+                },
+                "cronExpression": {
+                  "type": "string"
+                },
+                "currentWorkflowId": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "intervalMs": {
+                  "type": "number"
+                },
+                "jitterMs": {
+                  "type": "number"
+                },
+                "lastFireAt": {
+                  "type": "number"
+                },
+                "lastMissedFireAt": {
+                  "type": "number"
+                },
+                "lastSkippedAt": {
+                  "type": "number"
+                },
+                "metadata": {
+                  "additionalProperties": {},
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "missedFireCount": {
+                  "type": "number"
+                },
+                "nextFireAt": {
+                  "type": ["number", "null"]
+                },
+                "overlap": {
+                  "enum": ["skip", "queue", "cancel-running", "allow"],
+                  "type": "string"
+                },
+                "pinnedRevision": {
+                  "type": "string"
+                },
+                "queuedRuns": {
+                  "items": {
+                    "additionalProperties": {},
+                    "properties": {
+                      "manual": {
+                        "const": true,
+                        "type": "boolean"
+                      },
+                      "occurrence": {
+                        "type": "number"
+                      },
+                      "queuedAt": {
+                        "type": "number"
+                      },
+                      "workflowId": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["workflowId", "queuedAt"],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "revision": {
+                  "type": "number"
+                },
+                "revisionPolicy": {
+                  "enum": ["active-at-fire", "pinned"],
+                  "type": "string"
+                },
+                "skippedCount": {
+                  "type": "number"
+                },
+                "skippedOccurrences": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "status": {
+                  "enum": ["active", "paused", "cancelled"],
+                  "type": "string"
+                },
+                "timeZone": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "type": "number"
+                },
+                "workflowType": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "workflowType",
+                "status",
+                "overlap",
+                "backfill",
+                "timeZone",
+                "revisionPolicy",
+                "revision",
+                "createdAt",
+                "updatedAt",
+                "missedFireCount",
+                "skippedCount",
+                "nextFireAt",
+                "queuedRuns"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "offset": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": ["items", "total", "offset", "limit"],
+        "type": "object"
+      },
       "producibleFaults": ["Conflict"],
       "summary": "List recurring schedules",
       "tags": ["Schedules"],
@@ -1584,6 +1922,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.schedules.missed",
       "outputSchema": {
         "additionalProperties": false,
@@ -1657,6 +1996,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.schedules.pause",
       "outputSchema": {},
       "producibleFaults": ["Conflict", "NotFound"],
@@ -1689,6 +2029,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.schedules.resume",
       "outputSchema": {},
       "producibleFaults": ["Conflict", "NotFound"],
@@ -1721,6 +2062,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.schedules.runnow",
       "outputSchema": {
         "oneOf": [
@@ -1813,6 +2155,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.schedules.skipnext",
       "outputSchema": {},
       "producibleFaults": ["Conflict", "NotFound", "StaleRevision"],
@@ -1857,6 +2200,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.schedules.unskip",
       "outputSchema": {},
       "producibleFaults": ["Conflict", "NotFound", "StaleRevision"],
@@ -1922,6 +2266,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.schedules.update",
       "outputSchema": {
         "type": "null"
@@ -1998,6 +2343,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.storage.batch",
       "outputSchema": {
         "type": "null"
@@ -2017,7 +2363,7 @@
         "kind": "scoped",
         "scopes": ["storage:admin", "storage:read"]
       },
-      "description": "Report what the connected storage backend guarantees: persistence level, read- after-write and scan consistency, and whether it supports atomic batches, conditional batches, and bounded range deletes. Read-only; available to callers holding storage:read or storage:admin.",
+      "description": "Report what the connected storage backend guarantees: persistence level, read- after-write and scan consistency, and whether it supports atomic batches, conditional batches and their deadline support, and bounded range deletes. Read-only; available to callers holding storage:read or storage:admin.",
       "destructive": false,
       "inputSchema": {
         "additionalProperties": false,
@@ -2025,6 +2371,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.storage.capabilities",
       "outputSchema": {
         "additionalProperties": false,
@@ -2036,6 +2383,9 @@
             "type": "boolean"
           },
           "conditionalBatch": {
+            "type": "boolean"
+          },
+          "conditionalBatchDeadline": {
             "type": "boolean"
           },
           "persistence": {
@@ -2154,6 +2504,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.storage.conditionalbatch",
       "outputSchema": {
         "additionalProperties": false,
@@ -2195,6 +2546,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.storage.delete",
       "outputSchema": {
         "type": "null"
@@ -2229,6 +2581,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.storage.get",
       "outputSchema": {
         "anyOf": [
@@ -2271,6 +2624,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.storage.preview",
       "outputSchema": {
         "anyOf": [
@@ -2357,6 +2711,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.storage.put",
       "outputSchema": {
         "type": "null"
@@ -2416,6 +2771,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.storage.scan",
       "outputSchema": {},
       "producibleFaults": [],
@@ -2441,6 +2797,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.system.lease",
       "outputSchema": {
         "additionalProperties": false,
@@ -2511,6 +2868,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.system.metrics",
       "outputSchema": {},
       "producibleFaults": [],
@@ -2527,7 +2885,7 @@
       "access": {
         "kind": "public"
       },
-      "description": "Report the caller's own resolved principal: the authentication method ('jwt', 'api-key', 'mtls', 'stdio-local', 'unauthenticated-local', or 'unauthenticated'), the normalized subject when one exists, and the granted authorization scopes, sorted. Public access: an unauthenticated caller receives method 'unauthenticated' with an empty scope list rather than an error, so clients can distinguish \"no credential\" from \"credential with few scopes\" without probing other operations. A server with no authentication reports 'unauthenticated-local' holding every scope. A workspace-aware host also reports its resolved workspace identity, stable actor, opaque owner, membership revision and capabilities. Never exposes server auth configuration.",
+      "description": "Report the caller's own resolved principal: the authentication method ('jwt', 'api-key', 'browser-session', 'connector-token', 'mtls', 'stdio-local', 'unauthenticated-local', or 'unauthenticated'), the normalized subject when one exists, and the granted authorization scopes, sorted. Public access: an unauthenticated caller receives method 'unauthenticated' with an empty scope list rather than an error, so clients can distinguish \"no credential\" from \"credential with few scopes\" without probing other operations. A server with no authentication reports 'unauthenticated-local' holding every scope. A workspace-aware host also reports its resolved workspace identity, stable actor, opaque owner, membership revision and capabilities. Never exposes server auth configuration.",
       "destructive": false,
       "inputSchema": {
         "additionalProperties": false,
@@ -2535,6 +2893,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.system.principal",
       "outputSchema": {
         "additionalProperties": false,
@@ -2543,6 +2902,8 @@
             "enum": [
               "jwt",
               "api-key",
+              "browser-session",
+              "connector-token",
               "mtls",
               "stdio-local",
               "unauthenticated-local",
@@ -2659,6 +3020,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.system.registry",
       "outputSchema": {
         "additionalProperties": false,
@@ -2706,6 +3068,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.task.queues.list",
       "outputSchema": {
         "additionalProperties": false,
@@ -2806,6 +3169,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.task.queues.tasks",
       "outputSchema": {
         "additionalProperties": false,
@@ -2922,6 +3286,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.tasks.deadletters.get",
       "outputSchema": {
         "additionalProperties": false,
@@ -3075,6 +3440,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.tasks.deadletters.retry",
       "outputSchema": {
         "additionalProperties": false,
@@ -3132,6 +3498,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.tasks.deliveries",
       "outputSchema": {
         "additionalProperties": false,
@@ -3368,6 +3735,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.tasks.diagnostics",
       "outputSchema": {
         "additionalProperties": false,
@@ -3653,6 +4021,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.tasks.diagnostics.deadletters.clear",
       "outputSchema": {
         "additionalProperties": false,
@@ -3709,6 +4078,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.tasks.get",
       "outputSchema": {
         "oneOf": [
@@ -6022,6 +6392,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.updates.result.get",
       "outputSchema": {},
       "producibleFaults": [],
@@ -6052,6 +6423,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.worker.deployments.diagnostics",
       "outputSchema": {
         "additionalProperties": false,
@@ -6106,6 +6478,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.worker.deployments.drain",
       "outputSchema": {
         "oneOf": [
@@ -6209,6 +6582,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.worker.deployments.preview",
       "outputSchema": {
         "additionalProperties": false,
@@ -6266,6 +6640,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.worker.deployments.promote",
       "outputSchema": {
         "additionalProperties": false,
@@ -6332,6 +6707,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.worker.deployments.remove",
       "outputSchema": {
         "additionalProperties": false,
@@ -6385,6 +6761,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.worker.deployments.resume",
       "outputSchema": {
         "oneOf": [
@@ -6479,6 +6856,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.worker.deployments.rollback",
       "outputSchema": {
         "additionalProperties": false,
@@ -6559,6 +6937,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.worker.deployments.setrouting",
       "outputSchema": {
         "additionalProperties": false,
@@ -6629,6 +7008,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.worker.startoverrides.preview",
       "outputSchema": {
         "additionalProperties": false,
@@ -6714,6 +7094,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workers.diagnostics",
       "outputSchema": {
         "additionalProperties": false,
@@ -6919,6 +7300,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workers.drain",
       "outputSchema": {
         "oneOf": [
@@ -7005,6 +7387,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workers.forget",
       "outputSchema": {
         "additionalProperties": false,
@@ -7043,6 +7426,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workers.list",
       "outputSchema": {
         "$defs": {
@@ -7280,6 +7664,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workers.rejections",
       "outputSchema": {
         "additionalProperties": false,
@@ -7357,6 +7742,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workers.resume",
       "outputSchema": {
         "oneOf": [
@@ -7441,6 +7827,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.active.get",
       "outputSchema": {},
       "producibleFaults": ["InvalidParams", "NotFound"],
@@ -7482,6 +7869,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.activities.pending.list",
       "outputSchema": {
         "additionalProperties": false,
@@ -7861,6 +8249,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.aggregate",
       "outputSchema": {
         "additionalProperties": false,
@@ -7925,6 +8314,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.attributes.get",
       "outputSchema": {},
       "producibleFaults": ["NotFound"],
@@ -7960,6 +8350,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.attributes.set",
       "outputSchema": {
         "additionalProperties": false,
@@ -8307,6 +8698,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.bulk.cancel",
       "outputSchema": {
         "anyOf": [
@@ -9387,6 +9779,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.bulk.delete",
       "outputSchema": {
         "anyOf": [
@@ -10454,6 +10847,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.bulk.retryfailed",
       "outputSchema": {
         "anyOf": [
@@ -11543,6 +11937,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.bulk.signal",
       "outputSchema": {
         "anyOf": [
@@ -12627,6 +13022,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.bulk.tags",
       "outputSchema": {
         "anyOf": [
@@ -13387,6 +13783,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.cancel",
       "outputSchema": {
         "anyOf": [
@@ -13489,6 +13886,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.checkpoints.get",
       "outputSchema": {},
       "producibleFaults": ["NotFound"],
@@ -13521,6 +13919,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.checkpoints.list",
       "outputSchema": {},
       "producibleFaults": [],
@@ -13564,6 +13963,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.compare",
       "outputSchema": {
         "additionalProperties": false,
@@ -13674,6 +14074,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.definitions.get",
       "outputSchema": {
         "additionalProperties": false,
@@ -13832,6 +14233,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.definitions.list",
       "outputSchema": {
         "additionalProperties": false,
@@ -14024,6 +14426,7 @@
         "type": "object"
       },
       "kind": "subscription",
+      "mcpExposable": false,
       "name": "weft.workflows.events",
       "outputSchema": {
         "additionalProperties": false,
@@ -14088,8 +14491,38 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.events.list",
-      "outputSchema": {},
+      "outputSchema": {
+        "additionalProperties": {},
+        "properties": {
+          "events": {
+            "items": {
+              "additionalProperties": {},
+              "properties": {
+                "data": {
+                  "additionalProperties": {},
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "timestamp": {
+                  "type": "number"
+                },
+                "type": {
+                  "type": "string"
+                }
+              },
+              "required": ["type", "timestamp", "data"],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": ["events"],
+        "type": "object"
+      },
       "producibleFaults": ["NotFound"],
       "summary": "Get workflow events by id",
       "tags": ["Events"],
@@ -14168,6 +14601,7 @@
         "type": "object"
       },
       "kind": "stream",
+      "mcpExposable": false,
       "name": "weft.workflows.events.sse",
       "outputSchema": {},
       "parameterizedAccess": {
@@ -14220,6 +14654,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.finalizer.get",
       "outputSchema": {
         "anyOf": [
@@ -14353,6 +14788,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.fork",
       "outputSchema": {
         "anyOf": [
@@ -14477,8 +14913,398 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.get",
-      "outputSchema": {},
+      "outputSchema": {
+        "additionalProperties": {},
+        "properties": {
+          "createdAt": {
+            "type": "number"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "errorStack": {
+            "type": "string"
+          },
+          "executionDeadline": {
+            "type": "number"
+          },
+          "executionStateOwnerId": {
+            "type": "string"
+          },
+          "failedStep": {
+            "additionalProperties": {},
+            "properties": {
+              "index": {
+                "type": "number"
+              },
+              "label": {
+                "type": "string"
+              }
+            },
+            "required": ["index", "label"],
+            "type": "object"
+          },
+          "failureCategory": {
+            "anyOf": [
+              {
+                "enum": ["application", "timeout", "cancellation", "resource", "system"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "forkedFrom": {
+            "additionalProperties": {},
+            "properties": {
+              "step": {
+                "type": "number"
+              },
+              "workflowExecutionToken": {
+                "type": "string"
+              },
+              "workflowId": {
+                "type": "string"
+              }
+            },
+            "required": ["workflowId", "step"],
+            "type": "object"
+          },
+          "id": {
+            "type": "string"
+          },
+          "input": {},
+          "parentWorkflowExecutionToken": {
+            "type": "string"
+          },
+          "parentWorkflowId": {
+            "type": "string"
+          },
+          "restartedFrom": {
+            "additionalProperties": {},
+            "properties": {
+              "replacedAt": {
+                "type": "number"
+              },
+              "workflowExecutionToken": {
+                "type": "string"
+              },
+              "workflowId": {
+                "type": "string"
+              }
+            },
+            "required": ["workflowId", "replacedAt"],
+            "type": "object"
+          },
+          "result": {},
+          "revision": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "number"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "running",
+              "completed",
+              "failed",
+              "cancelled",
+              "timed-out",
+              "suspended"
+            ],
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "terminalCleanupToken": {
+            "type": "string"
+          },
+          "terminalCommittedBy": {
+            "type": "string"
+          },
+          "terminationReason": {
+            "enum": ["history-circuit-breaker", "prepared-workflow-abandoned"],
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "number"
+          },
+          "upstreamFailure": {
+            "additionalProperties": false,
+            "properties": {
+              "source": {
+                "enum": ["github", "other"],
+                "type": "string"
+              },
+              "status": {
+                "maximum": 599,
+                "minimum": 400,
+                "type": "integer"
+              }
+            },
+            "required": ["source", "status"],
+            "type": "object"
+          },
+          "versionTuple": {
+            "additionalProperties": {},
+            "properties": {
+              "agentVersion": {
+                "type": "string"
+              },
+              "toolVersions": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "workflowVersion": {
+                "type": "string"
+              }
+            },
+            "required": ["workflowVersion"],
+            "type": "object"
+          },
+          "waitingForSignals": {
+            "items": {
+              "type": "string"
+            },
+            "readOnly": true,
+            "type": "array"
+          },
+          "workerBinding": {
+            "additionalProperties": {},
+            "properties": {
+              "current": {
+                "additionalProperties": {},
+                "properties": {
+                  "activityContractHash": {
+                    "type": "string"
+                  },
+                  "activityContracts": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "type": "object"
+                  },
+                  "activityName": {
+                    "type": "string"
+                  },
+                  "artifactDigest": {
+                    "type": "string"
+                  },
+                  "boundAt": {
+                    "type": "number"
+                  },
+                  "buildId": {
+                    "type": "string"
+                  },
+                  "checkpointId": {
+                    "type": "string"
+                  },
+                  "deploymentName": {
+                    "type": "string"
+                  },
+                  "manifestDigest": {
+                    "type": "string"
+                  },
+                  "routingGeneration": {
+                    "type": "number"
+                  },
+                  "workflowContractHash": {
+                    "type": "string"
+                  },
+                  "workflowId": {
+                    "type": "string"
+                  },
+                  "workflowRevision": {
+                    "type": "string"
+                  },
+                  "workflowType": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "workflowId",
+                  "workflowType",
+                  "deploymentName",
+                  "buildId",
+                  "artifactDigest",
+                  "manifestDigest",
+                  "routingGeneration",
+                  "workflowRevision",
+                  "workflowContractHash",
+                  "activityContracts",
+                  "activityName",
+                  "activityContractHash",
+                  "boundAt",
+                  "checkpointId"
+                ],
+                "type": "object"
+              },
+              "history": {
+                "items": {
+                  "additionalProperties": {},
+                  "properties": {
+                    "activityContractHash": {
+                      "type": "string"
+                    },
+                    "activityContracts": {
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "type": "object"
+                    },
+                    "activityName": {
+                      "type": "string"
+                    },
+                    "artifactDigest": {
+                      "type": "string"
+                    },
+                    "boundAt": {
+                      "type": "number"
+                    },
+                    "buildId": {
+                      "type": "string"
+                    },
+                    "checkpointId": {
+                      "type": "string"
+                    },
+                    "deploymentName": {
+                      "type": "string"
+                    },
+                    "manifestDigest": {
+                      "type": "string"
+                    },
+                    "routingGeneration": {
+                      "type": "number"
+                    },
+                    "workflowContractHash": {
+                      "type": "string"
+                    },
+                    "workflowId": {
+                      "type": "string"
+                    },
+                    "workflowRevision": {
+                      "type": "string"
+                    },
+                    "workflowType": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "workflowId",
+                    "workflowType",
+                    "deploymentName",
+                    "buildId",
+                    "artifactDigest",
+                    "manifestDigest",
+                    "routingGeneration",
+                    "workflowRevision",
+                    "workflowContractHash",
+                    "activityContracts",
+                    "activityName",
+                    "activityContractHash",
+                    "boundAt",
+                    "checkpointId"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": ["current", "history"],
+            "type": "object"
+          },
+          "workerVersioningPolicy": {
+            "anyOf": [
+              {
+                "additionalProperties": {},
+                "properties": {
+                  "maxBindingHistory": {
+                    "type": "number"
+                  },
+                  "mode": {
+                    "const": "pinned",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "additionalProperties": {},
+                "properties": {
+                  "compatibility": {
+                    "additionalProperties": {},
+                    "properties": {
+                      "activityContractHash": {
+                        "type": "string"
+                      },
+                      "artifactDigest": {
+                        "type": "string"
+                      },
+                      "buildId": {
+                        "type": "string"
+                      },
+                      "deploymentName": {
+                        "type": "string"
+                      },
+                      "manifestDigest": {
+                        "type": "string"
+                      },
+                      "workflowRevision": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "deploymentName",
+                      "buildId",
+                      "artifactDigest",
+                      "manifestDigest",
+                      "workflowRevision",
+                      "activityContractHash"
+                    ],
+                    "type": "object"
+                  },
+                  "maxBindingHistory": {
+                    "type": "number"
+                  },
+                  "mode": {
+                    "const": "auto-upgrade",
+                    "type": "string"
+                  }
+                },
+                "required": ["mode", "compatibility"],
+                "type": "object"
+              }
+            ]
+          },
+          "workflowExecutionToken": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "type", "status", "input", "versionTuple", "createdAt", "updatedAt"],
+        "type": "object"
+      },
       "producibleFaults": ["NotFound"],
       "summary": "Get workflow state by id",
       "tags": ["Workflows"],
@@ -14783,8 +15609,103 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.list",
-      "outputSchema": {},
+      "outputSchema": {
+        "additionalProperties": {},
+        "properties": {
+          "items": {
+            "items": {
+              "additionalProperties": {},
+              "properties": {
+                "createdAt": {
+                  "type": "number"
+                },
+                "executionDeadline": {
+                  "type": "number"
+                },
+                "failedStep": {
+                  "additionalProperties": {},
+                  "properties": {
+                    "index": {
+                      "type": "number"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["index", "label"],
+                  "type": "object"
+                },
+                "failureCategory": {
+                  "enum": ["application", "timeout", "cancellation", "resource", "system"],
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "retrying": {
+                  "additionalProperties": {},
+                  "properties": {
+                    "activity": {
+                      "type": "string"
+                    },
+                    "attempt": {
+                      "type": "number"
+                    }
+                  },
+                  "required": ["activity", "attempt"],
+                  "type": "object"
+                },
+                "revision": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "pending",
+                    "running",
+                    "completed",
+                    "failed",
+                    "cancelled",
+                    "timed-out",
+                    "suspended"
+                  ],
+                  "type": "string"
+                },
+                "tags": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "type": "number"
+                },
+                "version": {
+                  "type": "string"
+                }
+              },
+              "required": ["id", "type", "status", "version", "createdAt", "updatedAt"],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "offset": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": ["items", "total", "offset", "limit"],
+        "type": "object"
+      },
       "producibleFaults": ["Unprocessable"],
       "summary": "List workflows",
       "tags": ["Workflows"],
@@ -14821,6 +15742,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.logs.list",
       "outputSchema": {
         "additionalProperties": false,
@@ -15227,6 +16149,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.purge",
       "outputSchema": {
         "anyOf": [
@@ -15991,6 +16914,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.query",
       "outputSchema": {},
       "producibleFaults": ["NotImplemented", "Unprocessable"],
@@ -16027,6 +16951,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.refresh",
       "outputSchema": {
         "additionalProperties": false,
@@ -16165,6 +17090,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.refresh.diagnostics",
       "outputSchema": {
         "additionalProperties": false,
@@ -16320,6 +17246,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.replay",
       "outputSchema": {},
       "producibleFaults": ["Conflict", "NotFound"],
@@ -16352,6 +17279,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.result.get",
       "outputSchema": {},
       "producibleFaults": ["NotFound", "Timeout", "Unprocessable"],
@@ -16384,6 +17312,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.resume",
       "outputSchema": {
         "additionalProperties": false,
@@ -16432,6 +17361,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.revisions.activate",
       "outputSchema": {},
       "producibleFaults": ["Conflict", "InvalidParams", "NotFound"],
@@ -16465,6 +17395,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.revisions.get",
       "outputSchema": {},
       "producibleFaults": ["InvalidParams", "NotFound"],
@@ -16495,6 +17426,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.revisions.install",
       "outputSchema": {},
       "producibleFaults": ["Conflict", "InvalidParams"],
@@ -16525,6 +17457,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.revisions.list",
       "outputSchema": {},
       "producibleFaults": ["InvalidParams"],
@@ -16558,6 +17491,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.revisions.preload",
       "outputSchema": {},
       "producibleFaults": ["Conflict", "InvalidParams", "NotFound"],
@@ -16590,6 +17524,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.scheduleprovenance.get",
       "outputSchema": {
         "anyOf": [
@@ -16658,6 +17593,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.signal",
       "outputSchema": {
         "additionalProperties": false,
@@ -16725,6 +17661,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.start",
       "outputSchema": {
         "additionalProperties": false,
@@ -16807,6 +17744,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.startorsignal",
       "outputSchema": {
         "additionalProperties": false,
@@ -16860,6 +17798,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.streams.chunks",
       "outputSchema": {
         "additionalProperties": false,
@@ -16916,6 +17855,7 @@
         "type": "object"
       },
       "kind": "stream",
+      "mcpExposable": false,
       "name": "weft.workflows.streams.sse",
       "outputSchema": {
         "additionalProperties": false,
@@ -16958,6 +17898,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.suspend",
       "outputSchema": {},
       "producibleFaults": ["Unprocessable"],
@@ -16993,6 +17934,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.tags.add",
       "outputSchema": {
         "additionalProperties": false,
@@ -17038,6 +17980,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.tags.remove",
       "outputSchema": {
         "additionalProperties": false,
@@ -17080,8 +18023,146 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.timeline.get",
-      "outputSchema": {},
+      "outputSchema": {
+        "$defs": {
+          "__schema0": {
+            "additionalProperties": {},
+            "properties": {
+              "branches": {
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                },
+                "type": "array"
+              },
+              "documentStep": {
+                "type": "number"
+              },
+              "documentStepAddress": {
+                "type": "string"
+              },
+              "errorSummary": {
+                "type": "string"
+              },
+              "index": {
+                "type": "number"
+              },
+              "key": {
+                "type": "string"
+              },
+              "operationId": {
+                "type": "string"
+              },
+              "operationLabel": {
+                "type": "string"
+              },
+              "operationType": {
+                "type": "string"
+              },
+              "outcome": {
+                "enum": ["fulfilled", "rejected", "won", "lost"],
+                "type": "string"
+              }
+            },
+            "required": ["index", "operationId", "operationType", "operationLabel", "outcome"],
+            "type": "object"
+          }
+        },
+        "items": {
+          "additionalProperties": {},
+          "properties": {
+            "branches": {
+              "items": {
+                "$ref": "#/$defs/__schema0"
+              },
+              "type": "array"
+            },
+            "branchesOmitted": {
+              "type": "number"
+            },
+            "children": {
+              "items": {
+                "$ref": "#/$defs/__schema0"
+              },
+              "type": "array"
+            },
+            "childrenOmitted": {
+              "type": "number"
+            },
+            "documentStep": {
+              "type": "number"
+            },
+            "documentStepAddress": {
+              "type": "string"
+            },
+            "duration": {
+              "type": "number"
+            },
+            "inputSummary": {
+              "type": "string"
+            },
+            "operationLabel": {
+              "type": "string"
+            },
+            "operationType": {
+              "type": "string"
+            },
+            "outputSummary": {
+              "type": "string"
+            },
+            "speculationOutcome": {
+              "enum": ["committed", "rolled-back"],
+              "type": "string"
+            },
+            "status": {
+              "enum": ["running", "completed", "failed", "cancelled", "timed-out"],
+              "type": "string"
+            },
+            "step": {
+              "type": "number"
+            },
+            "stepIndex": {
+              "type": "number"
+            },
+            "taskOperationId": {
+              "type": "string"
+            },
+            "timestamp": {
+              "type": "number"
+            },
+            "versionTuple": {
+              "additionalProperties": {},
+              "properties": {
+                "agentVersion": {
+                  "type": "string"
+                },
+                "toolVersions": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "workflowVersion": {
+                  "type": "string"
+                }
+              },
+              "required": ["workflowVersion"],
+              "type": "object"
+            }
+          },
+          "required": [
+            "step",
+            "operationType",
+            "operationLabel",
+            "inputSummary",
+            "timestamp",
+            "status"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
       "producibleFaults": ["NotFound"],
       "summary": "Get the structured execution timeline for a workflow",
       "tags": ["Checkpoints"],
@@ -17112,6 +18193,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.timeout",
       "outputSchema": {
         "type": "null"
@@ -17160,6 +18242,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.update",
       "outputSchema": {
         "additionalProperties": false,
@@ -17214,6 +18297,7 @@
         "type": "object"
       },
       "kind": "unary",
+      "mcpExposable": false,
       "name": "weft.workflows.updates.list",
       "outputSchema": {
         "additionalProperties": false,

@@ -1,7 +1,11 @@
 import { describe, expect, it, mock } from 'bun:test';
 
-import { waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
-import { rejectionOf, throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { waitForCondition } from '../../../test-support/embedded/testing/src/fake-timers.ts';
+import {
+  rejectionOf,
+  throwingRejectionOf,
+} from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
+import { bunWorkerFactory } from '@lostgradient/weft/bun';
 import { ActivityRegistry } from '../activity-registry.ts';
 import { WorkflowSourceLoadCancelledEvent } from '../events/workflow-source-events.ts';
 import { buildWorkflowManifestFromDefinition } from '../registry-workflow-manifest.ts';
@@ -536,6 +540,7 @@ describe('defer:false synchronous launch', () => {
       workflowExecutionMode: 'worker',
       workerExecution: {
         workerUrl: new URL('../../workers/test-browser-worker.ts', import.meta.url),
+        createWorker: bunWorkerFactory,
         poolSize: 1,
       },
     });

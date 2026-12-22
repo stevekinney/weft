@@ -1,7 +1,11 @@
-import { sleepForTesting, waitForCondition } from "../../test-support/embedded/testing/src/fake-timers.ts";
+import {
+  sleepForTesting,
+  waitForCondition,
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
+import { bunServerHost } from '@lostgradient/weft/bun';
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
 import { Engine } from '../core/engine.ts';
 import { decodeRemoteTaskRecord, taskLedgerKey } from '../core/task-ledger/task-ledger.ts';
 import type { WorkflowContext } from '../core/types.ts';
@@ -74,7 +78,13 @@ describe('task state invariant (server integration)', () => {
   function setup(options: { workerReconnectGracePeriodMs?: number } = {}): void {
     storage = new MemoryStorage();
     engine = createEngine(storage);
-    server = serve({ engine, port: 0, workerShutdownTimeoutMs: 50, ...options });
+    server = serve({
+      host: bunServerHost,
+      engine,
+      port: 0,
+      workerShutdownTimeoutMs: 50,
+      ...options,
+    });
   }
 
   // Post-cutover (WFT-22), a task's current state lives at exactly one

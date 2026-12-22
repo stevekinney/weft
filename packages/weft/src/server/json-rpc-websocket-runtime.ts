@@ -1,6 +1,6 @@
-import type { ServerWebSocket } from 'bun';
+import type { Socket } from '../embedded/node-host/src/index.ts';
 
-import { anonymousPrincipal } from "../embedded/backchannel/src/index.ts";
+import { anonymousPrincipal } from '../embedded/backchannel/src/index.ts';
 import {
   createJsonRpcWebSocketSession,
   workspaceEmitter,
@@ -8,7 +8,7 @@ import {
   type JsonRpcSocketData,
   type JsonRpcWebSocketSession,
   type OperationRegistry,
-} from "../embedded/backchannel/src/internals.ts";
+} from '../embedded/backchannel/src/internals.ts';
 import type { FleetEventFeed } from './fleet-event-feed.ts';
 import { createWeftDiscoverDocument } from './weft-documents.ts';
 import type { WorkflowEventFeed } from './workflow-event-feed.ts';
@@ -35,7 +35,7 @@ export interface WebSocketData extends JsonRpcSocketData {
 }
 
 export function openJsonRpcWebSocketSession(options: {
-  ws: Pick<ServerWebSocket<WebSocketData>, 'data' | 'send' | 'close'>;
+  ws: Pick<Socket<WebSocketData>, 'data' | 'send' | 'close'>;
   registry: OperationRegistry;
   engine: unknown;
   feed: WorkflowEventFeed;

@@ -12,7 +12,7 @@
  *
  * @example
  * ```ts
- * import type { SubprocessSignal } from '@lostgradient/weft';
+ * import type { SubprocessSignal } from '@lostgradient/weft/testing';
  * const signal: SubprocessSignal = 'SIGKILL';
  * ```
  */
@@ -20,7 +20,15 @@ export type SubprocessSignal = 'SIGINT' | 'SIGKILL' | 'SIGTERM';
 
 const MAX_CAPTURED_OUTPUT_LENGTH = 32_768;
 
-export type RunningSubprocess = Bun.Subprocess<'ignore', 'pipe', 'pipe'>;
+// The harness spawns with Bun, but the testing entry also serves Node consumers.
+export interface RunningSubprocess {
+  readonly stdout: ReadableStream<Uint8Array>;
+  readonly stderr: ReadableStream<Uint8Array>;
+  readonly exited: Promise<number>;
+  readonly exitCode: number | null;
+  readonly signalCode: string | number | null;
+  kill(signal?: SubprocessSignal): void;
+}
 
 export function normalizeSignalCode(value: string | number | null): SubprocessSignal | null {
   if (value === 'SIGINT' || value === 'SIGKILL' || value === 'SIGTERM') return value;
@@ -108,7 +116,7 @@ function expectedExitCodeForSignal(signal: SubprocessSignal): number {
 }
 
 export function isExpectedSignalExit(
-  process: RunningSubprocess,
+  process: Pick<RunningSubprocess, 'signalCode'>,
   signal: SubprocessSignal,
   exitCode: number,
 ): boolean {

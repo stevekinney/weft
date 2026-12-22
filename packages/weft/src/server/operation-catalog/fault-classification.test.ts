@@ -8,12 +8,12 @@ import { WEFT_SCOPE_VOCABULARY } from '../../authorization-scopes.ts';
 
 import { describe, expect, it } from 'bun:test';
 
-import { principalFromStdioLocal } from "../../embedded/backchannel/src/index.ts";
+import { principalFromStdioLocal } from '../../embedded/backchannel/src/index.ts';
 import {
   executeOperation,
   MalformedRouteParameterError,
   UndeclaredFaultError,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import {
   WorkflowAlreadyExistsError,
   WorkflowNotFoundError,
@@ -73,7 +73,7 @@ describe('error classes of the generic dispatch files', () => {
     expect(error.name).toBe('UndeclaredFaultError');
     expect(error.code).toBe('UndeclaredFaultError');
     expect(error.message).toBe(
-      '[weft] Operation "weft.test.operation" raised undeclared fault "NotFound". ' +
+      'Operation "weft.test.operation" raised undeclared fault "NotFound". ' +
         "Add it to the operation's `producibleFaults` array or migrate the throw to " +
         '`raiseFault(operation, fault)`.',
     );

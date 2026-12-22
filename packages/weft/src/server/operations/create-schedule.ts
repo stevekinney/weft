@@ -1,7 +1,10 @@
 import { z } from 'zod';
 
-import { defineOperation } from "../../embedded/backchannel/src/index.ts";
-import { type UnknownRestBinding, invalidParamsFault } from "../../embedded/backchannel/src/internals.ts";
+import { defineOperation } from '../../embedded/backchannel/src/index.ts';
+import {
+  type UnknownRestBinding,
+  invalidParamsFault,
+} from '../../embedded/backchannel/src/internals.ts';
 import type { ScheduleOptions, ScheduleSpec } from '../../core/types.ts';
 import { assertOperationEngineMethods } from './operation-helpers.ts';
 import {

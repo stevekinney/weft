@@ -160,7 +160,7 @@ export class UndeclaredFaultError extends Error {
 
   constructor(operationName: string, faultCode: string) {
     super(
-      `[weft] Operation "${operationName}" raised undeclared fault "${faultCode}". ` +
+      `Operation "${operationName}" raised undeclared fault "${faultCode}". ` +
         "Add it to the operation's `producibleFaults` array or migrate the throw to " +
         '`raiseFault(operation, fault)`.',
     );
@@ -196,7 +196,7 @@ function findUndeclaredFault(
   // Production: log only. Original fault is preserved on the wire so
   // clients keep their actionable Conflict semantics.
   console.warn(
-    `[weft] Operation "${operation.name}" raised undeclared fault "${code}". ` +
+    `Operation "${operation.name}" raised undeclared fault "${code}". ` +
       "Add it to the operation's `producibleFaults` array or migrate the throw to " +
       '`raiseFault(operation, fault)`.',
   );

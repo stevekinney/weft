@@ -8,7 +8,10 @@
  * @module core/engine/bulk-retry-build-binding
  */
 
-import type { BatchOperation, ConditionalBatchCondition } from "../../embedded/storage/src/index.ts";
+import type {
+  BatchOperation,
+  ConditionalBatchCondition,
+} from '../../embedded/storage/src/index.ts';
 import { workerBuildBinding, type WorkerBuildIdentity } from '../../worker/deployment-records.ts';
 import {
   assertInheritedWorkerBuildNotRemoved,

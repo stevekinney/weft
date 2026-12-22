@@ -4,7 +4,7 @@ import {
   requirePlainObject,
   stripDialect,
   zodToJsonSchema,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import { tryLoadNodeBuiltin } from '../../runtime/portable.ts';
 import type {
   DefinitionSchema,

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'bun:test';
 
-import { createReplayAwareClosableIterable } from "../../embedded/backchannel/src/index.ts";
+import { createReplayAwareClosableIterable } from '../../embedded/backchannel/src/index.ts';
 import {
   isClosableAsyncIterable,
   isReplayAwareClosableIterable,
-} from "../../embedded/backchannel/src/internals.ts";
-import { throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+} from '../../embedded/backchannel/src/internals.ts';
+import { throwingRejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import {
   fleetEventEnvelopeSchema,
   workflowEventEnvelopeSchema,

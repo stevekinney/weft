@@ -4,7 +4,7 @@ import {
   isOperationFault,
   readOptionalRestJsonBody,
   readRestJsonBody,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 
 export type SharedScheduleRestFields = {
   readonly cronExpression: unknown;

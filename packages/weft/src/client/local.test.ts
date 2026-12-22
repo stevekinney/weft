@@ -1,6 +1,6 @@
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
-import { sleepForTesting } from "../../test-support/embedded/testing/src/fake-timers.ts";
-import { awakeTurns } from "../../test-support/embedded/testing/src/wait-until.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
+import { sleepForTesting } from '../../test-support/embedded/testing/src/fake-timers.ts';
+import { awakeTurns } from '../../test-support/embedded/testing/src/wait-until.ts';
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 import { AsyncActivityTokenNotFoundError, Engine } from '../core/engine.ts';
 import { WorkflowCompletedEvent, WorkflowFailedEvent } from '../core/events.ts';

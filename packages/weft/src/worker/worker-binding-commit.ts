@@ -1,4 +1,4 @@
-import { storageConditionalBatch, type Storage } from "../embedded/storage/src/index.ts";
+import { storageConditionalBatch, type Storage } from '../embedded/storage/src/index.ts';
 import { encode } from '../core/codec/index.ts';
 import { workerBuildBinding, type WorkerBuildIdentity } from './deployment-records.ts';
 import {

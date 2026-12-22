@@ -15,7 +15,7 @@ import {
   MemoryStorage,
   type BatchOperation,
   type ConditionalBatchCondition,
-} from "../embedded/storage/src/index.ts";
+} from '../embedded/storage/src/index.ts';
 import { encode } from '../core/codec.ts';
 import {
   decodeTaskAttemptRecord,

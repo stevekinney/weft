@@ -11,8 +11,11 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { createDeferred, waitForRealTimersForTesting } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import {
+  createDeferred,
+  waitForRealTimersForTesting,
+} from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { nextAsyncPendingToken } from '../../testing/async-activity.test-support.ts';
 import { encode } from '../codec.ts';

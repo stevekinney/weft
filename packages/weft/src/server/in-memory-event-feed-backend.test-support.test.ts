@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { encodeCursor } from "../embedded/backchannel/src/index.ts";
+import { encodeCursor } from '../embedded/backchannel/src/index.ts';
 import { createInMemoryEventBackend } from './in-memory-event-feed-backend.test-support.ts';
 import { type EventEnvelope } from './workflow-event-feed.ts';
 

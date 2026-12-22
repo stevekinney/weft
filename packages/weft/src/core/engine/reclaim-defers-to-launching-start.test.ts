@@ -16,9 +16,13 @@
  */
 import { describe, expect, it, spyOn } from 'bun:test';
 
-import { MemoryStorage, type BatchOperation } from "../../embedded/storage/src/index.ts";
-import { createDeferred, waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
-import { rejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage, type BatchOperation } from '../../embedded/storage/src/index.ts';
+import {
+  createDeferred,
+  waitForCondition,
+} from '../../../test-support/embedded/testing/src/fake-timers.ts';
+import { rejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
+import { bunWorkerFactory } from '@lostgradient/weft/bun';
 import { KEYS } from '../../storage/keys.ts';
 import { workflow, type EngineOptions, type WorkflowServicesResolution } from '../types.ts';
 import { Engine } from './index.ts';
@@ -196,7 +200,12 @@ function createWorkerEngine(storage: RacingStorage, clock: Clock) {
     storage,
     workflows: { simple: simpleWorkflow },
     workflowExecutionMode: 'worker',
-    workerExecution: { workerUrl: WORKER_URL, poolSize: 1, workflowTurnTimeoutMs: 30_000 },
+    workerExecution: {
+      workerUrl: WORKER_URL,
+      createWorker: bunWorkerFactory,
+      poolSize: 1,
+      workflowTurnTimeoutMs: 30_000,
+    },
     ownership: 'workflow-lease',
     backgroundTasks: 'manual',
     startScheduler: false,

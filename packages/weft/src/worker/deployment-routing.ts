@@ -1,5 +1,5 @@
 /** Durable deployment versions and deterministic, revision-aware selection. */
-import { storageConditionalBatch, type Storage } from "../embedded/storage/src/index.ts";
+import { storageConditionalBatch, type Storage } from '../embedded/storage/src/index.ts';
 import { encode } from '../core/codec/index.ts';
 import { hashString } from '../runtime/portable.ts';
 import { countBuildReferences } from './deployment-build-references.ts';

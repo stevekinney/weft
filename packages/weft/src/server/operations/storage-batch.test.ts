@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { MAX_BATCH_OPERATIONS, MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { MAX_BATCH_OPERATIONS, MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { Engine } from '../../core/engine.ts';
 import { handleRequest } from '../handler.ts';
 import {

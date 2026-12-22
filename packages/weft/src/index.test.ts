@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 
-import * as storageProtocol from "./embedded/storage/src/index.ts";
-import { MemoryStorage } from "./embedded/storage/src/index.ts";
-import { rejectionOf } from "../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import * as storageProtocol from './embedded/storage/src/index.ts';
+import { MemoryStorage } from './embedded/storage/src/index.ts';
+import { rejectionOf } from '../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { workflow } from './core/types/workflow-function.ts';
 import {
   type WorkflowOperation,

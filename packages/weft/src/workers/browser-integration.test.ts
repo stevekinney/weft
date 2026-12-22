@@ -12,7 +12,7 @@
 
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { HANG_GUARD_MILLISECONDS } from "../../test-support/embedded/testing/src/hang-guard.ts";
+import { HANG_GUARD_MILLISECONDS } from '../../test-support/embedded/testing/src/hang-guard.ts';
 import type { WorkerInboundMessage, WorkerOutboundMessage } from '../core/types.ts';
 
 // ---------------------------------------------------------------------------

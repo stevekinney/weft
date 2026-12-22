@@ -1,4 +1,4 @@
-import { MemoryStorage, type Storage } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage, type Storage } from '../../embedded/storage/src/index.ts';
 import { afterEach, describe, expect, it, spyOn } from 'bun:test';
 
 import { KEYS } from '../../storage/keys.ts';

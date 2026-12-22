@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
-import { rejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
+import { rejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { KEYS } from '../storage/keys.ts';
 import { decode, encode } from './codec.ts';
 import { UpdateCoordinator, UpdateTimeoutError } from './updates.ts';

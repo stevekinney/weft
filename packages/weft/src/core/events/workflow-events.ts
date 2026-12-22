@@ -270,13 +270,16 @@ export class WorkflowSuspendedEvent extends Event {
  * void reason;
  * ```
  */
-export type WorkflowRecoverySkippedReason = 'type-not-registered';
+export type WorkflowRecoverySkippedReason = 'type-not-registered' | 'pinned-revision-diverged';
 
 /**
- * Fired during acknowledged recovery when a running workflow is intentionally
- * skipped because its workflow type is not registered on this engine. This
- * event is only emitted when `recoverAll({ acknowledgeUnknownWorkflowTypes:
- * true })` is used.
+ * Fired during recovery when a running workflow is intentionally skipped,
+ * leaving it untouched and recoverable. Reason `'type-not-registered'`: its
+ * workflow type is not registered on this engine, and the event is only
+ * emitted when `recoverAll({ acknowledgeUnknownWorkflowTypes: true })` is
+ * used. Reason `'pinned-revision-diverged'`: it is pinned to a worker
+ * deployment build that declares a different revision than the code this
+ * engine registered (`PinnedWorkflowRevisionDivergedError`).
  *
  * @example
  * ```ts

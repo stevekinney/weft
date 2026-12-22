@@ -12,8 +12,8 @@
  * build) and must never be imported by production server code.
  */
 
-import { principalFromApiKey } from "../../embedded/backchannel/src/index.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { principalFromApiKey } from '../../embedded/backchannel/src/index.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { Engine } from '../../core/engine.ts';
 import type { AnyWorkflowDefinition } from '../../core/types.ts';
 import type { HandlerOptions } from '../handler/route-dispatch.ts';

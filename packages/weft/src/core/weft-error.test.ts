@@ -32,6 +32,7 @@ import {
   PayloadSizeExceededError,
   PersistedDataCorruptError,
   PersistedDataIncompatibleError,
+  PinnedWorkflowRevisionDivergedError,
   ReviewTimeoutError,
   ScheduleOccurrenceNotNextError,
   StartOrSignalConflictError,
@@ -188,6 +189,15 @@ const cases: Record<WeftErrorCode, () => WeftError> = {
       registeredRevision: 'r2',
       reason: 'incompatible',
       compatibilityReasons: ['contract-hash-mismatch'],
+    }),
+  PinnedWorkflowRevisionDivergedError: () =>
+    new PinnedWorkflowRevisionDivergedError({
+      workflowId: 'wf-1',
+      workflowType: 'checkout',
+      boundRevision: 'r1',
+      registeredRevision: 'r2',
+      deploymentName: 'deployment',
+      buildId: 'build-1',
     }),
   WorkflowRevisionUnavailableError: () =>
     new WorkflowRevisionUnavailableError('checkout', 'r1', 'not-registered'),

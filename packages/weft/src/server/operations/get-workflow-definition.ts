@@ -2,8 +2,8 @@
 
 import { z } from 'zod';
 
-import { type OperationFault, defineOperation } from "../../embedded/backchannel/src/index.ts";
-import type { UnknownRestBinding } from "../../embedded/backchannel/src/internals.ts";
+import { type OperationFault, defineOperation } from '../../embedded/backchannel/src/index.ts';
+import type { UnknownRestBinding } from '../../embedded/backchannel/src/internals.ts';
 import { describeWorkflowDefinition } from '../../core/engine/definition-listing.ts';
 import { validateWorkflowNameField } from './workflow-catalog-operation-helpers.ts';
 import {

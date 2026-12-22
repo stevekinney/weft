@@ -3,7 +3,7 @@ import {
   flushMicrotasks,
   restoreRealTimers,
   useFakeTimers,
-} from "../../test-support/embedded/testing/src/fake-timers.ts";
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
 import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test';
 import {
   createSchedulerContractContext,
@@ -11,7 +11,7 @@ import {
   type SchedulerContractContext,
 } from '../testing/scheduler-contract.test-support.ts';
 
-import { type BatchOperation, type ScanOptions } from "../embedded/storage/src/index.ts";
+import { type BatchOperation, type ScanOptions } from '../embedded/storage/src/index.ts';
 import { KEYS } from '../storage/keys.ts';
 import { decode, encode } from './codec.ts';
 import {

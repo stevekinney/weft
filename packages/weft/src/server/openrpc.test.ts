@@ -14,21 +14,24 @@
 import { describe, expect, it } from 'bun:test';
 import { z } from 'zod';
 
-import { type UnarySchemaOperationDefinition, defineOperation } from "../embedded/backchannel/src/index.ts";
+import {
+  type UnarySchemaOperationDefinition,
+  defineOperation,
+} from '../embedded/backchannel/src/index.ts';
 import {
   type ParameterizedAccessHint,
   OpenRpcDocumentSchema,
   createOperationRegistry,
   generateOpenRpcDocument,
-} from "../embedded/backchannel/src/internals.ts";
-import { accessPolicyMetadataExamples } from "../embedded/backchannel/src/testing.ts";
+} from '../embedded/backchannel/src/internals.ts';
+import { accessPolicyMetadataExamples } from '../embedded/backchannel/src/testing.ts';
 import { isRecord } from './protocol.test-support.ts';
 
 function makeOp(overrides: {
   readonly name: string;
   readonly inputSchema?: z.ZodObject;
   readonly outputSchema?: z.ZodType;
-  readonly access?: import("../embedded/backchannel/src/internals.ts").AccessPolicy;
+  readonly access?: import('../embedded/backchannel/src/internals.ts').AccessPolicy;
   readonly discoverable?: boolean;
   readonly mcpExposable?: boolean;
   readonly mcpTool?: { readonly workflowType: string };

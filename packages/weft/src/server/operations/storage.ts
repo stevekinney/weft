@@ -1,9 +1,9 @@
-import { defineOperation, type Principal } from "../../embedded/backchannel/src/index.ts";
+import { defineOperation, type Principal } from '../../embedded/backchannel/src/index.ts';
 import {
   invalidParamsFault,
   isAuthenticated,
   type AccessPolicy,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import {
   assertStorageBatchOperationCount,
   decodeBase64ToBytes,
@@ -14,7 +14,7 @@ import {
   type ConditionalBatchCondition,
   type ScanOptions,
   type Storage,
-} from "../../embedded/storage/src/index.ts";
+} from '../../embedded/storage/src/index.ts';
 import { raiseFault } from '../operation-catalog/raise-fault.ts';
 import { requireOperationStorage, type OperationStorageMethodName } from './operation-helpers.ts';
 import {

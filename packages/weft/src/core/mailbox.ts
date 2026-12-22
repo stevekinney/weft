@@ -15,7 +15,7 @@
  * @module core/mailbox
  */
 
-import type { Storage } from "../embedded/storage/src/index.ts";
+import type { Storage } from '../embedded/storage/src/index.ts';
 import {
   attemptControllerRegistry,
   releaseAttemptControllerRegistry,
@@ -32,6 +32,7 @@ import type {
   ApplicationCommandRenewalResult,
   ApplicationCommandSettleResult,
   MailboxCapacity,
+  MailboxClaimOptions,
   MailboxClaimResult,
   MailboxListOptions,
   MailboxMaintenanceReport,
@@ -262,10 +263,10 @@ export class Mailbox {
    * `held` rather than skipping ahead to a later command. The returned claim
    * carries an attempt-scoped `AbortSignal` that fires on cancellation, lease
    * release, or mailbox disposal.
+   * A consumer that declines the current head through `acceptHead` receives
+   * `empty` and leaves the head for another consumer.
    */
-  async claim(options?: {
-    readonly signal?: AbortSignal | undefined;
-  }): Promise<MailboxClaimResult> {
+  async claim(options?: MailboxClaimOptions): Promise<MailboxClaimResult> {
     this.#assertLive();
     return claimNextCommand(this.#runtime, options);
   }

@@ -1,12 +1,15 @@
 import { describe, expect, it, spyOn } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import {
   createDeferred,
   flushMicrotasks,
   waitForCondition,
-} from "../../../test-support/embedded/testing/src/fake-timers.ts";
-import { rejectionOf, throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+} from '../../../test-support/embedded/testing/src/fake-timers.ts';
+import {
+  rejectionOf,
+  throwingRejectionOf,
+} from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { encode } from '../codec.ts';
 import { Engine } from '../engine.ts';

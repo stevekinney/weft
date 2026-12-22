@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import type { CatalogOperationSnapshot } from "../src/embedded/backchannel/src/index.ts";
+import type { CatalogOperationSnapshot } from '../src/embedded/backchannel/src/index.ts';
 import { createCatalogSnapshot } from '../src/server/weft-catalog-snapshot.ts';
 import { weftOperationDomainName } from './operation-client-domains.ts';
 import { generatedSourcesText } from './operation-client-test-support.ts';

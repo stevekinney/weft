@@ -19,8 +19,8 @@
 
 import { z } from 'zod';
 
-import { defineOperation } from "../../embedded/backchannel/src/index.ts";
-import type { UnknownRestBinding } from "../../embedded/backchannel/src/internals.ts";
+import { defineOperation } from '../../embedded/backchannel/src/index.ts';
+import type { UnknownRestBinding } from '../../embedded/backchannel/src/internals.ts';
 import type { MetricsCollector, MetricsSnapshot } from '../../observability/metrics.ts';
 import { shapeWeftOperationFaultAsJson } from '../weft-operation-fault.ts';
 

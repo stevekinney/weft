@@ -17,7 +17,10 @@
  * @module engine/side-effect-capture
  */
 
-import type { BatchOperation, ConditionalBatchCondition } from "../../embedded/storage/src/index.ts";
+import type {
+  BatchOperation,
+  ConditionalBatchCondition,
+} from '../../embedded/storage/src/index.ts';
 
 import type { ContextOperationRequest } from '../context.ts';
 

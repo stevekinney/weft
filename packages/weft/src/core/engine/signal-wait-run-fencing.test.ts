@@ -9,7 +9,7 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage, type ScanOptions } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage, type ScanOptions } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { encode } from '../codec.ts';
 import { workflow, type WorkflowContext } from '../types.ts';

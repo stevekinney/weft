@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
 import {
   advanceTimersByTime,
   restoreRealTimers,
   sleepForTesting,
   useFakeTimers,
-} from "../../test-support/embedded/testing/src/fake-timers.ts";
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
 import { Engine } from '../core/engine.ts';
 import type { WorkflowContext } from '../core/types.ts';
 import { workflow } from '../core/types/workflow-function.ts';

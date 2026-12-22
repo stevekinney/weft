@@ -1,3 +1,4 @@
+import { bunServerHost } from '@lostgradient/weft/bun';
 /**
  * A fault whose data holds a non-finite number is a programming error. The
  * wire projections must still answer the request (with the masked internal
@@ -8,8 +9,8 @@
 import { afterEach, describe, expect, it, spyOn } from 'bun:test';
 import { z } from 'zod';
 
-import { defineOperation } from "../embedded/backchannel/src/index.ts";
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+import { defineOperation } from '../embedded/backchannel/src/index.ts';
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
 import { Engine } from '../core/engine.ts';
 import { serve, type WeftServer } from './index.ts';
 import { openWebSocket, waitForMessage } from './json-rpc-websocket-client.test-support.ts';
@@ -43,6 +44,7 @@ afterEach(async () => {
 function start(): WeftServer {
   engine = new Engine({ storage: new MemoryStorage() });
   server = serve({
+    host: bunServerHost,
     engine,
     port: 0,
     hostname: '127.0.0.1',

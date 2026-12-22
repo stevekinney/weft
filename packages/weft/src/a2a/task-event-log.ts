@@ -27,7 +27,11 @@
 
 import { Message, StreamResponse, Task } from '@a2a-js/sdk';
 
-import type { BatchOperation, ConditionalBatchCondition, Storage } from "../embedded/storage/src/index.ts";
+import type {
+  BatchOperation,
+  ConditionalBatchCondition,
+  Storage,
+} from '../embedded/storage/src/index.ts';
 import type { A2AStreamTimerScheduler } from './sse-response.ts';
 import {
   type A2ACallerScope,

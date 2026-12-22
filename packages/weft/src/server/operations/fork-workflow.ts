@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
-import { type OperationFault, defineOperation } from "../../embedded/backchannel/src/index.ts";
+import { type OperationFault, defineOperation } from '../../embedded/backchannel/src/index.ts';
 import {
   type UnknownRestBinding,
   invalidParamsFault,
   readRestTextBody,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import { ForkSourceReplacedError } from '../../core/engine/errors.ts';
 import type { ForkOptions } from '../../core/types.ts';
 import { VersionMismatchError } from '../../core/versioning.ts';

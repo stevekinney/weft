@@ -652,6 +652,7 @@ export function encodedValuesEqual(left: unknown, right: unknown): boolean {
   return true;
 }
 
+/** Whether a schedule has one of the filter's statuses and its workflow type, when it names them. */
 export function matchesScheduleFilter(
   state: ScheduleState,
   filter: ScheduleFilter | undefined,
@@ -663,6 +664,10 @@ export function matchesScheduleFilter(
   return filter?.workflowType === undefined || state.workflowType === filter.workflowType;
 }
 
+/**
+ * One page of schedule summaries as `listSchedules` answers it: oldest first, ties by id, from the
+ * filter's `offset`, at most its `limit`, which is every summary when it names none.
+ */
 export function paginateScheduleSummaries(
   items: ScheduleSummary[],
   filter?: ScheduleFilter,

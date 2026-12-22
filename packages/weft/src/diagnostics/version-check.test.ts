@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
 import { encode } from '../core/codec.ts';
 import type { WorkflowDefinition, WorkflowState } from '../core/types.ts';
 import { KEYS } from '../storage/keys.ts';

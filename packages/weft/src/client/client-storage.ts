@@ -5,7 +5,7 @@ import {
   type ConditionalBatchCondition,
   type ScanOptions,
   type Storage,
-} from "../embedded/storage/src/index.ts";
+} from '../embedded/storage/src/index.ts';
 
 /**
  * Byte-oriented raw storage surface shared by local and HTTP clients.

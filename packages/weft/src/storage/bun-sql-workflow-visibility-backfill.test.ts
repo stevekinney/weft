@@ -4,7 +4,7 @@ import {
   createDiskBackedTestFixture,
   sqliteDatabaseSidecarSuffixes,
   type DiskBackedTestFixture,
-} from "../embedded/storage/src/testing/index.ts";
+} from '../embedded/storage/src/testing/index.ts';
 import {
   runWorkflowVisibilityBackfill,
   runWorkflowVisibilityDrop,
@@ -18,7 +18,7 @@ import type { WorkflowState } from '../core/types.ts';
 import { collectKeys } from '../testing/storage-backends.test-support.ts';
 import { KEYS } from './keys.ts';
 
-import { BunSQLiteStorage } from "../embedded/storage-bun-sqlite/src/index.ts";
+import { BunSQLiteStorage } from '../embedded/storage-bun-sqlite/src/index.ts';
 
 let currentStorage: BunSQLiteStorage | undefined;
 let currentFixture: DiskBackedTestFixture | undefined;

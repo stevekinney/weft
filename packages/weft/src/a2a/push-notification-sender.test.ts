@@ -6,8 +6,8 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 import { Webhook } from 'standardwebhooks';
 
-import { canonicalJson } from "../embedded/backchannel/src/internals.ts";
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { canonicalJson } from '../embedded/backchannel/src/internals.ts';
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { Outbox } from '../core/outbox.ts';
 import {
   callContext,

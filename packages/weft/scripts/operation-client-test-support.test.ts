@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { anonymousPrincipal } from "../src/embedded/backchannel/src/index.ts";
+import { anonymousPrincipal } from '../src/embedded/backchannel/src/index.ts';
 import { snapshotTestOperation } from './operation-client-test-support.ts';
 
 describe('snapshotTestOperation', () => {

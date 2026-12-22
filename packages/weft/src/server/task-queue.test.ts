@@ -2,7 +2,7 @@ import {
   restoreRealTimers,
   sleepForTesting,
   useFakeTimers,
-} from "../../test-support/embedded/testing/src/fake-timers.ts";
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
 import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test';
 
 import type { PendingTask, TaskResult } from './task-queue-types.ts';

@@ -1,8 +1,10 @@
 /**
  * WFT-78 acceptance criteria: `ownership: 'workflow-lease'` claim acquisition
- * across TWO REAL engine processes sharing ONE `MemoryStorage` — the actual
- * mechanism ADR 0002 exists to close (two engines both resuming/starting the
- * same workflow's next step), not a mock of it.
+ * between TWO REAL engines in this one test process, sharing ONE
+ * `MemoryStorage` — the actual mechanism ADR 0002 exists to close (two
+ * engines both resuming/starting the same workflow's next step), not a mock
+ * of it. The same races between separate OS processes on a shared on-disk or
+ * Postgres store are `src/testing/multi-engine-fencing-scenarios.test-support.ts`.
  *
  * Gate 1/Gate 2 construction wiring (actually instantiating a
  * `WorkflowClaimRegistry` from `Engine.create({ ownership: 'workflow-lease' })`)
@@ -19,7 +21,7 @@
  * `await`, so it is non-preemptible once started — the race under test here
  * is between two engines' independent, multi-`await` call chains (read epoch,
  * build fragment, THEN commit), which naturally interleave at each `await`
- * boundary and is exactly what a real cross-process race looks like.
+ * boundary, as two processes' call chains would.
  */
 import { ExtData, decode as msgpackDecode, encode as msgpackEncode } from '@msgpack/msgpack';
 import { describe, expect, it } from 'bun:test';
@@ -29,10 +31,13 @@ import {
   encodeStorageKeyComponent,
   type BatchOperation,
   type ConditionalBatchCondition,
-} from "../../embedded/storage/src/index.ts";
-import { waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
-import { rejectionOf, throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
-import { quietFor } from "../../../test-support/embedded/testing/src/wait-until.ts";
+} from '../../embedded/storage/src/index.ts';
+import { waitForCondition } from '../../../test-support/embedded/testing/src/fake-timers.ts';
+import {
+  rejectionOf,
+  throwingRejectionOf,
+} from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
+import { quietFor } from '../../../test-support/embedded/testing/src/wait-until.ts';
 import { GENERATION_KEYS } from '../../storage/generation-keys.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { decode, encode } from '../codec.ts';

@@ -34,7 +34,7 @@ import {
   DEFAULT_REST_MAX_BODY_BYTES,
   isOperationFault,
   readRestTextBody,
-} from "../embedded/backchannel/src/internals.ts";
+} from '../embedded/backchannel/src/internals.ts';
 import {
   type A2AAgentCardInput,
   type A2ASigningOptions,

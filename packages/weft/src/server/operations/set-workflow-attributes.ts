@@ -1,12 +1,12 @@
 import { z } from 'zod';
 
-import { type OperationFault, defineOperation } from "../../embedded/backchannel/src/index.ts";
+import { type OperationFault, defineOperation } from '../../embedded/backchannel/src/index.ts';
 import {
   type UnknownRestBinding,
   invalidParamsFault,
   isOperationFault,
   readRestJsonBody,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import type { Engine } from '../../core/engine.ts';
 import { StartWorkflowValidationError } from '../../core/start-workflow-validation.ts';
 import type { SearchAttributeValue } from '../../core/types.ts';

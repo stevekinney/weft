@@ -14,14 +14,14 @@
  */
 import { describe, expect, it, mock, spyOn } from 'bun:test';
 
-import { MemoryStorage, type Storage } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage, type Storage } from '../../embedded/storage/src/index.ts';
 import {
   createDeferred,
   drainMicrotasks,
   expectPromisePending,
   waitForCondition,
-} from "../../../test-support/embedded/testing/src/fake-timers.ts";
-import { rejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+} from '../../../test-support/embedded/testing/src/fake-timers.ts';
+import { rejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { decode, encode } from '../codec/api.ts';
 import { durableActivity, DurableActivityScopeError } from '../context/durable-activity.ts';

@@ -1,7 +1,7 @@
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { describe, expect, it } from 'bun:test';
 
-import { createOperationHandler } from "../../embedded/backchannel/src/index.ts";
+import { createOperationHandler } from '../../embedded/backchannel/src/index.ts';
 import { encode } from '../../core/codec.ts';
 import { Engine } from '../../core/engine.ts';
 import { handleRequest } from './index.ts';

@@ -1,4 +1,4 @@
-import { requireStorageCapability } from "../../../embedded/storage/src/index.ts";
+import { requireStorageCapability } from '../../../embedded/storage/src/index.ts';
 import { KEYS } from '../../../storage/keys.ts';
 import {
   assertIdAndIdempotencyKeyExclusive,

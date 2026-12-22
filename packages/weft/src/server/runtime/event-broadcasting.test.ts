@@ -1,6 +1,6 @@
 import { describe, expect, it, spyOn } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { decode, encode } from '../../core/codec.ts';
 import { Engine } from '../../core/engine.ts';
 import {
@@ -218,6 +218,41 @@ describe('wireEventBroadcasting', () => {
       kind: AlertFiredEvent.type,
       payload: { metric: 'queue-depth', threshold: 10, currentValue: 11 },
     });
+  });
+
+  it('stamps fleet and watch frames with the injected clock instead of the wall clock (COR-3308)', async () => {
+    const injectedTime = Date.parse('2026-11-02T10:44:00-06:00');
+    const engine = new Engine({ storage: new MemoryStorage() });
+    const fleetEventFeed = createFleetEventFeed(engine.storage);
+    const published: string[] = [];
+    const handle = wireEventBroadcasting(
+      engine,
+      {
+        publish(_channel: string, message: string) {
+          published.push(message);
+        },
+      } as never,
+      { fleetEventFeed, clock: () => injectedTime },
+    );
+
+    engine.dispatchEvent(new AlertFiredEvent('queue-depth', 10, 11));
+    engine.dispatchEvent(new WorkflowSuspendedEvent('wf-clock'));
+
+    await waitFor(async () => published.length === 1, { label: 'watch event published' });
+    const events: FleetEventEnvelope[] = [];
+    await waitFor(
+      async () => {
+        events.length = 0;
+        for await (const envelope of fleetEventFeed.replay()) events.push(envelope);
+        return events.length === 1;
+      },
+      { label: 'fleet alert event persisted' },
+    );
+    handle.dispose();
+    engine[Symbol.dispose]();
+
+    expect(events[0]!.emittedAtMs).toBe(injectedTime);
+    expect(JSON.parse(published[0]!).timestamp).toBe(injectedTime);
   });
 
   it('publishes the realm, lease, rejection, deployment and queue-depth events through the fleet feed with identifier-only payloads (COR-1724)', async () => {

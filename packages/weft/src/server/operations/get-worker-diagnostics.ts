@@ -18,8 +18,8 @@
 
 import { z } from 'zod';
 
-import { defineOperation } from "../../embedded/backchannel/src/index.ts";
-import type { UnknownRestBinding } from "../../embedded/backchannel/src/internals.ts";
+import { defineOperation } from '../../embedded/backchannel/src/index.ts';
+import type { UnknownRestBinding } from '../../embedded/backchannel/src/internals.ts';
 import type { WorkerHealth, WorkerRegistry, WorkerTransport } from '../../worker/registry.ts';
 import { shapeWeftOperationFaultAsJson } from '../weft-operation-fault.ts';
 

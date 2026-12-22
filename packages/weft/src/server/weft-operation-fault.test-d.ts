@@ -1,4 +1,4 @@
-import type { OperationFault } from "../embedded/backchannel/src/index.ts";
+import type { OperationFault } from '../embedded/backchannel/src/index.ts';
 import type { WorkflowCompatibilityReason } from '../core/contract/compatibility.ts';
 import type { WorkflowSourceRejectionReason } from '../core/source/errors.ts';
 import type { WeftErrorCode } from '../core/weft-error.ts';

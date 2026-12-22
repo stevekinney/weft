@@ -8,7 +8,7 @@
  */
 import { describe, expect, it, spyOn } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { ActivityRegistry } from '../activity-registry.ts';
 import { ScheduleFiredEvent } from '../events.ts';
 import { buildWorkflowManifestFromDefinition } from '../registry-workflow-manifest.ts';

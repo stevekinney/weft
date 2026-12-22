@@ -21,8 +21,8 @@
  * @module server/engine-event-feed-backend
  */
 
-import { encodeCursor } from "../embedded/backchannel/src/index.ts";
-import { type EventSelector } from "../embedded/backchannel/src/internals.ts";
+import { encodeCursor } from '../embedded/backchannel/src/index.ts';
+import { type EventSelector } from '../embedded/backchannel/src/internals.ts';
 import type {
   RegistryAgnosticEngine,
   WorkflowFeedRecord,

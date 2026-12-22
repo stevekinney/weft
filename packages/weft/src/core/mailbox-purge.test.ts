@@ -9,8 +9,8 @@ import { describe, expect, it } from 'bun:test';
 import { KEYS } from '../storage/keys.ts';
 import { collectKeys } from '../testing/storage-backends.test-support.ts';
 
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
-import { rejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
+import { rejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { MailboxContentionError } from './mailbox-internals.ts';
 import { ApplicationCommandValidationError } from './mailbox-validation.ts';
 import { admitOne, claimOne, commandInput, createMailboxFixture } from './mailbox.test-support.ts';

@@ -1,4 +1,4 @@
-import { waitForever } from "../../test-support/embedded/testing/src/fake-timers.ts";
+import { waitForever } from '../../test-support/embedded/testing/src/fake-timers.ts';
 import { afterEach, describe, expect, it } from 'bun:test';
 
 import { flush, storageBackends, teardown } from '../testing/storage-backends.test-support.ts';

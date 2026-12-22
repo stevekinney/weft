@@ -20,9 +20,12 @@ import {
   defineOperation,
   principalFromApiKey,
   principalFromJwtClaims,
-} from "../../embedded/backchannel/src/index.ts";
-import { createOperationRegistry, executeOperation } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+} from '../../embedded/backchannel/src/index.ts';
+import {
+  createOperationRegistry,
+  executeOperation,
+} from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { Engine } from '../../core/engine.ts';
 import { METRICS, MetricsCollector } from '../../observability/metrics.ts';
 import { handleRequest } from '../handler.ts';

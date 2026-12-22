@@ -1,5 +1,6 @@
 import type { ContextOperationRequest } from '../context.ts';
 import type { TimerEntry, WorkflowState } from '../types.ts';
+import { wakeBranchSleep } from './branch-sleep-timers.ts';
 import { clearPendingAtomicWorkflowCommitSideEffects } from './checkpoint-side-effects.ts';
 import { isHeldGenerationAbandoned } from './execution-attempts.ts';
 import type {
@@ -54,6 +55,9 @@ export async function handleSleepTimerWithAcknowledgement(
     // the scheduler collects it instead of retrying the obsolete fire forever.
     return;
   }
+  // A `ctx.race()` or `ctx.all()` branch owns its sleep: wake it, with no acknowledgement to wait
+  // for (see `branch-sleep-timers.ts`).
+  if (wakeBranchSleep(internals, entry)) return;
   if (await shouldIgnoreUnclaimedSleepTimer(internals, entry, operationId, loadWorkflowState))
     return;
 

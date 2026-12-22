@@ -1,4 +1,4 @@
-import { storageHas } from "../../embedded/storage/src/index.ts";
+import { storageHas } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { deserializeCheckpoint } from '../checkpoint.ts';
 import type { ContextOperationRequest } from '../context.ts';
@@ -7,6 +7,7 @@ import type { Checkpoint, StartOptions, TimerEntry, WorkflowState } from '../typ
 import { adoptLaunchCheckpoint } from './checkpoint-commit-snapshots.ts';
 import { notifyConditionWaiters, notifyConditionWaitersForTimerFire } from './condition-waiters.ts';
 import { commitDelayedStartRunning } from './delayed-start-commit.ts';
+import { deferDivergentDelayedStart } from './delayed-start-deferral.ts';
 import { currentExecutionAttempt } from './execution-attempts.ts';
 import type { EngineInternals } from './internals.ts';
 import { resolveDelayedStartRegistrationOrFail } from './lifecycle/delayed-start-registration.ts';
@@ -17,6 +18,7 @@ import {
   letGoOfPendingLaunch,
   type PendingLaunch,
 } from './local-execution.ts';
+import { resumedRunDivergesFromWorkerBinding } from './pinned-revision-guard.ts';
 import { registerSleepResolver } from './sleep-resolver-registration.ts';
 import {
   acknowledgeSupersededSleepTimers,
@@ -150,28 +152,38 @@ function isPendingDelayedStart(state: WorkflowState | null): state is WorkflowSt
   return state !== null && state.status === 'pending';
 }
 
+type DelayedStartCallbacks = Pick<
+  TimeOperationCallbacks,
+  | 'beginWorkflowExecution'
+  | 'dispatchEvent'
+  | 'failWorkflow'
+  | 'handleCleanupError'
+  | 'loadWorkflowStartHeaders'
+  | 'loadWorkflowState'
+  | 'resolveExecutableRegistrationForRevision'
+  | 'runSerializedWorkflowStateWrite'
+  | 'setWorkflowStartHeaders'
+  | 'workflowVersionTupleFromState'
+>;
+
 export async function startDelayedWorkflow(
   internals: EngineInternals,
   entry: TimerEntry,
-  callbacks: Pick<
-    TimeOperationCallbacks,
-    | 'beginWorkflowExecution'
-    | 'dispatchEvent'
-    | 'failWorkflow'
-    | 'handleCleanupError'
-    | 'loadWorkflowStartHeaders'
-    | 'loadWorkflowState'
-    | 'resolveExecutableRegistrationForRevision'
-    | 'runSerializedWorkflowStateWrite'
-    | 'setWorkflowStartHeaders'
-    | 'workflowVersionTupleFromState'
-  >,
-): Promise<void> {
+  callbacks: DelayedStartCallbacks,
+): Promise<TimerFiredOutcome> {
   const state = await callbacks.loadWorkflowState(entry.workflowId);
   if (!isPendingDelayedStart(state)) {
     return;
   }
+  return launchPendingDelayedWorkflow(internals, entry, state, callbacks);
+}
 
+async function launchPendingDelayedWorkflow(
+  internals: EngineInternals,
+  entry: TimerEntry,
+  state: WorkflowState,
+  callbacks: DelayedStartCallbacks,
+): Promise<TimerFiredOutcome> {
   const loadedCheckpoint = await loadDelayedWorkflowCheckpoint(internals, entry, callbacks);
   if (!loadedCheckpoint) {
     return;
@@ -195,6 +207,12 @@ export async function startDelayedWorkflow(
   // `state.revision` here would silently mis-stamp the identity cache
   // (WFT-19 review round 7) — mirrors `resume.ts`'s `resolvedRevision`.
   const { entry: registration, revision: resolvedRevision } = resolvedRegistration;
+  // A pin this engine cannot honor (COR-3120): stand aside, with the run untouched and no log. The
+  // revision compared is the one the resolver just loaded for this launch.
+  if (await resumedRunDivergesFromWorkerBinding(internals, state, resolvedRevision)) {
+    await deferDivergentDelayedStart(internals, entry, resolvedRevision);
+    return 'retain';
+  }
 
   const now = internals.options.getNow();
   const executionDeadline = await resolveDelayedExecutionDeadline(internals, entry, now, callbacks);
@@ -355,8 +373,7 @@ export async function handleTimerFired(
   }
 
   if (entry.kind === 'delayed-start') {
-    await startDelayedWorkflow(internals, entry, callbacks);
-    return;
+    return startDelayedWorkflow(internals, entry, callbacks);
   }
 
   if (entry.kind === 'terminal-cleanup') {

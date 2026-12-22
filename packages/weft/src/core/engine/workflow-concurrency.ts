@@ -2,7 +2,7 @@ import {
   storageConditionalBatch,
   type BatchOperation,
   type ConditionalBatchCondition,
-} from "../../embedded/storage/src/index.ts";
+} from '../../embedded/storage/src/index.ts';
 import { sleep } from '../../runtime/portable.ts';
 import { KEYS } from '../../storage/keys.ts';
 import {

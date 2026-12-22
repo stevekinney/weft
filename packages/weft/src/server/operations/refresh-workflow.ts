@@ -21,8 +21,11 @@
 
 import { z } from 'zod';
 
-import { type OperationFault, defineOperation } from "../../embedded/backchannel/src/index.ts";
-import { type UnknownRestBinding, invalidParamsFault } from "../../embedded/backchannel/src/internals.ts";
+import { type OperationFault, defineOperation } from '../../embedded/backchannel/src/index.ts';
+import {
+  type UnknownRestBinding,
+  invalidParamsFault,
+} from '../../embedded/backchannel/src/internals.ts';
 import {
   type WorkflowCatalogActivationResult,
   WorkflowRefreshError,

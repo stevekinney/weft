@@ -1,7 +1,7 @@
-import { waitForever } from "../../test-support/embedded/testing/src/fake-timers.ts";
+import { waitForever } from '../../test-support/embedded/testing/src/fake-timers.ts';
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { type Storage as WeftStorage, MemoryStorage } from "../embedded/storage/src/index.ts";
+import { type Storage as WeftStorage, MemoryStorage } from '../embedded/storage/src/index.ts';
 import { flush } from '../testing/storage-backends.test-support.ts';
 import { Engine } from './engine.ts';
 import { CleanupWarningEvent } from './events.ts';

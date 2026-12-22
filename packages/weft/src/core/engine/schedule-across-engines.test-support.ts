@@ -3,8 +3,8 @@
  * engines over one store, each behind a handle that can park one of its writes, and the reads and
  * ticks the tests make around them.
  */
-import type { BatchOperation, Storage } from "../../embedded/storage/src/index.ts";
-import { BunSQLiteStorage } from "../../embedded/storage-bun-sqlite/src/index.ts";
+import type { BatchOperation, Storage } from '../../embedded/storage/src/index.ts';
+import { BunSQLiteStorage } from '../../embedded/storage-bun-sqlite/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import type { Engine } from '../engine.ts';
 import type { ScheduleOptions, ScheduleState } from '../types.ts';

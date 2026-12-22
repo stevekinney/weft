@@ -1,6 +1,7 @@
+import { bunServerHost } from '@lostgradient/weft/bun';
 import { afterEach, describe, expect, it, mock } from 'bun:test';
 
-import { waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+import { waitForCondition } from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import { Engine } from '../../core/engine.ts';
 import { serve, type WeftServer } from '../../server/index.ts';
 import { TestEngine } from '../../testing/test-engine.ts';
@@ -126,6 +127,7 @@ describe('durable state, remote worker, and testing-harness parity', () => {
     // actual value/error into `engine.completeAsyncActivity`/`failAsyncActivity`.
     engine = new Engine({ activityExecution: { mode: 'remote' } });
     server = serve({
+      host: bunServerHost,
       engine,
       port: 0,
       unauthenticatedAccess: 'allow',

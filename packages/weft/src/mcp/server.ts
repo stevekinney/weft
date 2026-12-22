@@ -10,7 +10,7 @@ import {
   type RegisteredTool,
 } from '@modelcontextprotocol/server';
 
-import type { Principal } from "../embedded/backchannel/src/index.ts";
+import type { Principal } from '../embedded/backchannel/src/index.ts';
 import type { Engine } from '../core/engine.ts';
 import { VERSION } from '../version.ts';
 import { McpToolExecutionError, type McpAccessContext } from './access.ts';

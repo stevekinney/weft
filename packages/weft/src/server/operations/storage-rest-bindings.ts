@@ -6,7 +6,7 @@ import {
   isOperationFault,
   readRestBodyBounded,
   readRestJsonBody,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import type {
   StorageConditionalBatchOutput,
   StoragePreviewOutput,

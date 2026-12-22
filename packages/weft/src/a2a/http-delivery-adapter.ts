@@ -14,7 +14,7 @@
 import { hmac } from '@noble/hashes/hmac.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 
-import { decodeBase64ToBytes, encodeBytesToBase64 } from "../embedded/storage/src/index.ts";
+import { decodeBase64ToBytes, encodeBytesToBase64 } from '../embedded/storage/src/index.ts';
 import type {
   ApplicationDeliveryAdapter,
   ApplicationDeliveryOutcome,

@@ -8,7 +8,7 @@ import {
   UnsupportedOperationError,
 } from '@a2a-js/sdk/errors';
 
-import { rejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { rejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { workflow } from '../core/types.ts';
 import { createPushFixture, onCleanup } from './push-delivery.test-support.ts';
 import { securitySchemesFromAuthConfig } from './security-schemes.ts';

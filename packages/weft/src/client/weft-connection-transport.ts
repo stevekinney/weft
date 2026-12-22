@@ -1,7 +1,7 @@
 import {
   httpJsonRpcTransport as httpJsonRpcTransportForServer,
   type CatalogTransport,
-} from "../embedded/backchannel/src/client/index.ts";
+} from '../embedded/backchannel/src/client/index.ts';
 import { resolveConnection, type ConnectionOptions } from '../connection.ts';
 
 /**

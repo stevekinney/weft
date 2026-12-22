@@ -16,7 +16,7 @@
 
 import { describe, expect, it } from 'bun:test';
 
-import { isValidOperationName } from "../embedded/backchannel/src/index.ts";
+import { isValidOperationName } from '../embedded/backchannel/src/index.ts';
 import { REST_BINDINGS, createLiveOperationRegistry } from './rest-bindings.ts';
 
 describe('REST_BINDINGS', () => {

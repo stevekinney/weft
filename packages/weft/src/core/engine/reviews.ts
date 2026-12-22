@@ -1,4 +1,4 @@
-import { encodeStorageKeyComponent } from "../../embedded/storage/src/index.ts";
+import { encodeStorageKeyComponent } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { ReviewCompletedEvent, ReviewRequestedEvent } from '../review/events.ts';
 import {

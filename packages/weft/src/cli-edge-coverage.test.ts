@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { BunSQLiteStorage } from "./embedded/storage-bun-sqlite/src/index.ts";
+import { BunSQLiteStorage } from './embedded/storage-bun-sqlite/src/index.ts';
 import { executeSchedule, executeTimeline, parseCliArguments } from './cli/index.ts';
 import { advanceCheckpoint, createCheckpoint, encode, KEYS, serializeCheckpoint } from './index.ts';
 

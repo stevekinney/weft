@@ -2,8 +2,12 @@ import { describe, expect, it } from 'bun:test';
 
 import { RequestMalformedError, toJsonRpcError } from '@a2a-js/sdk/errors';
 
-import { MemoryStorage, type Storage, type StorageCapabilities } from "../embedded/storage/src/index.ts";
-import { rejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import {
+  MemoryStorage,
+  type Storage,
+  type StorageCapabilities,
+} from '../embedded/storage/src/index.ts';
+import { rejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import {
   a2aStoreBackends,
   callContext,

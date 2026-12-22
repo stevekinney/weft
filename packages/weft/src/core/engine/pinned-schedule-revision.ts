@@ -19,7 +19,7 @@
  * @module core/engine/pinned-schedule-revision
  */
 
-import type { ConditionalBatchCondition } from "../../embedded/storage/src/index.ts";
+import type { ConditionalBatchCondition } from '../../embedded/storage/src/index.ts';
 import type { ScheduleRevisionPolicy, ScheduleState } from '../types.ts';
 import { releaseInFlightStart, reserveInFlightStart } from './catalog-removal.ts';
 import {

@@ -14,8 +14,8 @@ import {
   type BatchOperation,
   type ConditionalBatchCondition,
   MemoryStorage,
-} from "../embedded/storage/src/index.ts";
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+} from '../embedded/storage/src/index.ts';
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { createFleetEventFeed } from '../server/fleet-event-feed.ts';
 import { KEYS } from '../storage/keys.ts';
 import {

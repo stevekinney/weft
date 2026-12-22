@@ -1,8 +1,8 @@
-import { sleepForTesting } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+import { sleepForTesting } from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import { describe, expect, it } from 'bun:test';
 
-import { throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
-import { awakeTurns } from "../../../test-support/embedded/testing/src/wait-until.ts";
+import { throwingRejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
+import { awakeTurns } from '../../../test-support/embedded/testing/src/wait-until.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { TestEngine } from '../../testing/test-engine.ts';
 import { ActivityRegistry } from '../activity-registry.ts';

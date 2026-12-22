@@ -1,9 +1,9 @@
-import { type Principal } from "../../embedded/backchannel/src/index.ts";
+import { type Principal } from '../../embedded/backchannel/src/index.ts';
 import {
   isAuthenticated,
   readRestJsonBody,
   type RestBodyReadOptions,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import {
   decodeRemoteTaskRecord,
   taskLedgerKey,

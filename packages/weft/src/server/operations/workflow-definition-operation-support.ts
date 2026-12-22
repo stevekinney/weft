@@ -8,7 +8,7 @@
 
 import { z } from 'zod';
 
-import type { AccessPolicy } from "../../embedded/backchannel/src/internals.ts";
+import type { AccessPolicy } from '../../embedded/backchannel/src/internals.ts';
 import { Engine } from '../../core/engine.ts';
 
 /**

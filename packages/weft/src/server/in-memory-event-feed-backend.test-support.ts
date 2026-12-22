@@ -6,7 +6,7 @@
  * @module server/in-memory-event-feed-backend
  */
 
-import type { EventSelector } from "../embedded/backchannel/src/internals.ts";
+import type { EventSelector } from '../embedded/backchannel/src/internals.ts';
 import type { EventEnvelope, WorkflowEventFeedBackend } from './workflow-event-feed.ts';
 
 export type InMemoryEventBackend = WorkflowEventFeedBackend & {

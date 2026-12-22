@@ -541,9 +541,11 @@ A request selects a **target** by name and supplies nothing else. Targets are wo
 import { Engine, serve } from '@lostgradient/weft';
 import { MemoryStorage } from '@lostgradient/storage';
 import { createConformanceTargets } from '@lostgradient/weft/testing';
+import { bunServerHost } from '@lostgradient/weft/bun';
 
 const engine = new Engine({ storage: new MemoryStorage() });
 await using server = serve({
+  host: bunServerHost,
   engine,
   port: 0,
   conformanceTargets: createConformanceTargets({

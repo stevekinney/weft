@@ -6,6 +6,8 @@
 import { describe, expect, it } from 'bun:test';
 
 import type { WorkflowStatus } from '../../types.ts';
+import { Engine } from '../index.ts';
+import { getInternals } from '../internals.ts';
 import { isolateRecoveryFailure } from './recovery-isolation.ts';
 import { WorkflowNotResumableError } from './workflow-not-resumable-error.ts';
 
@@ -24,18 +26,32 @@ describe('isolateRecoveryFailure and a run a resume cannot continue', () => {
 
   for (const status of terminalStatuses) {
     it(`isolates a run whose status became "${status}"`, async () => {
+      using engine = new Engine({ backgroundTasks: 'manual' });
       const error = new WorkflowNotResumableError('ended-elsewhere', status);
       expect(
-        await isolateRecoveryFailure('ended-elsewhere', untouchedCallbacks, undefined, error),
+        await isolateRecoveryFailure(
+          'ended-elsewhere',
+          untouchedCallbacks,
+          undefined,
+          error,
+          getInternals(engine),
+        ),
       ).toBeNull();
     });
   }
 
   it('rethrows for a status that is not terminal', async () => {
+    using engine = new Engine({ backgroundTasks: 'manual' });
     const error = new WorkflowNotResumableError('still-pending', 'pending');
     let thrown: unknown;
     try {
-      await isolateRecoveryFailure('still-pending', untouchedCallbacks, undefined, error);
+      await isolateRecoveryFailure(
+        'still-pending',
+        untouchedCallbacks,
+        undefined,
+        error,
+        getInternals(engine),
+      );
     } catch (caught) {
       thrown = caught;
     }

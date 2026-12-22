@@ -1,6 +1,6 @@
-import { sleepForTesting } from "../../test-support/embedded/testing/src/fake-timers.ts";
-import { HANG_GUARD_MILLISECONDS } from "../../test-support/embedded/testing/src/hang-guard.ts";
-import { awakeTurns } from "../../test-support/embedded/testing/src/wait-until.ts";
+import { sleepForTesting } from '../../test-support/embedded/testing/src/fake-timers.ts';
+import { HANG_GUARD_MILLISECONDS } from '../../test-support/embedded/testing/src/hang-guard.ts';
+import { awakeTurns } from '../../test-support/embedded/testing/src/wait-until.ts';
 import { describe, expect, it } from 'bun:test';
 import type { ActivityContext, WorkflowContext } from '../core/types.ts';
 import { activity, signal } from '../core/types.ts';

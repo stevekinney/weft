@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'bun:test';
 import { WEFT_SCOPE_VOCABULARY } from '../../authorization-scopes.ts';
 
-import { principalFromJwtClaims } from "../../embedded/backchannel/src/index.ts";
-import { createOperationRegistry, executeOperation } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { principalFromJwtClaims } from '../../embedded/backchannel/src/index.ts';
+import {
+  createOperationRegistry,
+  executeOperation,
+} from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { handleRequest } from '../handler.ts';
 import { createLiveOperationRegistry, REST_BINDINGS } from '../rest-bindings.ts';
 import * as fixture from './get-task-detail.test-support.ts';

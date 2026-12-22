@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import * as zlib from 'node:zlib';
 
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { setPortableRuntimeTestOverridesForTesting } from '../runtime/portable.ts';
 import {
   compressPayload,

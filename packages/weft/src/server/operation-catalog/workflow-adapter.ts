@@ -8,12 +8,12 @@ import {
   type UnknownKeyPolicy,
   defineOperation,
   validateOperationName,
-} from "../../embedded/backchannel/src/index.ts";
+} from '../../embedded/backchannel/src/index.ts';
 import {
   type AccessPolicy,
   type AuthorizationDecision,
   invalidParamsFault,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import {
   WorkflowAlreadyExistsError,
   WorkflowNotRegisteredError,

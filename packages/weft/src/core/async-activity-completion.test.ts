@@ -15,8 +15,11 @@ import {
   type BatchOperation,
   type ConditionalBatchCondition,
   MemoryStorage,
-} from "../embedded/storage/src/index.ts";
-import { rejectionOf, throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+} from '../embedded/storage/src/index.ts';
+import {
+  rejectionOf,
+  throwingRejectionOf,
+} from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { LocalClient } from '../client/local.ts';
 import { KEYS } from '../storage/keys.ts';
 import { nextAsyncPendingToken } from '../testing/async-activity.test-support.ts';

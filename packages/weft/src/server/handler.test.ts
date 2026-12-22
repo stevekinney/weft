@@ -1,9 +1,9 @@
-import { sleepForTesting } from "../../test-support/embedded/testing/src/fake-timers.ts";
+import { sleepForTesting } from '../../test-support/embedded/testing/src/fake-timers.ts';
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { principalFromApiKey } from "../embedded/backchannel/src/index.ts";
-import type { UnknownRestBinding } from "../embedded/backchannel/src/internals.ts";
-import { encodeStorageKeyComponent, MemoryStorage } from "../embedded/storage/src/index.ts";
+import { principalFromApiKey } from '../embedded/backchannel/src/index.ts';
+import type { UnknownRestBinding } from '../embedded/backchannel/src/internals.ts';
+import { encodeStorageKeyComponent, MemoryStorage } from '../embedded/storage/src/index.ts';
 import { decode, encode } from '../core/codec.ts';
 import { Engine, ENGINE_WAIT_FOR_SIGNAL_WAITER_FOR_TESTING } from '../core/engine.ts';
 import { StartWorkflowValidationError } from '../core/start-workflow-validation.ts';

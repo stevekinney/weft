@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
-import { createCoreStorageAdapter } from "../embedded/storage/src/testing/index.ts";
-import { rejectionOf, throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
+import { createCoreStorageAdapter } from '../embedded/storage/src/testing/index.ts';
+import {
+  rejectionOf,
+  throwingRejectionOf,
+} from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { DEFAULT_SCOPE, KEYS } from '../index.ts';
 import {
   AtomicState,

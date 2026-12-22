@@ -8,8 +8,8 @@ import {
   MemoryStorage,
   type BatchOperation,
   type ConditionalBatchCondition,
-} from "../../../embedded/storage/src/index.ts";
-import { createDeferred } from "../../../../test-support/embedded/testing/src/fake-timers.ts";
+} from '../../../embedded/storage/src/index.ts';
+import { createDeferred } from '../../../../test-support/embedded/testing/src/fake-timers.ts';
 import { KEYS } from '../../../storage/keys.ts';
 import type { Checkpoint } from '../../types.ts';
 import { parkedOnSignal } from '../checkpoint-conflict.test-support.ts';

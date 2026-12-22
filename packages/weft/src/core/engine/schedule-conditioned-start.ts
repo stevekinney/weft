@@ -5,7 +5,7 @@
  * same decision: the batch of the one that loses does not commit, and nothing launches.
  */
 
-import { storageValuesEqual } from "../../embedded/storage/src/index.ts";
+import { storageValuesEqual } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { WorkflowAlreadyExistsError } from './errors.ts';
 import type { EngineInternals } from './internals.ts';

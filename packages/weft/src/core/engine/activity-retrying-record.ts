@@ -13,7 +13,10 @@
  *
  * @module core/engine/activity-retrying-record
  */
-import { tryDecodeStorageKeyComponent, type BatchOperation } from "../../embedded/storage/src/index.ts";
+import {
+  tryDecodeStorageKeyComponent,
+  type BatchOperation,
+} from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { decode, encode } from '../codec.ts';
 import { readRetryingActivity } from '../context/activity-retry-state.ts';

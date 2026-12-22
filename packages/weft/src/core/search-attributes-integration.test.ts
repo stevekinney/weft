@@ -1,4 +1,7 @@
-import { sleepForTesting, waitForCondition } from "../../test-support/embedded/testing/src/fake-timers.ts";
+import {
+  sleepForTesting,
+  waitForCondition,
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
 import { afterEach, describe, expect, it } from 'bun:test';
 
 import { KEYS } from '../storage/keys.ts';

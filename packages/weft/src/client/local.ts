@@ -8,7 +8,7 @@
  * @module client/local
  */
 
-import { createCatalogClient } from "../embedded/backchannel/src/client/index.ts";
+import { createCatalogClient } from '../embedded/backchannel/src/client/index.ts';
 import type { Engine } from '../core/engine.ts';
 import {
   runtimeWorkflowEngine,

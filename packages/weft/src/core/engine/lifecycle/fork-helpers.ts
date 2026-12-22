@@ -1,4 +1,7 @@
-import type { BatchOperation, ConditionalBatchCondition } from "../../../embedded/storage/src/index.ts";
+import type {
+  BatchOperation,
+  ConditionalBatchCondition,
+} from '../../../embedded/storage/src/index.ts';
 import { KEYS } from '../../../storage/keys.ts';
 import { deserializeCheckpoint } from '../../checkpoint.ts';
 import { encode } from '../../codec.ts';

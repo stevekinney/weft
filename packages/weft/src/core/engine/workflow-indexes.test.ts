@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { type BatchOperation, MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { type BatchOperation, MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { encode } from '../codec.ts';
 import type { WorkflowState } from '../types.ts';

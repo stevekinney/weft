@@ -11,13 +11,13 @@
  * @module client/http-operations
  */
 
-import { isFaultCode } from "../embedded/backchannel/src/index.ts";
+import { isFaultCode } from '../embedded/backchannel/src/index.ts';
 import type {
   CatalogCallOptions,
   CatalogFetch,
   CatalogTransport,
   ClientRestOperationBinding,
-} from "../embedded/backchannel/src/client/index.ts";
+} from '../embedded/backchannel/src/client/index.ts';
 import { HttpClientError, parseFaultAdvice, request } from './http-request.ts';
 
 type JsonRpcSuccess = { readonly result: unknown };

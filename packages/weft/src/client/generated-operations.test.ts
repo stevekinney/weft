@@ -1,3 +1,4 @@
+import { bunServerHost } from '@lostgradient/weft/bun';
 /**
  * Regression coverage for the catalog-generated operation layer that both
  * {@link LocalClient} and {@link HttpClient} expose through `client.operations`
@@ -12,8 +13,8 @@
 
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { encode } from '../core/codec.ts';
 import { Engine } from '../core/engine.ts';
 import { encodeScheduleRunMetadata } from '../core/engine/schedule-run-metadata.ts';
@@ -318,6 +319,7 @@ describe('HttpClient catalog operations', () => {
     // client speaks; the bare handleRequest REST table does not. The api-key
     // auth grants the scopes the uncurated system operations require.
     server = serve({
+      host: bunServerHost,
       engine,
       port: 0,
       auth: {

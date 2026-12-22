@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { ParameterizedAccessHint } from "../../embedded/backchannel/src/internals.ts";
+import type { ParameterizedAccessHint } from '../../embedded/backchannel/src/internals.ts';
 import type { FleetEventEnvelope, FleetEventGapEnvelope } from '../fleet-event-feed.ts';
 import type { EventEnvelope } from '../workflow-event-feed.ts';
 

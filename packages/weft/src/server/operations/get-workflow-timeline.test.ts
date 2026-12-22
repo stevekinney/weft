@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { type OperationFault, defineOperation } from "../../embedded/backchannel/src/index.ts";
-import { createOperationRegistry } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { type OperationFault, defineOperation } from '../../embedded/backchannel/src/index.ts';
+import { createOperationRegistry } from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { decode } from '../../core/codec.ts';
 import { Engine } from '../../core/engine.ts';
 import { type WorkflowContext, workflow } from '../../core/types.ts';
@@ -114,6 +114,31 @@ describe('weft.workflows.timeline.get', () => {
         ],
       },
     ]);
+  });
+
+  it('preserves nested coordinator branches and children in the output contract', () => {
+    const nested = {
+      index: 1,
+      operationId: 'nested',
+      operationType: 'activity',
+      operationLabel: 'inner',
+      outcome: 'won' as const,
+      futureField: { retained: true },
+    };
+    const parent = { ...nested, operationId: 'parent', branches: [nested] };
+    const timeline = [
+      {
+        step: 1,
+        operationType: 'race',
+        operationLabel: 'outer',
+        inputSummary: '',
+        timestamp: 5,
+        status: 'completed' as const,
+        branches: [parent],
+        children: [parent],
+      },
+    ];
+    expect(getWorkflowTimelineOperation.outputSchema.parse(timeline)).toEqual(timeline);
   });
 
   it('returns 404 with the canonical error body when the workflow does not exist', async () => {

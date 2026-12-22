@@ -4,6 +4,7 @@ import { WeftError } from '../weft-error.ts';
 import type { EngineInternals } from './internals.ts';
 import { awaitScheduledRunTurn } from './schedule-current-run.ts';
 import { resolveEffectiveScheduleFireAt } from './schedule-jitter.ts';
+import { scheduleLateAfterMilliseconds } from './schedule-lateness.ts';
 import {
   dispatchMissedFires,
   gapMisses,
@@ -40,23 +41,7 @@ import {
 import type { ScheduleCallbacks } from './schedules.ts';
 import { runSerializedScheduleStateOperation } from './storage-io.ts';
 
-/**
- * How far past one poll interval a tick may land before a non-backfill occurrence it reaches
- * counts as missed. The scheduler only sees an occurrence when a poll tick lands after it, so a
- * healthy engine reaches it up to a whole poll interval late, plus the tick's own drift
- * (COR-1616). Only lateness beyond both, such as an engine that was down, is a missed fire.
- */
-const SCHEDULE_LATE_GRACE_MILLISECONDS = 1000;
 const MAX_SCHEDULE_BACKFILL_OCCURRENCES_PER_TICK = 256;
-
-/**
- * How long after its (jittered) fire time a non-backfill occurrence may be reached and still start
- * a run: one poll interval plus {@link SCHEDULE_LATE_GRACE_MILLISECONDS}. A tick that lands later
- * counts it, and every occurrence up to the tick, as missed.
- */
-export function scheduleLateAfterMilliseconds(internals: EngineInternals): number {
-  return internals.options.schedulerPollIntervalMs + SCHEDULE_LATE_GRACE_MILLISECONDS;
-}
 const MAX_MISSED_FIRE_COUNT_PER_TICK = MAX_SCHEDULE_BACKFILL_OCCURRENCES_PER_TICK;
 
 type ActiveScheduleTimerState = ScheduleState & { nextFireAt: number };
@@ -373,9 +358,15 @@ function resumePointOfCatchUp(state: ActiveScheduleTimerState): {
   return { firedThrough: lastFireAt, firstDueAt: getNextScheduleOccurrence(state, lastFireAt) };
 }
 
-function planScheduleTimerWork(
+/**
+ * What one tick of an active schedule does, from the schedule and the instant alone: the
+ * occurrences it starts, what it missed, and the last instant it accounted for. A tick that
+ * reaches the timer more than `lateAfterMilliseconds` after `lateSince` starts nothing and counts
+ * every occurrence up to `now` missed, unless the schedule backfills.
+ */
+export function planScheduleTimerWork(
   state: ActiveScheduleTimerState,
-  entry: TimerEntry,
+  entry: Pick<TimerEntry, 'fireAt'>,
   now: number,
   lateAfterMilliseconds: number,
   lateSince: number,

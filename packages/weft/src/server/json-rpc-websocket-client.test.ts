@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from 'bun:test';
 
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { waitForMessage } from './json-rpc-websocket-client.test-support.ts';
 
 /**

@@ -6,12 +6,12 @@
  * @module cli/cli-fault
  */
 
-import { isFaultCode, type FaultCode } from "../embedded/backchannel/src/index.ts";
+import { isFaultCode, type FaultCode } from '../embedded/backchannel/src/index.ts';
 import {
   FAULT_CODE_RETRYABLE,
   classifyEngineError,
   remediationProblem,
-} from "../embedded/backchannel/src/internals.ts";
+} from '../embedded/backchannel/src/internals.ts';
 import { ConnectionConfigurationError } from '../connection.ts';
 import { weftFaultPolicy } from '../server/weft-fault-policy.ts';
 import { prettyJson } from './output.ts';

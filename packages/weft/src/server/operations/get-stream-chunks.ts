@@ -1,13 +1,13 @@
 import { z } from 'zod';
 
-import { defineOperation } from "../../embedded/backchannel/src/index.ts";
+import { defineOperation } from '../../embedded/backchannel/src/index.ts';
 import {
   type UnknownRestBinding,
   createStoredChunkSSEStream,
   invalidParamsFault,
   parseOptionalSequenceCursor,
   SSE_RESPONSE_HEADERS,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import type { StoredStreamChunk } from '../../core/context.ts';
 import { assertOperationEngineMethods } from './operation-helpers.ts';
 

@@ -22,7 +22,7 @@ import {
   storageConditionalBatch,
   type BatchOperation,
   type ConditionalBatchCondition,
-} from "../embedded/storage/src/index.ts";
+} from '../embedded/storage/src/index.ts';
 import { leaseCommitSerial } from './application-primitive-attempt-registry.ts';
 import { decodeApplicationCommandRecord } from './mailbox-codec.ts';
 import type { LoadedCommandRecord, MailboxMaintenanceReport } from './mailbox-contract.ts';

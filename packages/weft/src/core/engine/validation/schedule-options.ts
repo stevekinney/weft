@@ -43,6 +43,7 @@ type NormalizedScheduleUpdateOptions = {
   revisionPolicy?: ScheduleRevisionPolicy;
 };
 
+/** Checks and normalizes the options of a new schedule as `engine.schedule` does. */
 export function normalizeScheduleOptions(
   options: ScheduleOptions | undefined,
 ): NormalizedScheduleOptions {
@@ -77,6 +78,7 @@ export function normalizeScheduleOptions(
   };
 }
 
+/** Checks and normalizes the options of a schedule's update as `engine.updateSchedule` does. */
 export function normalizeScheduleUpdateOptions(
   options: ScheduleUpdateOptions | undefined,
 ): NormalizedScheduleUpdateOptions {

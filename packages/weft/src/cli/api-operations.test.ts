@@ -3,7 +3,7 @@ import { createCatalogSnapshot, createLiveOperationRegistry } from '../index.ts'
 
 import { z } from 'zod';
 
-import { defineOperation } from "../embedded/backchannel/src/index.ts";
+import { defineOperation } from '../embedded/backchannel/src/index.ts';
 import { executeApi, formatOperationDescription } from './api.ts';
 
 describe('api command', () => {

@@ -11,7 +11,7 @@
  * was recorded already, and is neither counted nor written again.
  */
 
-import type { BatchOperation } from "../../embedded/storage/src/index.ts";
+import type { BatchOperation } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { decode, encode } from '../codec.ts';
 import { isRecord } from '../debug-output.ts';
@@ -37,7 +37,9 @@ export type MissedScheduleOccurrences = {
   reason: ScheduleMissedFireReason;
   /** The instants missed, oldest first. */
   instants: MissedScheduleInstant[];
+  /** The start of the window the misses were counted in, which their announcement names. */
   windowStart: number;
+  /** The end of that window. */
   windowEnd: number;
 };
 
@@ -79,27 +81,13 @@ export async function recordMissedFires(
   state: ScheduleState,
   missed: readonly MissedScheduleOccurrences[],
 ): Promise<RecordedMisses> {
-  const fresh = missed
-    .map((entry) => ({ entry, instants: freshInstants(state, entry) }))
-    .filter(({ instants }) => instants.length > 0);
-  if (fresh.length === 0) {
-    return { counters: { missedFireCount: state.missedFireCount }, operations: [], announce: [] };
+  const described = describeMissedFires(state, missed, internals.options.getNow());
+  if (described.rows.length === 0) {
+    return { counters: described.counters, operations: [], announce: [] };
   }
 
-  const recordedAt = internals.options.getNow();
-  const added = fresh
-    .flatMap(({ entry, instants }) =>
-      instants.map((instant) => ({
-        key: KEYS.scheduleMissed(state.id, instant.at, entry.reason),
-        row: {
-          scheduleId: state.id,
-          occurrence: instant.at,
-          reason: entry.reason,
-          count: instant.count,
-          recordedAt,
-        } satisfies ScheduleMissedFire,
-      })),
-    )
+  const added = described.rows
+    .map((row) => ({ key: KEYS.scheduleMissed(state.id, row.occurrence, row.reason), row }))
     .toSorted((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
   const stored: string[] = [];
   for await (const [key] of internals.storage.scan(KEYS.scheduleMissedPrefix(state.id))) {
@@ -116,7 +104,36 @@ export async function recordMissedFires(
       .filter((entry) => kept.has(entry.key))
       .map((entry) => ({ type: 'put' as const, key: entry.key, value: encode(entry.row) })),
   ];
+  return { counters: described.counters, operations, announce: described.announce };
+}
 
+/**
+ * What recording `missed` at `recordedAt` changes about `state`, without storage: the counters the
+ * schedule carries after it, the row of each miss that is new, and what to announce. A miss at or
+ * before the schedule's `lastMissedFireAt` was recorded already and is left out of all three, as
+ * {@link recordMissedFires} leaves it out. A schedule kept outside an engine stores the rows itself
+ * and keeps the newest {@link SCHEDULE_MISSED_FIRE_LIMIT} with {@link retainMissedFires}.
+ */
+export function describeMissedFires(
+  state: ScheduleState,
+  missed: readonly MissedScheduleOccurrences[],
+  recordedAt: number,
+): Omit<RecordedMisses, 'operations'> & { rows: ScheduleMissedFire[] } {
+  const fresh = missed
+    .map((entry) => ({ entry, instants: freshInstants(state, entry) }))
+    .filter(({ instants }) => instants.length > 0);
+  if (fresh.length === 0) {
+    return { counters: { missedFireCount: state.missedFireCount }, rows: [], announce: [] };
+  }
+  const rows = fresh.flatMap(({ entry, instants }) =>
+    instants.map((instant): ScheduleMissedFire => ({
+      scheduleId: state.id,
+      occurrence: instant.at,
+      reason: entry.reason,
+      count: instant.count,
+      recordedAt,
+    })),
+  );
   const total = fresh.reduce(
     (sum, { instants }) => sum + instants.reduce((inner, instant) => inner + instant.count, 0),
     0,
@@ -127,7 +144,7 @@ export async function recordMissedFires(
       missedFireCount: state.missedFireCount + total,
       lastMissedFireAt: Math.max(last, state.lastMissedFireAt ?? last),
     },
-    operations,
+    rows,
     announce: fresh.map(({ entry, instants }) => ({
       reason: entry.reason,
       count: instants.reduce((sum, instant) => sum + instant.count, 0),
@@ -135,6 +152,27 @@ export async function recordMissedFires(
       windowEnd: entry.windowEnd,
     })),
   };
+}
+
+/** Orders two rows as their storage keys order them: by occurrence, then by reason. */
+function compareMissedFires(left: ScheduleMissedFire, right: ScheduleMissedFire): number {
+  if (left.occurrence !== right.occurrence) return left.occurrence - right.occurrence;
+  return left.reason < right.reason ? -1 : left.reason > right.reason ? 1 : 0;
+}
+
+/**
+ * The rows a schedule keeps once `added` are recorded beside `stored`, oldest first: one per
+ * occurrence and reason, the most recent {@link SCHEDULE_MISSED_FIRE_LIMIT}, as the engine keeps
+ * them under their keys. An added row replaces a stored one for the same occurrence and reason.
+ * {@link listScheduleMissedFires} reads them newest first.
+ */
+export function retainMissedFires(
+  stored: readonly ScheduleMissedFire[],
+  added: readonly ScheduleMissedFire[],
+): ScheduleMissedFire[] {
+  const byKey = new Map<string, ScheduleMissedFire>();
+  for (const row of [...stored, ...added]) byKey.set(`${row.occurrence}:${row.reason}`, row);
+  return [...byKey.values()].toSorted(compareMissedFires).slice(-SCHEDULE_MISSED_FIRE_LIMIT);
 }
 
 /** Announces what a tick missed, once the write that recorded it has landed. */

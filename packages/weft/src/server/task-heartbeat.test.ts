@@ -18,12 +18,12 @@
 
 import { afterEach, describe, expect, it, spyOn } from 'bun:test';
 
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
 import {
   restoreRealTimers,
   useFakeTimers,
   waitForCondition,
-} from "../../test-support/embedded/testing/src/fake-timers.ts";
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
 import {
   ATTEMPT_DEADLINE_MULTIPLIER,
   beginCompletion,

@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
-import { rejectionOf, throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { waitForCondition } from '../../../test-support/embedded/testing/src/fake-timers.ts';
+import {
+  rejectionOf,
+  throwingRejectionOf,
+} from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
+import { bunWorkerFactory } from '@lostgradient/weft/bun';
 import { settleInlineLaunches } from '../../testing/inline-launch-settle.test-support.ts';
 import { TestEngine } from '../../testing/test-engine.ts';
 import { normalizeListFilter } from '../list-filter-validation.ts';
@@ -522,7 +526,12 @@ describe('suspend/resume', () => {
     await using engine = new Engine({
       storage: new MemoryStorage(),
       workflowExecutionMode: 'worker',
-      workerExecution: { workerUrl, poolSize: 1, workflowTurnTimeoutMs: 30_000 },
+      workerExecution: {
+        workerUrl,
+        createWorker: bunWorkerFactory,
+        poolSize: 1,
+        workflowTurnTimeoutMs: 30_000,
+      },
     });
     engine.register(waiter);
 

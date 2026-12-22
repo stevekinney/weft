@@ -216,6 +216,11 @@ export class InlineExecutionStrategy implements ExecutionStrategy {
     return this.#workflowAdvances.get(workflowId);
   }
 
+  /** Whether any workflow body is running right now, between one yielded operation and the next. */
+  hasAdvanceInFlight(): boolean {
+    return this.#workflowAdvances.size > 0;
+  }
+
   hasGenerator(workflowId: string): boolean {
     return this.#generators.has(workflowId);
   }

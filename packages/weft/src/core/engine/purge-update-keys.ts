@@ -1,4 +1,4 @@
-import { type Storage as WeftStorage, storageKeys } from "../../embedded/storage/src/index.ts";
+import { type Storage as WeftStorage, storageKeys } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 
 async function collectKeys(storage: WeftStorage, prefix: string): Promise<string[]> {

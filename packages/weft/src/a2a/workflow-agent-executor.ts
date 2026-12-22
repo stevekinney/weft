@@ -50,7 +50,7 @@ import {
   type ServerCallContext,
 } from '@a2a-js/sdk/server';
 
-import type { Storage } from "../embedded/storage/src/index.ts";
+import type { Storage } from '../embedded/storage/src/index.ts';
 import type { Engine } from '../core/engine.ts';
 import type { OutboxPushNotificationSender } from './push-notification-sender.ts';
 import { type A2AStreamTimerScheduler, scheduleWithTimeout } from './sse-response.ts';

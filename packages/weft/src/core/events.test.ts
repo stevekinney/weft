@@ -529,10 +529,13 @@ describe('event constructor coverage', () => {
     const eventFiles = readdirSync(eventDirectory)
       .filter((file) => file.endsWith('.ts'))
       .map((file) => join(eventDirectory, file));
-    const program = ts.createProgram(eventFiles, { target: ts.ScriptTarget.ESNext });
     const eventClasses: string[] = [];
-    for (const sourceFile of program.getSourceFiles()) {
-      if (!eventFiles.includes(sourceFile.fileName)) continue;
+    for (const eventFile of eventFiles) {
+      const sourceFile = ts.createSourceFile(
+        eventFile,
+        readFileSync(eventFile, 'utf8'),
+        ts.ScriptTarget.ESNext,
+      );
       for (const statement of sourceFile.statements) {
         if (!ts.isClassDeclaration(statement) || statement.name === undefined) continue;
         const isExported = statement.modifiers?.some(

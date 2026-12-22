@@ -17,7 +17,7 @@ import {
   tryDecodeStorageKeyComponent,
   type ConditionalBatchCondition,
   type Storage,
-} from "../../embedded/storage/src/index.ts";
+} from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { parseWorkflowRevisionManifest } from '../contract/manifest-parse.ts';
 import type { WorkflowRevisionManifest } from '../contract/types.ts';

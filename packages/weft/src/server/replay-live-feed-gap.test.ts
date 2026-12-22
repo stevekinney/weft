@@ -14,7 +14,7 @@ import {
   encodeCursor,
   type ReplayLiveFeedBackend,
   type SequencedEventEnvelope,
-} from "../embedded/backchannel/src/index.ts";
+} from '../embedded/backchannel/src/index.ts';
 
 type GapAwareEnvelope = SequencedEventEnvelope & { readonly kind: 'event' | 'gap' };
 

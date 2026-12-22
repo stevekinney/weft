@@ -19,7 +19,10 @@
  * @module core/engine/lifecycle/fork-build-binding
  */
 
-import type { BatchOperation, ConditionalBatchCondition } from "../../../embedded/storage/src/index.ts";
+import type {
+  BatchOperation,
+  ConditionalBatchCondition,
+} from '../../../embedded/storage/src/index.ts';
 import { workerBuildBinding } from '../../../worker/deployment-records.ts';
 import { throwIfWorkerBuildRemoved } from '../../../worker/inherited-worker-build.ts';
 import type { WorkflowState } from '../../types.ts';

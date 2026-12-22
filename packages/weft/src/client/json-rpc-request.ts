@@ -1,4 +1,4 @@
-import { callJsonRpc, type JsonRpcCallResult } from "../embedded/backchannel/src/client/index.ts";
+import { callJsonRpc, type JsonRpcCallResult } from '../embedded/backchannel/src/client/index.ts';
 import { resolveConnection, type ConnectionOptions } from '../connection.ts';
 
 export async function sendJsonRpcRequest(

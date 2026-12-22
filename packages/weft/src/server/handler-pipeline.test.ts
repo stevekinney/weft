@@ -1,4 +1,4 @@
-import { waitForCondition } from "../../test-support/embedded/testing/src/fake-timers.ts";
+import { waitForCondition } from '../../test-support/embedded/testing/src/fake-timers.ts';
 /**
  * Phase 15 — Integration tests for the `handleRequest` pipeline path.
  *
@@ -17,14 +17,18 @@ import { waitForCondition } from "../../test-support/embedded/testing/src/fake-t
 
 import { describe, expect, it } from 'bun:test';
 
-import { defineOperation, principalFromApiKey, type Principal } from "../embedded/backchannel/src/index.ts";
+import {
+  defineOperation,
+  principalFromApiKey,
+  type Principal,
+} from '../embedded/backchannel/src/index.ts';
 import {
   createOperationRegistry,
   type OperationRegistry,
   type RestBinding,
   type UnknownRestBinding,
-} from "../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+} from '../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
 import { z } from 'zod';
 import { Engine } from '../core/engine.ts';
 import { workflow, type WorkflowContext } from '../core/types.ts';

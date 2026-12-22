@@ -1,6 +1,9 @@
 import { replaceScheduleInput as replaceScheduleInputFromInternals } from './schedule-input.ts';
 /* oxlint-disable max-lines -- Engine's public overload signatures (~191 lines: register/start/signal/update/query, the five bulk dry-run-vs-commit methods, schedule, and static create) plus member JSDoc (~130 lines) ARE the published declaration surface, gated byte-for-byte by verify:jsdoc:declarations and the scoped Engine class-block .d.ts oracle; the irreducible declaration floor alone (>=531 lines, counted with skipBlankLines:false skipComments:false) exceeds the 500 ceiling before any method body is counted. The aggressive class split was attempted (task 3765ffa6, documentation/engine-split-log/PR-33.md): a class-expression mixin regresses the emitted .d.ts (Engine extends a synthetic any-typed Engine_base intersection; schedule methods leave the Engine block), and a verbatim class move only relocates this suppression because max-lines is repo-wide; rejected. All extractable bodies live in ~90 sibling modules under src/core/engine/. */
-import { requireStorageCapability, type Storage as WeftStorage } from "../../embedded/storage/src/index.ts";
+import {
+  requireStorageCapability,
+  type Storage as WeftStorage,
+} from '../../embedded/storage/src/index.ts';
 import { AlertManager } from '../../alerting/alert-manager.ts';
 import type { AlertStateSnapshot } from '../../alerting/types.ts';
 import { KEYS } from '../../storage/keys.ts';
@@ -246,16 +249,20 @@ import {
   type EngineInternals,
 } from './internals.ts';
 import { ENGINE_LEASE_LOST_WARNING_NAME, handleDeposition } from './lease-deposition.ts';
+import { WorkflowClaimUnavailableError } from './lease-errors.ts';
 import { dispatchLeaseHealthIfChanged, readEngineLeaseHealth } from './lease-health-events.ts';
 import type { EngineLeaseHealth, LeaseLostReason } from './lease-health.ts';
 import { createLeaseManager } from './lease-manager.ts';
 import {
   abandonPreparedWorkflow as abandonPreparedWorkflowFromLifecycle,
+  acquireReservedWorkflowClaim,
+  adoptPreparedWorkflow as adoptPreparedWorkflowFromLifecycle,
   fork as forkFromLifecycle,
   getRunByIdempotencyKey as getRunByIdempotencyKeyFromLifecycle,
   launchPreparedWorkflow as launchPreparedWorkflowFromLifecycle,
   prepareWorkflow as prepareWorkflowFromLifecycle,
   recoverAll as recoverAllFromLifecycle,
+  releasePreparedWorkflow as releasePreparedWorkflowFromLifecycle,
   resume as resumeFromLifecycle,
   startOrSignal as startOrSignalFromLifecycle,
   startWithIdempotency as startWithIdempotencyFromLifecycle,
@@ -266,6 +273,7 @@ import {
   type StartOrSignalResult,
 } from './lifecycle.ts';
 import { previewFork as previewForkFromLifecycle } from './lifecycle/fork-preview.ts';
+import { releaseFreshlyAcquiredResumeClaim } from './lifecycle/standalone-claim-acquire.ts';
 import {
   addTags as addWorkflowTags,
   getAttributes as getWorkflowAttributes,
@@ -277,6 +285,7 @@ import {
   defersToQueuedInlineWorkflowStart,
   hasQueuedInlineWorkflowStart,
 } from './local-execution.ts';
+import { nextDueAt as nextDueAtFromInternals } from './next-due-at.ts';
 import { getOffloadFromInternals } from './operations-data.ts';
 import { getStreamChunksFromInternals } from './operations-stream.ts';
 import {
@@ -479,6 +488,7 @@ export {
 } from './ownership-options.ts';
 export {
   EagerRecoveryRevisionRefusedError,
+  PinnedWorkflowRevisionDivergedError,
   WorkflowRevisionUnavailableError,
 } from './revision-errors.ts';
 export { getRevisionRealmDiagnostics } from './revision-realm-diagnostics.ts';
@@ -649,6 +659,7 @@ export class Engine<
   #asyncDisposeResult: Promise<boolean> | null = null;
   #shutdownResult: Promise<boolean> | null = null;
   #synchronousDisposeResult: Promise<boolean> | null = null;
+  #reservedStartClaims = new Set<string>();
 
   /**
    * Construct and register an engine in one step. Activities are registered
@@ -789,7 +800,10 @@ export class Engine<
     getInternals(this).workflowTypesByHandler = new WeakMap();
     const storage = resolveEngineStorage(options);
     const getNow = options?.getNow ?? Date.now;
-    const resolvedOptions = resolveEngineOptions(storage, options, getNow);
+    const resolvedOptions = {
+      ...resolveEngineOptions(storage, options, getNow),
+      generateWorkflowId: options?.generateWorkflowId,
+    };
     const strategyBundle = createExecutionStrategyBundle({
       options,
       getNow,
@@ -2079,6 +2093,90 @@ export class Engine<
    * equivalent to converge on, and the latter is a second, conflicting
    * "when does this launch" mechanism. Use `start()` for either.
    */
+  /** Hold the workflow lease before a host advances its reserved-start generation. */
+  async reserveStartClaim(
+    workflowId: string,
+  ): Promise<{ handoff(): void; release(): Promise<void> }> {
+    const internals = getInternals(this);
+    if (internals.options.ownershipMode !== 'workflow-lease')
+      throw new Error('Reserved starts require workflow-lease ownership.');
+    if (this.#reservedStartClaims.has(workflowId))
+      throw new WorkflowClaimUnavailableError(workflowId, null);
+    this.#reservedStartClaims.add(workflowId);
+    try {
+      const acquired = await acquireReservedWorkflowClaim(internals, workflowId);
+      if (!acquired.freshlyAcquired) throw new WorkflowClaimUnavailableError(workflowId, null);
+      let settled = false;
+      return {
+        handoff: () => {
+          if (!settled) {
+            settled = true;
+            this.#reservedStartClaims.delete(workflowId);
+          }
+        },
+        release: async () => {
+          if (settled) return;
+          settled = true;
+          try {
+            await releaseFreshlyAcquiredResumeClaim(internals, workflowId, acquired.epoch);
+          } finally {
+            this.#reservedStartClaims.delete(workflowId);
+          }
+        },
+      };
+    } catch (error) {
+      this.#reservedStartClaims.delete(workflowId);
+      throw error;
+    }
+  }
+
+  /** Reacquire a matching pending record for an explicitly reserved start. */
+  async adoptPrepared(
+    type: string,
+    input: unknown,
+    options: StartWorkflowOptions & { id: string },
+  ): Promise<PreparedWorkflowHandle> {
+    assertLeaseHeldForEngineWork(getInternals(this));
+    if (!isWorkflowCatalogReady(this as unknown as Engine))
+      await ensureWorkflowCatalogReady(this as unknown as Engine);
+    const { handle, context } = await adoptPreparedWorkflowFromLifecycle(
+      getInternals(this),
+      type,
+      input,
+      options,
+      this.#createLifecycleCallbacks(),
+    );
+    return {
+      id: handle.id,
+      release: () => releasePreparedWorkflowFromLifecycle(getInternals(this), context),
+      launch: () =>
+        launchPreparedWorkflowFromLifecycle(
+          getInternals(this),
+          context,
+          this.#createLifecycleCallbacks(),
+        ),
+      abandon: () =>
+        abandonPreparedWorkflowFromLifecycle(getInternals(this), context, async (workflowId) => {
+          if (
+            getInternals(this).options.ownershipMode === 'workflow-lease' &&
+            context.claimEpoch === undefined
+          )
+            throw new Error(`Prepared workflow "${workflowId}" has no claim epoch.`);
+          await terminateWorkflowFromTermination(
+            getInternals(this),
+            workflowId,
+            'cancelled',
+            this.#createTerminationCallbacks(),
+            PREPARED_WORKFLOW_ABANDONED_REASON,
+            0,
+            undefined,
+            context.claimEpoch,
+          );
+        }),
+    };
+  }
+
+  /** Prepare a registered workflow with its typed input before starting it. */
   async prepare<TName extends KnownWorkflowNames<TWorkflows>>(
     type: TName,
     input: WorkflowInput<TWorkflows, TName>,
@@ -2115,6 +2213,7 @@ export class Engine<
     );
     return {
       id: handle.id,
+      release: () => releasePreparedWorkflowFromLifecycle(getInternals(this), context),
       launch: () =>
         launchPreparedWorkflowFromLifecycle(
           getInternals(this),
@@ -2123,12 +2222,20 @@ export class Engine<
         ),
       abandon: () =>
         abandonPreparedWorkflowFromLifecycle(getInternals(this), context, async (workflowId) => {
+          if (
+            getInternals(this).options.ownershipMode === 'workflow-lease' &&
+            context.claimEpoch === undefined
+          )
+            throw new Error(`Prepared workflow "${workflowId}" has no claim epoch.`);
           await terminateWorkflowFromTermination(
             getInternals(this),
             workflowId,
             'cancelled',
             this.#createTerminationCallbacks(),
             PREPARED_WORKFLOW_ABANDONED_REASON,
+            0,
+            undefined,
+            context.claimEpoch,
           );
         }),
     };
@@ -2239,8 +2346,9 @@ export class Engine<
    * host should await each cycle before scheduling another. Under `ownership:
    * 'workflow-lease'`, this is also the ONLY thing that renews this engine's
    * per-workflow claims in manual mode — no interval is ever started for
-   * `backgroundTasks: 'manual'`, so a host that calls this less often than
-   * `workflowClaimRenewInterval` will see its own live claims lapse.
+   * `backgroundTasks: 'manual'`. Schedule the next wake-up from `nextDueAt()`, which includes
+   * renewal deadlines while this engine holds claims. Renewal uses `getNow()`, including when
+   * this cycle fires early; the optional `now` argument controls the durable-timer tick only.
    */
   async runMaintenance(now = getInternals(this).options.getNow()): Promise<void> {
     const internals = getInternals(this);
@@ -2267,6 +2375,26 @@ export class Engine<
     }
     internals.alertManager?.tick();
     await internals.workflowRefreshCoordinator?.runMaintenance();
+  }
+  /**
+   * The earliest epoch-millisecond time at which {@link Engine.runMaintenance} has durable work to
+   * do, or `undefined` when it has none: the host arms its next alarm for this time, and deletes
+   * the alarm on `undefined`. Call it after every `runMaintenance()` and after any request that
+   * starts, signals, cancels or reschedules work. A time at or before now means work is due now.
+   *
+   * It reads the earliest of: a durable timer (a sleep or retry backoff, an execution deadline, a
+   * condition deadline, a delayed start, a schedule's next tick, a terminal cleanup, a finalizer
+   * retry), the retention deadline of the oldest terminal run a policy covers, a held workflow
+   * claim's renewal deadline in manual mode, and now while this
+   * engine is still driving a run toward its next durable wait (a start whose first turn has not
+   * written, or an activity executing). Housekeeping that rides every cycle without a due time of
+   * its own, such as update-response expiry, alert evaluation and source refresh, is not a source.
+   * It starts no timer under `backgroundTasks: 'manual'`, writes nothing, and reads one key per
+   * timer source plus, with retention configured, the terminal runs it must examine to find the
+   * earliest deadline (see `nextRetentionDeadline`).
+   */
+  async nextDueAt(): Promise<number | undefined> {
+    return nextDueAtFromInternals(getInternals(this));
   }
   /**
    * Deterministically drain the inline launch queue (COR-74): every queued
@@ -3748,7 +3876,7 @@ export class Engine<
  * satisfy `RegistryAgnosticEngine` (see this type's `.test-d.ts` coverage).
  *
  * Host-facing options that accept an already-constructed `Engine` without
- * needing the two chained-builder registration methods — `serve({ engine })`,
+ * needing the two chained-builder registration methods — `serve({ host: bunServerHost, engine })`,
  * the Service Worker helpers, the MCP session/HTTP/stdio surfaces — use this
  * type instead of the bare default `Engine`, so both `new Engine({ storage })`
  * and `Engine.create({ workflows })` are accepted without a call-site cast.

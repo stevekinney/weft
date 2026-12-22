@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'bun:test';
 import { z } from 'zod';
 
-import { type FaultCode, defineOperation } from "../embedded/backchannel/src/index.ts";
+import { type FaultCode, defineOperation } from '../embedded/backchannel/src/index.ts';
 import {
   type ErasedOperation,
   buildErrorResponses,
   generateOpenApiDocument,
-} from "../embedded/backchannel/src/internals.ts";
+} from '../embedded/backchannel/src/internals.ts';
 import { isRecord } from './protocol.test-support.ts';
 import { createLiveOperationRegistry, createLiveRestBindings } from './rest-bindings.ts';
 

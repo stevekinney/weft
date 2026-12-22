@@ -19,7 +19,7 @@
  * @module worker/deployment-build-references
  */
 
-import type { Storage } from "../embedded/storage/src/index.ts";
+import type { Storage } from '../embedded/storage/src/index.ts';
 import { decode } from '../core/codec/index.ts';
 import { isTerminalWorkflowStatus } from '../core/engine/validation.ts';
 import { isTopLevelWorkflowStateKey } from '../core/engine/workflow-state-stream.ts';

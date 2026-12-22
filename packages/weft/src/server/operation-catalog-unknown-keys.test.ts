@@ -20,9 +20,12 @@
 import { describe, expect, it } from 'bun:test';
 import { z } from 'zod';
 
-import { anonymousPrincipal } from "../embedded/backchannel/src/index.ts";
-import { createOperationRegistry, executeOperation } from "../embedded/backchannel/src/internals.ts";
-import { makeOperation as makeOp } from "../embedded/backchannel/src/testing.ts";
+import { anonymousPrincipal } from '../embedded/backchannel/src/index.ts';
+import {
+  createOperationRegistry,
+  executeOperation,
+} from '../embedded/backchannel/src/internals.ts';
+import { makeOperation as makeOp } from '../embedded/backchannel/src/testing.ts';
 import { isRecord, record } from './protocol.test-support.ts';
 
 const fakeEngine: Parameters<typeof executeOperation>[2]['host'] = {};

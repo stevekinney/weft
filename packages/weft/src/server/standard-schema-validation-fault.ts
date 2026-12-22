@@ -1,4 +1,4 @@
-import type { OperationFault } from "../embedded/backchannel/src/index.ts";
+import type { OperationFault } from '../embedded/backchannel/src/index.ts';
 import { StandardSchemaValidationError } from '../core/types/standard-schema-validate.ts';
 
 /**

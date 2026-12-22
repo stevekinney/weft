@@ -1,9 +1,10 @@
+import { bunServerHost } from '@lostgradient/weft/bun';
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { createOperationRegistry } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
-import { throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { createOperationRegistry } from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { waitForCondition } from '../../../test-support/embedded/testing/src/fake-timers.ts';
+import { throwingRejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { Engine } from '../../core/engine.ts';
 import { StartWorkflowValidationError } from '../../core/start-workflow-validation.ts';
 import {
@@ -750,7 +751,7 @@ describe('weft.workflows.startorsignal over JSON-RPC HTTP', () => {
   it('creates and signals over JSON-RPC, returning the workflow id', async () => {
     const engine = createEngine();
     engines.push(engine);
-    const server = serve({ engine, port: 0 });
+    const server = serve({ host: bunServerHost, engine, port: 0 });
     servers.push(server);
 
     const created = await postJsonRpc(server, {
@@ -769,7 +770,7 @@ describe('weft.workflows.startorsignal over JSON-RPC HTTP', () => {
   it('maps a terminal target to a JSON-RPC Conflict error', async () => {
     const engine = createEngine();
     engines.push(engine);
-    const server = serve({ engine, port: 0 });
+    const server = serve({ host: bunServerHost, engine, port: 0 });
     servers.push(server);
 
     const completed = await engine.start('completes-immediately', null, { id: 'sos-rpc-terminal' });

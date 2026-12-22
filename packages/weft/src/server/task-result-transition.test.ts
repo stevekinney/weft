@@ -32,7 +32,7 @@
 
 import { describe, expect, it, spyOn } from 'bun:test';
 
-import { MemoryStorage, storageConditionalBatch } from "../embedded/storage/src/index.ts";
+import { MemoryStorage, storageConditionalBatch } from '../embedded/storage/src/index.ts';
 import type { TaskResultDeadLetteredEvent } from '../core/events.ts';
 import { commitTaskLedgerTransition } from '../core/task-ledger/task-ledger-runtime.ts';
 import {

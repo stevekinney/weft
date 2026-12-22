@@ -9,8 +9,8 @@ import {
   defineOperation,
   type OperationHandlerAuthenticate,
   type OperationHandlerMount,
-} from "../../embedded/backchannel/src/index.ts";
-import { signJWT, type AuthContext } from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/index.ts';
+import { signJWT, type AuthContext } from '../../embedded/backchannel/src/internals.ts';
 import {
   createTestHost,
   eventsOperation,
@@ -19,8 +19,8 @@ import {
   scopedEchoOperation,
   statusOf,
   strangerContext,
-} from "../../embedded/backchannel/src/testing.ts";
-import { throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+} from '../../embedded/backchannel/src/testing.ts';
+import { throwingRejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import * as weft from '../../index.ts';
 import type { ServerContext } from '../runtime/context.ts';
 import { authenticateRequest } from '../runtime/request-gate.ts';

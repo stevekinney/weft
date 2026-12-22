@@ -3,7 +3,7 @@
  * current build changes, carried over by a write that keeps it, and absent on a record written
  * before the field existed.
  */
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
 import { describe, expect, it } from 'bun:test';
 import { encode } from '../core/codec/index.ts';
 import { routingKey } from './deployment-records.ts';

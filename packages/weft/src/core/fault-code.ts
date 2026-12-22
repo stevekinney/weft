@@ -8,7 +8,7 @@
  * transport-neutral fault model that produces it.
  */
 
-import type { FaultCode } from "../embedded/backchannel/src/index.ts";
+import type { FaultCode } from '../embedded/backchannel/src/index.ts';
 import type { FailureCategory } from './types/identity.ts';
 
 /**

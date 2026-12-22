@@ -1,5 +1,5 @@
-import { waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
-import { HANG_GUARD_MILLISECONDS } from "../../../test-support/embedded/testing/src/hang-guard.ts";
+import { waitForCondition } from '../../../test-support/embedded/testing/src/fake-timers.ts';
+import { HANG_GUARD_MILLISECONDS } from '../../../test-support/embedded/testing/src/hang-guard.ts';
 import type { Engine } from '../../core/engine.ts';
 import type { WorkflowStatus } from '../../core/types.ts';
 

@@ -1,4 +1,4 @@
-import { sleepForTesting } from "../../test-support/embedded/testing/src/fake-timers.ts";
+import { sleepForTesting } from '../../test-support/embedded/testing/src/fake-timers.ts';
 import { describe, expect, it } from 'bun:test';
 
 import { Engine } from './engine.ts';

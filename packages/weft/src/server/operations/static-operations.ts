@@ -1,5 +1,5 @@
 /** Static operations that require no per-server configuration. */
-import type { RegistrableOperation } from "../../embedded/backchannel/src/internals.ts";
+import type { RegistrableOperation } from '../../embedded/backchannel/src/internals.ts';
 import { activateWorkflowRevisionOperation } from './activate-workflow-revision.ts';
 import { addWorkflowTagsOperation } from './add-workflow-tags.ts';
 import { aggregateWorkflowsOperation } from './aggregate-workflows.ts';

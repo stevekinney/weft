@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { UnknownRestBinding } from "../../embedded/backchannel/src/internals.ts";
+import type { UnknownRestBinding } from '../../embedded/backchannel/src/internals.ts';
 import {
   createSingleWorkflowControlOperation,
   extractWorkflowIdFromPath,

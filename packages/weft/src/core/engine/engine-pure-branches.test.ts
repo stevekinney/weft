@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { rejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { rejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { warnIfRetryMissingHeartbeat } from './activity-heartbeat-tracking.ts';
 import { driveWorkflowInterceptorGenerator } from './async-activity-completion.ts';
 import { broadcast } from './broadcast.ts';

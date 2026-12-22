@@ -11,8 +11,8 @@
 
 import { describe, expect, it, spyOn } from 'bun:test';
 
-import { principalFromApiKey } from "../../embedded/backchannel/src/index.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { principalFromApiKey } from '../../embedded/backchannel/src/index.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import {
   encodeRemoteTaskRecord,
   taskLedgerKey,

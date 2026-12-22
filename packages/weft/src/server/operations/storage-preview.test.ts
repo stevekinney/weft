@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { BunSQLiteStorage } from "../../embedded/storage-bun-sqlite/src/index.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { BunSQLiteStorage } from '../../embedded/storage-bun-sqlite/src/index.ts';
 import { Engine } from '../../core/engine.ts';
 import { handleRequest } from '../handler.ts';
 import { previewStorageValue, STORAGE_VALUE_PREVIEW_BYTES } from './storage-value-preview.ts';

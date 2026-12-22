@@ -15,7 +15,7 @@ import {
 } from '@a2a-js/sdk';
 import type { ServerCallContext } from '@a2a-js/sdk/server';
 
-import type { Storage } from "../embedded/storage/src/index.ts";
+import type { Storage } from '../embedded/storage/src/index.ts';
 import { Engine } from '../core/engine.ts';
 import { activity, workflow, type WorkflowContext } from '../core/types.ts';
 import { callContext } from './a2a-store.test-support.ts';

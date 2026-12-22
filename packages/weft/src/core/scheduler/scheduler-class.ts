@@ -3,7 +3,7 @@ import {
   type ConditionalBatchCondition,
   type Storage,
   storageConditionalBatch,
-} from "../../embedded/storage/src/index.ts";
+} from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { resolveNonEmptyPrefixRangeEnd } from '../../storage/non-empty-prefix-range-end.ts';
 import { decode } from '../codec.ts';
@@ -13,6 +13,7 @@ import { buildTimerBatchOperations } from './timer-batch.ts';
 import type { ScannedTimerEntry, TimerSource } from './timer-sources.ts';
 import {
   advanceTimerSource,
+  readEarliestTimerFireAt,
   readNextScannedTimerEntry,
   readNextTeardownTimerEntry,
   readNextTerminalCleanupTimerEntry,
@@ -245,6 +246,11 @@ export class Scheduler implements Disposable {
       [...conditions, { key: indexKey, expectedValue: indexValue }],
       deletes,
     );
+  }
+
+  /** The earliest `fireAt` of any stored timer, past or not, or `undefined` when there is none. */
+  nextDueAt(): Promise<number | undefined> {
+    return readEarliestTimerFireAt(this.#storage);
   }
 
   /** Force an immediate scan for expired timers (for tests). */

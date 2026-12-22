@@ -8,11 +8,11 @@ import packageJson from '../package.json' with { type: 'json' };
 
 import { format, resolveConfig } from 'prettier';
 
-import type { CatalogSnapshot } from "../src/embedded/backchannel/src/index.ts";
+import type { CatalogSnapshot } from '../src/embedded/backchannel/src/index.ts';
 import {
   createOperationClientSources as createCatalogOperationClientSources,
   type OperationClientOptions,
-} from "../src/embedded/backchannel/src/generator.ts";
+} from '../src/embedded/backchannel/src/generator.ts';
 import { createCatalogSnapshot } from '../src/server/weft-catalog-snapshot.ts';
 
 import { weftOperationDomainName } from './operation-client-domains.ts';

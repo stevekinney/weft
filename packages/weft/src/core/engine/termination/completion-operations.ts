@@ -1,5 +1,5 @@
 /** Builders for the single batch `completeWorkflow` commits. */
-import type { BatchOperation } from "../../../embedded/storage/src/index.ts";
+import type { BatchOperation } from '../../../embedded/storage/src/index.ts';
 import { KEYS } from '../../../storage/keys.ts';
 import { encode } from '../../codec.ts';
 import { buildIndexOperations } from '../../search-attributes.ts';

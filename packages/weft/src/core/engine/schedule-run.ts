@@ -1,7 +1,11 @@
-import type { BatchOperation, ConditionalBatchCondition } from "../../embedded/storage/src/index.ts";
+import type {
+  BatchOperation,
+  ConditionalBatchCondition,
+} from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { encode } from '../codec.ts';
 import { ScheduleFiredEvent } from '../events.ts';
+import { mintWorkflowId } from '../start-workflow-validation.ts';
 import type { ScheduleState } from '../types.ts';
 import type { EngineInternals } from './internals.ts';
 import { unavailableServicesError } from './lifecycle/recovered-services.ts';
@@ -74,7 +78,7 @@ export async function startScheduledRun(
   callbacks: Pick<ScheduleCallbacks, 'startWorkflow' | 'failWorkflow' | 'handleCleanupError'>,
   options: ScheduledRunStartOptions = {},
 ): Promise<string> {
-  const workflowId = options.workflowId ?? crypto.randomUUID();
+  const workflowId = options.workflowId ?? mintWorkflowId(internals.options.generateWorkflowId);
   const occurrence = options.occurrence;
   const manual = options.manual;
   // Whether the occurrence resolves services is known without resolving them, and the marker that

@@ -12,7 +12,7 @@ import {
   type ScanOptions,
   type Storage,
   type StorageCapabilities,
-} from "../../storage/src/index.ts";
+} from '../../storage/src/index.ts';
 import { SCAN_PAGE_SIZE } from './indexeddb-scan-page-size.ts';
 
 const STORE_NAME = 'kv';

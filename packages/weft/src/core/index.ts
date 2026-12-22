@@ -90,6 +90,7 @@ export {
   type EffectLogLike,
   type EffectRecord,
 } from './effect-log/index.ts';
+export * from './engine/schedule-planning.ts';
 export {
   ActivityAsyncPendingEvent,
   ActivityCompletedEvent,

@@ -16,7 +16,7 @@
  * @module conformance/harness
  */
 
-import type { MemoryStorage } from "../embedded/storage/src/index.ts";
+import type { MemoryStorage } from '../embedded/storage/src/index.ts';
 import { decode } from '../core/codec/api.ts';
 import {
   isRemoteTaskTerminalCancelled,

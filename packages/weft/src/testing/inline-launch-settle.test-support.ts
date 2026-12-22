@@ -4,7 +4,7 @@ import {
   advanceTimersByTime,
   flushMicrotasks,
   waitForCondition,
-} from "../../test-support/embedded/testing/src/fake-timers.ts";
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
 
 /**
  * How many promise turns one pass drains after the scheduled launches have started. The turns

@@ -6,8 +6,16 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { type BatchOperation, MemoryStorage, type ScanOptions } from "../../embedded/storage/src/index.ts";
-import { awakeTurns, quietFor, waitUntil } from "../../../test-support/embedded/testing/src/wait-until.ts";
+import {
+  type BatchOperation,
+  MemoryStorage,
+  type ScanOptions,
+} from '../../embedded/storage/src/index.ts';
+import {
+  awakeTurns,
+  quietFor,
+  waitUntil,
+} from '../../../test-support/embedded/testing/src/wait-until.ts';
 import type { TimerEntry } from '../types.ts';
 import { Scheduler } from './scheduler-class.ts';
 

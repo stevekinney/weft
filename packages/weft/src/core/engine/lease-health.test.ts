@@ -1,7 +1,7 @@
 import { describe, expect, it, spyOn } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { waitUntil } from "../../../test-support/embedded/testing/src/wait-until.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { waitUntil } from '../../../test-support/embedded/testing/src/wait-until.ts';
 import { LeaseHealthChangedEvent } from '../events/fleet-state-events.ts';
 import { Engine } from './index.ts';
 import { getInternals } from './internals.ts';

@@ -8,7 +8,7 @@
 
 import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test';
 
-import { throwingRejectionOf } from "../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { throwingRejectionOf } from '../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 
 import { parseWorkflowArguments } from './cli/noun-verb-arguments.ts';
 import { collectDiffLines } from './cli/utilities.ts';

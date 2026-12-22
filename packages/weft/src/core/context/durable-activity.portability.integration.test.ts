@@ -5,8 +5,11 @@ import { pathToFileURL } from 'node:url';
 
 import { describe, it } from 'bun:test';
 
-import { runWithHangGuard } from "../../../test-support/embedded/testing/src/hang-guard.ts";
-import { outcomeOf, rethrow } from "../../../test-support/embedded/testing/src/module-scope-scenario.ts";
+import { runWithHangGuard } from '../../../test-support/embedded/testing/src/hang-guard.ts';
+import {
+  outcomeOf,
+  rethrow,
+} from '../../../test-support/embedded/testing/src/module-scope-scenario.ts';
 
 interface BunEntrypointResult {
   exitCode: number | null;

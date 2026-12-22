@@ -15,7 +15,12 @@ import { compareStrings } from '../src/internals.ts';
 
 import { join } from 'node:path';
 
-import { renderAliasDeclarations, selectAliases } from './operation-client-aliases.ts';
+import { renderOperationBehaviors } from './operation-behaviors.ts';
+import {
+  referencedRootAliases,
+  renderAliasDeclarations,
+  selectAliases,
+} from './operation-client-aliases.ts';
 import {
   GENERATED_HEADER,
   operationDomains,
@@ -23,7 +28,8 @@ import {
   subscriptionTypesSource,
   type OperationDomainName,
 } from './operation-client-domains.ts';
-import { schemaToNode } from './operation-client-schema.ts';
+import { canonicalKey, parseSchema, renderNode } from './operation-client-schema.ts';
+import { svelteClientSource } from './operation-client-svelte.ts';
 
 export type { OperationDomainName } from './operation-client-domains.ts';
 
@@ -139,6 +145,21 @@ export type OperationClientOptions = {
   readonly outputDirectory: string;
   /** The name of the main generated file. Defaults to `operation-client.generated.ts`. */
   readonly outputFile?: string | undefined;
+  /** Select generated entry points; domain and shared types are always emitted. */
+  readonly entries?:
+    readonly ('client' | 'portable' | 'fetch' | 'behaviors' | 'svelte')[] | undefined;
+  /** Emit only the operation type map in the main client entry. */
+  readonly typeOnlyClient?: boolean | undefined;
+  /** Exclude command bindings when a consumer supplies its own actions. */
+  readonly svelteCommands?: boolean | undefined;
+  /** Omit generic provider exports when a consumer supplies its own provider. */
+  readonly svelteProvider?: boolean | undefined;
+  /** Export only shared types directly referenced by operation entries. */
+  readonly referencedSharedTypesOnly?: boolean | undefined;
+  /** Emit transport-injected and Fetch entries alongside the existing client. */
+  readonly portableEntries?: boolean | undefined;
+  /** Emit bindings for declared behavior using the optional Svelte runtime. */
+  readonly svelte?: boolean | undefined;
   /** The module the generated client imports its runtime from. Defaults to `@lostgradient/backchannel/client`. */
   readonly runtimeSpecifier?: string | undefined;
   /** The prefix the server serves its REST paths under, which the client's paths omit. Defaults to none. */
@@ -213,6 +234,11 @@ export async function createOperationClientSources(
     compareStrings(left.name, right.name),
   );
   const catalogNames = catalogOperations.map((operation) => `  '${operation.name}',`);
+  const dryRunNames = catalogOperations
+    .filter((operation) => operation.supportsDryRun)
+    .map((operation) => JSON.stringify(operation.name))
+    .join(' | ');
+  const dryRunParameter = dryRunNames ? `, ${dryRunNames}` : '';
   const clientNames = clientOperations.map((operation) => `  '${operation.name}',`);
   const restBindings = restOnlyOperations.map((operation) => {
     const rest = operation.rest;
@@ -226,38 +252,62 @@ export async function createOperationClientSources(
 
   const subscriptionOperations = selectSubscriptions(snapshot, options);
 
-  const roots = [
-    ...clientOperations.flatMap((operation) => [
-      schemaToNode(operation.inputSchema),
-      schemaToNode(operation.outputSchema),
-    ]),
+  const schemaRoots = [
+    ...clientOperations.flatMap((operation) => [operation.inputSchema, operation.outputSchema]),
     ...subscriptionOperations.flatMap((operation) => [
-      schemaToNode(operation.inputSchema),
-      schemaToNode(operation.eventSchema ?? {}),
+      operation.inputSchema,
+      operation.eventSchema ?? {},
     ]),
   ];
+  const parsedRoots = schemaRoots.map(parseSchema);
+  const definitions = new Map(parsedRoots.flatMap((parsed) => [...parsed.definitions]));
+  const roots = [...parsedRoots.map((parsed) => parsed.root), ...definitions.values()];
 
   const { aliasNameByKey, nodeByKey } = selectAliases(roots);
+  const allAliases = new Map(aliasNameByKey);
+  for (const name of definitions.keys())
+    allAliases.set(canonicalKey({ kind: 'reference', name }), name);
   const domains = operationDomains(clientOperations, options.domainName);
   const imports = domains
     .map((domain) => `import type { ${domain.typeName} } from './${domain.fileName}';`)
     .join('\n');
   const types = domains.map((domain) => domain.typeName).join(' & ') || '{}';
-  const aliasDeclarations = renderAliasDeclarations(aliasNameByKey, nodeByKey);
+  const aliasDeclarations = [
+    ...renderAliasDeclarations(aliasNameByKey, nodeByKey),
+    ...[...definitions.entries()]
+      .toSorted(([left], [right]) => compareStrings(left, right))
+      .map(([name, node]) => `type ${name} = ${renderNode(node, allAliases)};`),
+  ];
+  const referencedAliases = options.referencedSharedTypesOnly
+    ? referencedRootAliases(
+        parsedRoots.map((parsed) => parsed.root),
+        allAliases,
+      )
+    : undefined;
+  const declarationNames = [
+    ...[...aliasNameByKey.values()].toSorted(compareStrings),
+    ...[...definitions.keys()].toSorted(compareStrings),
+  ];
 
   const sources = new Map<string, string>();
+  const includes = (entry: 'client' | 'portable' | 'fetch' | 'behaviors' | 'svelte') =>
+    options.entries === undefined || options.entries.includes(entry);
+  if (options.svelte && includes('svelte') && !includes('client'))
+    throw new Error('Svelte bindings require the client entry');
+  if (options.portableEntries && includes('fetch') && !includes('portable'))
+    throw new Error('The Fetch entry requires the portable entry');
   for (const domain of domains)
-    sources.set(domain.fileName, operationDomainSource(domain, aliasNameByKey));
+    sources.set(domain.fileName, operationDomainSource(domain, allAliases));
   if (aliasDeclarations.length)
     sources.set(
       'shared-operation-types.generated.ts',
-      `${GENERATED_HEADER}\n${aliasDeclarations.map((declaration) => `export ${declaration}`).join('\n')}\n`,
+      `${GENERATED_HEADER}\n${aliasDeclarations.map((declaration, index) => `${referencedAliases === undefined || referencedAliases.has(declarationNames[index]!) ? 'export ' : ''}${declaration}`).join('\n')}\n`,
     );
 
   if (subscriptionOperations.length)
     sources.set(
       SUBSCRIPTION_TYPES_FILE,
-      subscriptionTypesSource(subscriptionOperations, aliasNameByKey),
+      subscriptionTypesSource(subscriptionOperations, allAliases),
     );
 
   const names = exampleNames(
@@ -266,22 +316,98 @@ export async function createOperationClientSources(
     restOnlyOperations,
     subscriptionOperations,
   );
-  sources.set(
-    outputFile,
-    mainSource({
-      options,
-      connection,
-      runtimeSpecifier,
-      restPathPrefix,
-      imports,
-      types,
-      catalogNames,
-      clientNames,
-      restBindings,
-      subscriptionNames: subscriptionOperations.map((operation) => `  '${operation.name}',`),
-      names,
-    }),
-  );
+  const behaviors = renderOperationBehaviors(snapshot.operations);
+  if (behaviors !== undefined && includes('behaviors'))
+    sources.set('operation-behaviors.generated.ts', behaviors);
+  if (includes('client'))
+    sources.set(
+      outputFile,
+      options.typeOnlyClient
+        ? `${GENERATED_HEADER}\n${imports}\nexport type ClientOperationTypes = ${types};\n`
+        : mainSource({
+            options,
+            connection,
+            runtimeSpecifier,
+            restPathPrefix,
+            imports,
+            types,
+            catalogNames,
+            dryRunParameter,
+            clientNames,
+            restBindings,
+            subscriptionNames: subscriptionOperations.map((operation) => `  '${operation.name}',`),
+            names,
+          }),
+    );
+
+  if (options.portableEntries && (includes('portable') || includes('fetch'))) {
+    const portableFile = 'portable-operation-client.generated.ts';
+    if (includes('portable'))
+      sources.set(
+        portableFile,
+        `${GENERATED_HEADER}
+import { createCatalogClient, type CatalogClient, type CatalogTransport } from '${runtimeSpecifier}';
+${imports}
+
+const operationNames = [
+${catalogNames.join('\n')}
+] as const;
+
+type CatalogOperationTypes = Pick<${types}, (typeof operationNames)[number]>;
+
+/** Bind this catalog to a host-provided transport. */
+export function ${options.factoryName}WithTransport(transport: CatalogTransport): CatalogClient<CatalogOperationTypes${dryRunParameter}> {
+  return createCatalogClient<CatalogOperationTypes${dryRunParameter}>(operationNames, transport);
+}
+`,
+      );
+    if (includes('fetch'))
+      sources.set(
+        'fetch-operation-client.generated.ts',
+        `${GENERATED_HEADER}
+import { httpJsonRpcTransport, type JsonRpcHttpConnection${subscriptionOperations.length ? ', createSubscriptionClient, sseSubscriptionTransport' : ''} } from '${runtimeSpecifier}';
+import { ${options.factoryName}WithTransport } from './${portableFile}';
+${
+  subscriptionOperations.length
+    ? `import type { SubscriptionOperationTypes } from './${SUBSCRIPTION_TYPES_FILE}';
+
+const subscriptionNames = [
+${subscriptionOperations.map((operation) => `  '${operation.name}',`).join('\n')}
+] as const;\n`
+    : ''
+}
+
+/** Bind this catalog to the Fetch JSON-RPC transport. */
+export function ${options.factoryName}WithFetch(connection: JsonRpcHttpConnection) {
+  ${
+    subscriptionOperations.length
+      ? `return {
+    ...${options.factoryName}WithTransport(httpJsonRpcTransport(connection)),
+    ...createSubscriptionClient<SubscriptionOperationTypes>(
+      subscriptionNames,
+      sseSubscriptionTransport({ ...connection, routePrefix: ${JSON.stringify(options.subscriptionRoutes?.pathPrefix ?? DEFAULT_SUBSCRIPTION_ROUTE_PREFIX)} }),
+    ),
+  };`
+      : `return ${options.factoryName}WithTransport(httpJsonRpcTransport(connection));`
+  }
+}
+`,
+      );
+  }
+
+  if (options.svelte && includes('svelte')) {
+    sources.set(
+      'operation-client.svelte.ts',
+      svelteClientSource(
+        clientOperations,
+        subscriptionOperations,
+        outputFile,
+        options.serverName,
+        options.svelteCommands,
+        options.svelteProvider,
+      ),
+    );
+  }
 
   const formatted = new Map<string, string>();
   for (const [fileName, contents] of sources) {
@@ -357,6 +483,7 @@ type MainSourceInput = {
   readonly imports: string;
   readonly types: string;
   readonly catalogNames: readonly string[];
+  readonly dryRunParameter: string;
   readonly clientNames: readonly string[];
   readonly restBindings: readonly string[];
   readonly subscriptionNames: readonly string[];
@@ -572,7 +699,7 @@ export type CatalogOperationTypes = Pick<ClientOperationTypes, CatalogOperationN
  * console.log(typeof listAlerts);
  * \`\`\`
  */
-export type CatalogOperations = CatalogClient<CatalogOperationTypes>;
+export type CatalogOperations = CatalogClient<CatalogOperationTypes${input.dryRunParameter}>;
 
 /**
  * A client shaped over every operation, REST included: each operation name is
@@ -614,7 +741,7 @@ ${
   subscribed
     ? `export function ${factory}(${parameter}): CatalogOperations & SubscriptionOperations {
   return {
-    ...createCatalogClient<CatalogOperationTypes>(
+    ...createCatalogClient<CatalogOperationTypes${input.dryRunParameter}>(
       CATALOG_OPERATION_NAMES,
       ${connection.transportName}(connection),
     ),
@@ -625,7 +752,7 @@ ${
   };
 }`
     : `export function ${factory}(${parameter}): CatalogOperations {
-  return createCatalogClient<CatalogOperationTypes>(
+  return createCatalogClient<CatalogOperationTypes${input.dryRunParameter}>(
     CATALOG_OPERATION_NAMES,
     ${connection.transportName}(connection),
   );

@@ -1,6 +1,6 @@
-import type { BatchOperation } from "../embedded/storage/src/index.ts";
+import type { BatchOperation } from '../embedded/storage/src/index.ts';
 
-import type { BunSQLiteStorage } from "../embedded/storage-bun-sqlite/src/index.ts";
+import type { BunSQLiteStorage } from '../embedded/storage-bun-sqlite/src/index.ts';
 import {
   isConstrainedCodexRunner,
   isGitHubActionsRunner,

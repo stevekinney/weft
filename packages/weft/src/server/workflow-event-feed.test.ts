@@ -1,4 +1,4 @@
-import { sleepForTesting } from "../../test-support/embedded/testing/src/fake-timers.ts";
+import { sleepForTesting } from '../../test-support/embedded/testing/src/fake-timers.ts';
 /**
  * Tests for `WorkflowEventFeed` — the transport-neutral event-replay
  * plus live-tail abstraction that REST SSE, WebSocket watch/stream,
@@ -25,9 +25,12 @@ import { sleepForTesting } from "../../test-support/embedded/testing/src/fake-ti
 
 import { describe, expect, it } from 'bun:test';
 
-import { decodeCursor, encodeCursor } from "../embedded/backchannel/src/index.ts";
-import { ReplayWindowExceededError, compareCursor } from "../embedded/backchannel/src/internals.ts";
-import { rejectionOf, throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { decodeCursor, encodeCursor } from '../embedded/backchannel/src/index.ts';
+import { ReplayWindowExceededError, compareCursor } from '../embedded/backchannel/src/internals.ts';
+import {
+  rejectionOf,
+  throwingRejectionOf,
+} from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { createInMemoryEventBackend } from './in-memory-event-feed-backend.test-support.ts';
 import {
   createWorkflowEventFeed,

@@ -6,7 +6,7 @@
  */
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+import { waitForCondition } from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import { decodeRemoteTaskRecord } from '../task-ledger/task-ledger.ts';
 import type { WorkflowContext } from '../types.ts';
 import { activity, workflow } from '../types.ts';

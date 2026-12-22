@@ -1,9 +1,13 @@
+import { bunServerHost } from '@lostgradient/weft/bun';
 import { AUTHORIZATION_SCOPES } from '../authorization-scopes.ts';
 
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
-import { sleepForTesting } from "../../test-support/embedded/testing/src/fake-timers.ts";
-import { rejectionOf, throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
-import { awakeTurns } from "../../test-support/embedded/testing/src/wait-until.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
+import { sleepForTesting } from '../../test-support/embedded/testing/src/fake-timers.ts';
+import {
+  rejectionOf,
+  throwingRejectionOf,
+} from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
+import { awakeTurns } from '../../test-support/embedded/testing/src/wait-until.ts';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'bun:test';
 import { Engine } from '../core/engine.ts';
 import { query, workflow, type WorkflowContext } from '../core/types.ts';
@@ -527,6 +531,7 @@ beforeAll(() => {
   // JSON-RPC WebSocket subscription handler is wired and `HttpClient` streaming
   // works end-to-end against a real server.
   server = serve({
+    host: bunServerHost,
     engine,
     port: 0, // random available port
     // Keep the transport body guard above the engine payload cap so the shared

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'bun:test';
 
-import { type Storage, MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { rejectionOf, throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { type Storage, MemoryStorage } from '../../embedded/storage/src/index.ts';
+import {
+  rejectionOf,
+  throwingRejectionOf,
+} from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { encode } from '../codec.ts';
 import type { ScheduleState, WorkflowState } from '../types.ts';

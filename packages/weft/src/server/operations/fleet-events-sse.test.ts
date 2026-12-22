@@ -4,10 +4,13 @@ import {
   createReplayLiveFeed,
   principalFromApiKey,
   type ReplayLiveSubscribeOptions,
-} from "../../embedded/backchannel/src/index.ts";
-import { createOperationRegistry, executeStream } from "../../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { rejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+} from '../../embedded/backchannel/src/index.ts';
+import {
+  createOperationRegistry,
+  executeStream,
+} from '../../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { rejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { Engine } from '../../core/engine.ts';
 import {
   createFleetEventFeed,

@@ -31,13 +31,13 @@ import {
   MemoryStorage,
   type BatchOperation,
   type ConditionalBatchCondition,
-} from "../embedded/storage/src/index.ts";
+} from '../embedded/storage/src/index.ts';
 import {
   restoreRealTimers,
   useFakeTimers,
   waitForCondition,
-} from "../../test-support/embedded/testing/src/fake-timers.ts";
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { decodeTaskAttemptRecord, taskAttemptKey } from '../core/task-ledger/task-attempt.ts';
 import {
   beginCompletion,

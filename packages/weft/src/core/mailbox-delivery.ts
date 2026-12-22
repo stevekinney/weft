@@ -11,7 +11,7 @@
  * @module core/mailbox-delivery
  */
 
-import { storageConditionalBatch } from "../embedded/storage/src/index.ts";
+import { storageConditionalBatch } from '../embedded/storage/src/index.ts';
 import { computePayloadDigest } from './application-payload-digest.ts';
 import { raceAbort } from './application-primitive-abort.ts';
 import {
@@ -21,6 +21,7 @@ import {
 import type {
   ApplicationCommandClaimedPayload,
   LoadedCommandRecord,
+  MailboxClaimOptions,
   MailboxClaimResult,
 } from './mailbox-contract.ts';
 import {
@@ -253,16 +254,17 @@ function releaseOwnRegistration(
  */
 export async function claimNextCommand(
   runtime: MailboxRuntime,
-  options?: { readonly signal?: AbortSignal | undefined },
+  options?: MailboxClaimOptions,
 ): Promise<MailboxClaimResult> {
   // Only a lost compare-and-swap counts as contention. Housekeeping that
   // succeeded — an orphaned entry discarded, an expired head dead-lettered — is
   // durable progress on a backlog, and a long run of it (every head expired
   // during downtime, say) must not surface as a contention error.
+  const { signal, acceptHead } = options ?? {};
   let losses = 0;
   while (losses < MAX_MAILBOX_TRANSITION_ATTEMPTS) {
-    options?.signal?.throwIfAborted();
-    const outcome = await attemptClaim(runtime, options?.signal);
+    signal?.throwIfAborted();
+    const outcome = await attemptClaim(runtime, signal, acceptHead);
     if ('status' in outcome) return outcome;
     if (outcome.lost) losses += 1;
   }
@@ -301,12 +303,15 @@ async function deadLetterCommittedLease(runtime: MailboxRuntime, commandId: stri
 async function attemptClaim(
   runtime: MailboxRuntime,
   signal: AbortSignal | undefined,
+  acceptHead: MailboxClaimOptions['acceptHead'],
 ): Promise<MailboxClaimResult | { readonly lost: boolean }> {
   const now = runtime.now();
   const head = await observeHead(runtime, now, signal);
   if (head.status === 'empty') return { status: 'empty' };
   if (head.status === 'held') return { status: 'held', availableAt: head.availableAt };
   if (head.status === 'retry') return { lost: !head.progressed };
+  const { kind, target } = head.loaded.record;
+  if (acceptHead?.({ kind, target }) === false) return { status: 'empty' };
   const claim = await leaseHead(runtime, head.loaded, signal);
   return claim ?? { lost: true };
 }

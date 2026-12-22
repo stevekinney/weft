@@ -7,8 +7,8 @@ import { WEFT_SCOPE_VOCABULARY } from '../authorization-scopes.ts';
  * @module service-worker/shared
  */
 
-import { unauthenticatedLocalAuthContext } from "../embedded/backchannel/src/index.ts";
-import type { AuthContext } from "../embedded/backchannel/src/internals.ts";
+import { unauthenticatedLocalAuthContext } from '../embedded/backchannel/src/index.ts';
+import type { AuthContext } from '../embedded/backchannel/src/internals.ts';
 
 const DEFAULT_PATH_PREFIX = '/weft/';
 

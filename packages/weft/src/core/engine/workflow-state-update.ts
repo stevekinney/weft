@@ -4,7 +4,10 @@
  *
  * @module core/engine/workflow-state-update
  */
-import type { BatchOperation, ConditionalBatchCondition } from "../../embedded/storage/src/index.ts";
+import type {
+  BatchOperation,
+  ConditionalBatchCondition,
+} from '../../embedded/storage/src/index.ts';
 import { sleep } from '../../runtime/portable.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { retryDelay } from '../atomic-state.ts';

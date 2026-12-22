@@ -1,4 +1,4 @@
-import { BunSQLiteStorage } from "../../../src/embedded/storage-bun-sqlite/src/index.ts";
+import { BunSQLiteStorage } from '../../../src/embedded/storage-bun-sqlite/src/index.ts';
 import { Engine, WorkflowAlreadyExistsError, type WorkflowHandle } from '@lostgradient/weft';
 import { resolveExampleEnvironment } from '../../environment-configuration.ts';
 

@@ -30,7 +30,7 @@ import type { PushNotificationStore, ServerCallContext } from '@a2a-js/sdk/serve
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 
-import { encodeStorageKeyComponent } from "../embedded/storage/src/index.ts";
+import { encodeStorageKeyComponent } from '../embedded/storage/src/index.ts';
 import type { Engine } from '../core/engine.ts';
 import { KEYS } from '../storage/keys.ts';
 import { pushConfigurationCreatePlannerOf } from './push-notification-store.ts';

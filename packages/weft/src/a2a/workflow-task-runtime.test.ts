@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import { type Task, TaskState } from '@a2a-js/sdk';
 import { RequestMalformedError } from '@a2a-js/sdk/errors';
 
-import { rejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { rejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { SignalWaitingEvent } from '../core/events/signal-events.ts';
 import { workflow, type WorkflowContext } from '../core/types.ts';
 import { createPushFixture, onCleanup } from './push-delivery.test-support.ts';

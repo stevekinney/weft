@@ -1,4 +1,4 @@
-import { createCatalogClient } from "../embedded/backchannel/src/client/index.ts";
+import { createCatalogClient } from '../embedded/backchannel/src/client/index.ts';
 import type { StoredStreamChunk } from '../core/context.ts';
 import type {
   AttributeFilterKey,

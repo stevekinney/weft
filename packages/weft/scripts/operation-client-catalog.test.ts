@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { type StorageCapabilities } from "../src/embedded/storage/src/index.ts";
+import { type StorageCapabilities } from '../src/embedded/storage/src/index.ts';
 import type {
   CatalogOperationTypes,
   ClientOperationTypes,

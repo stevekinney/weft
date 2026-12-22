@@ -9,13 +9,13 @@
  * @module server/weft-operation-fault
  */
 
-import { type OperationFault } from "../embedded/backchannel/src/index.ts";
+import { type OperationFault } from '../embedded/backchannel/src/index.ts';
 import {
   faultToHttpResponse,
   shapeOperationFaultAsJson,
   shapeRestFaultAsJson,
   type RestFaultResponseOptions,
-} from "../embedded/backchannel/src/internals.ts";
+} from '../embedded/backchannel/src/internals.ts';
 import type { WorkflowCompatibilityReason } from '../core/contract/compatibility.ts';
 import type { WorkflowSourceRejectionReason } from '../core/source/errors.ts';
 import { isWeftErrorCode, type WeftErrorCode } from '../core/weft-error.ts';

@@ -62,6 +62,21 @@ type RegistryEntry = {
 // registered the same tags in any order.
 const CUSTOM_SERIALIZER_EXTENSION_TYPE = 100;
 
+/**
+ * Thrown while decoding when the stored bytes name a serializer tag this process has not
+ * registered. The bytes are intact; the host's configuration is incomplete, so a caller that
+ * reads stored rows must not treat it as damage to them.
+ */
+export class SerializerNotRegisteredError extends Error {
+  constructor(tag: string) {
+    super(
+      `No serializer registered for tag "${tag}". Register it (with the same tag) before ` +
+        'decoding a checkpoint that used it.',
+    );
+    this.name = 'SerializerNotRegisteredError';
+  }
+}
+
 const registryByConstructor = new Map<RegistrableConstructor<unknown>, RegistryEntry>();
 const registryByTag = new Map<string, RegistryEntry>();
 
@@ -194,10 +209,7 @@ export function bindSerializerRegistryToCodec(
       }
       const entry = registryByTag.get(tag);
       if (entry === undefined) {
-        throw new Error(
-          `No serializer registered for tag "${tag}". Register it (with the same tag) before ` +
-            'decoding a checkpoint that used it.',
-        );
+        throw new SerializerNotRegisteredError(tag);
       }
       return entry.handlers.fromJSON(data);
     },

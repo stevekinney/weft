@@ -5,7 +5,7 @@
  * @internal
  */
 
-import { HANG_GUARD_MILLISECONDS } from "../../test-support/embedded/testing/src/hang-guard.ts";
+import { HANG_GUARD_MILLISECONDS } from '../../test-support/embedded/testing/src/hang-guard.ts';
 import type { Socket } from 'bun';
 
 import {

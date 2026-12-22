@@ -40,7 +40,7 @@ import {
   tryDecodeStorageKeyComponent,
   type BatchOperation,
   type Storage,
-} from "../embedded/storage/src/index.ts";
+} from '../embedded/storage/src/index.ts';
 
 import { KEYS } from '../storage/keys.ts';
 import { decode } from './codec.ts';

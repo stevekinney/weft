@@ -12,7 +12,7 @@ import {
   type BatchOperation,
   type ConditionalBatchCondition,
   type Storage,
-} from "../../src/embedded/storage/src/index.ts";
+} from '../../src/embedded/storage/src/index.ts';
 import { decode, encode } from '../../src/core/codec.ts';
 import { decodeWorkflowState } from '../../src/core/engine/validation.ts';
 import {

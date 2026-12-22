@@ -20,7 +20,7 @@ import {
   CatalogClientError,
   createCatalogClient,
   type CatalogFetch,
-} from "../embedded/backchannel/src/client/index.ts";
+} from '../embedded/backchannel/src/client/index.ts';
 import { httpJsonRpcTransport } from '../client/weft-connection-transport.ts';
 import {
   CATALOG_OPERATION_NAMES,

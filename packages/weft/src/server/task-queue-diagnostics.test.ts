@@ -19,7 +19,7 @@
 
 import { describe, expect, it, spyOn } from 'bun:test';
 
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
 import { buildClaimAttemptRecordWrite } from '../core/task-ledger/task-attempt-runtime.ts';
 import { decodeTaskAttemptRecord } from '../core/task-ledger/task-attempt.ts';
 import { claimQueued, createQueued } from '../core/task-ledger/task-ledger-transitions.ts';

@@ -4,7 +4,7 @@ import {
   advanceTimersByTime,
   restoreRealTimers,
   useFakeTimers,
-} from "../../test-support/embedded/testing/src/fake-timers.ts";
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
 import { QueueDepthChangedEvent } from '../core/events/fleet-state-events.ts';
 import {
   QUEUE_DEPTH_EVENT_INTERVAL_MILLISECONDS,

@@ -4,7 +4,7 @@ import {
   advanceTimersByTime,
   restoreRealTimers,
   useFakeTimers,
-} from "../../../test-support/embedded/testing/src/fake-timers.ts";
+} from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import { StreamChunkEvent } from '../events/fleet-state-events.ts';
 import { getWorkflowEventGeneration } from '../events/workflow-event-generation.ts';
 import {

@@ -8,7 +8,7 @@ import {
   externalApiPath,
   MCP_STREAMABLE_HTTP_PATH,
   MCP_TOOLS_LIST_METHOD,
-} from "../embedded/backchannel/src/internals.ts";
+} from '../embedded/backchannel/src/internals.ts';
 import {
   MCP_LEGACY_PROTOCOL_VERSION,
   MCP_PROTOCOL_VERSION,

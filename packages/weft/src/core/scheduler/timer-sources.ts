@@ -1,4 +1,4 @@
-import { type Storage, tryDecodeStorageKeyComponent } from "../../embedded/storage/src/index.ts";
+import { type Storage, tryDecodeStorageKeyComponent } from '../../embedded/storage/src/index.ts';
 import { decode } from '../codec.ts';
 import type { TimerEntry } from '../types.ts';
 import { isTimerEntry } from './timer-batch.ts';
@@ -109,6 +109,44 @@ export async function readNextTeardownTimerEntry(
   storage: Storage,
 ): Promise<ScannedTimerEntry | null> {
   return readNextWorkflowTimerEntry(iterator, storage, 'teardown');
+}
+
+/** The key prefixes a tick scans, one per timer source, each ordered by the time in its key. */
+const TIMER_KEY_PREFIXES = [
+  'wf-deadline:',
+  'wf-delayed:',
+  'schedule-due:',
+  'wf-cleanup:',
+  'wf-teardown:',
+] as const;
+
+/** Malformed keys a source's read steps over before it gives up: it never scans a whole source. */
+const EARLIEST_FIRE_SCAN_LIMIT = 8;
+
+/** The time a timer key names, or `undefined` for a key that names none. */
+function fireAtOfTimerKey(key: string, prefix: string): number | undefined {
+  const separatorIndex = key.indexOf(':', prefix.length);
+  if (separatorIndex === -1) return undefined;
+  const fireAt = Number(key.slice(prefix.length, separatorIndex));
+  return Number.isSafeInteger(fireAt) && fireAt >= 0 ? fireAt : undefined;
+}
+
+/**
+ * The earliest `fireAt` among the stored timers of every kind, or `undefined` when there are none.
+ * Each source is ordered by time in its key, so this reads the first well-formed key of each and
+ * never the rest. It only reads: a malformed key is stepped over and left for a tick to remove.
+ */
+export async function readEarliestTimerFireAt(storage: Storage): Promise<number | undefined> {
+  let earliest: number | undefined;
+  for (const prefix of TIMER_KEY_PREFIXES) {
+    for await (const [key] of storage.scan(prefix, { limit: EARLIEST_FIRE_SCAN_LIMIT })) {
+      const fireAt = fireAtOfTimerKey(key, prefix);
+      if (fireAt === undefined) continue;
+      if (earliest === undefined || fireAt < earliest) earliest = fireAt;
+      break;
+    }
+  }
+  return earliest;
 }
 
 export async function advanceTimerSource(

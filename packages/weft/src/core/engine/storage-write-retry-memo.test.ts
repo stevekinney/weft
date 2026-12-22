@@ -7,7 +7,7 @@
  */
 import { expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
 import { durableActivity } from '../context/durable-activity.ts';
 import { Engine } from '../engine.ts';
 import { activity, workflow, type WorkflowContext } from '../types.ts';

@@ -4,11 +4,11 @@
  * @module server/operation-catalog/raise-fault
  */
 
-import type { FaultCode, OperationFault } from "../../embedded/backchannel/src/index.ts";
+import type { FaultCode, OperationFault } from '../../embedded/backchannel/src/index.ts';
 import {
   type ErasedOperation,
   UNIVERSAL_FAULT_DEFAULTS,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import { resolveServerEnvironment } from '../../runtime/environment-configuration.ts';
 
 /**

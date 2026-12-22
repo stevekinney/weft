@@ -4,8 +4,8 @@
  */
 
 import type { ScheduleState } from '../types.ts';
-import type { EngineInternals } from './internals.ts';
 import { earliestSkippableOccurrence } from './schedule-controls.ts';
+import type { ScheduleLatenessSource } from './schedule-lateness.ts';
 import { isFiringScheduleOccurrence } from './schedule-occurrence.ts';
 
 /**
@@ -35,7 +35,7 @@ export function updatedNextFireAt(
  * starts nothing leave before it.
  */
 export function survivingSkips(
-  internals: EngineInternals,
+  internals: ScheduleLatenessSource,
   state: ScheduleState,
   updated: ScheduleState,
   now: number,

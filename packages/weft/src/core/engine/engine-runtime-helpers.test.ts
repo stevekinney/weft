@@ -1,8 +1,8 @@
-import { waitUntil } from "../../../test-support/embedded/testing/src/wait-until.ts";
+import { waitUntil } from '../../../test-support/embedded/testing/src/wait-until.ts';
 import { describe, expect, it, mock } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { sleepForTesting } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { sleepForTesting } from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import { Engine } from '../engine.ts';
 import { CleanupWarningEvent, StorageSizeReportedEvent } from '../events.ts';
 import {

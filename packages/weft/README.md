@@ -1,6 +1,8 @@
 # Weft
 
-A Bun-native durable execution engine. The current release is whatever `npm view @lostgradient/weft version` reports; the package's exported `VERSION` and its manifest always agree.
+This package runs on Cloudflare Workers with `nodejs_compat`. The worker, worker/authoring, worker/generated-authoring and a2a exports are request-scoped. The engine, server and realms require a host.
+
+A durable execution engine with a Bun release and injectable server hosts. The current release is whatever `npm view @lostgradient/weft version` reports; the package's exported `VERSION` and its manifest always agree.
 
 Install the library from npm as `@lostgradient/weft`:
 
@@ -16,7 +18,7 @@ The CLI binaries remain unscoped: package installs place `weft` and `weft-mcp` o
 
 Imagine you're building an e-commerce checkout: charge the customer's credit card, reserve inventory, send a confirmation email, schedule shipping. What happens if your server crashes between step one and step two? The customer has been charged, but the inventory was never reserved. You can't just re-run the whole flow—you'd double-charge them.
 
-**Durable execution** solves this. You write a normal-looking function around durable boundaries; with durable storage, Weft checkpoints those boundaries and automatically resumes persisted work after a process restart. The exact guarantee, including the current activity crash-window limit, is spelled out in [Durability Guarantee](documentation/architecture/durability-guarantee.md).
+**Durable execution** solves this. You write a normal-looking function around durable boundaries; with durable storage, Weft checkpoints those boundaries and automatically resumes persisted work after a process restart. The exact guarantee, including the current activity crash-window limit, is spelled out in the [durability guarantee](#durability-guarantee).
 
 Temporal is the most prominent durable execution engine, built in 2019 with Go, gRPC, and Cassandra. It works. But we can do better with modern tools.
 
@@ -38,17 +40,11 @@ Weft is a ground-up rethink: what would durable execution look like if you desig
 - **Runs in the browser.** The core engine (minus the server shell) runs in Web Workers with a Service Worker as its persistence backbone. Same workflow code, different environment.
 - **Human-in-the-loop.** Workflows can pause at any checkpoint and surface a decision to a human reviewer via `ctx.review()`. The workflow resumes with the reviewer's decision—approved or rejected—without any special infrastructure.
 
-> [!IMPORTANT] Workflows run in TypeScript on the engine; activities can run in any language via the `RemoteWorker` protocol. This split is intentional — the checkpoint model requires single-process generator state, so workflow code is TypeScript-only by design. See [ADR 0001](documentation/contributing/architecture-decisions/0001-workflows-typescript-only.md) for the design rationale.
+> [!IMPORTANT] Workflows run in TypeScript on the engine; activities can run in any language via the `RemoteWorker` protocol. This split is intentional — the checkpoint model requires single-process generator state, so workflow code is TypeScript-only by design. See [ADR 0001](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/contributing/architecture-decisions/0001-workflows-typescript-only.md) for the design rationale.
 
 ## Stability Tiers
 
-Weft is pre-1.0. The [breaking-change policy](documentation/contributing/breaking-changes.md#stability-tiers) owns the current candidate-stable and experimental surface inventory; feature guides state local context without maintaining a second list.
-
-Candidate-stable surfaces are suitable for serious trials, but the 1.0 compatibility promise is not final until the Tier-0 work is complete. Surfaces not named in the canonical inventory are experimental by default.
-
-The public path to 1.0 is tracked in the [roadmap to 1.0](documentation/roadmap-to-1.0.md). The 1.0 compatibility promise will apply to the stable tier only; experimental surfaces may continue changing until they graduate.
-
-The browser surfaces graduate on a specific, mechanical criterion: the IndexedDB and WebExtension adapters and the Service Worker runtime stay experimental until their real-browser smoke tests are green in a **required** CI gate. The [browser-surface promotion gate](documentation/roadmap-to-1.0.md#browser-surface-promotion-gate) documents how the `browser-smoke` CI job flips from non-blocking to required, and why real-browser coverage — not fake-IndexedDB or stubbed-`chrome.storage` unit tests — is the evidence that moves them to stable.
+Weft is pre-1.0. The [supported configurations](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/reference/operating-contract.md#supported-configurations) table says which runtime, storage and ownership combinations Weft supports and which test proves each. See [crash recovery](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/reference/crash-recovery.md) and [sharing a durable store across engines](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/guides/shared-store-ownership.md) for details. The [release and operating contract](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/reference/operating-contract.md) identifies the candidate-stable Bun deployment and describes the experimental source configurations, ownership rules, and host obligations.
 
 ## Durability Guarantee
 
@@ -59,7 +55,7 @@ Weft's durability promise is checkpoint-level and explicit:
 - Recovery resumes from the last checkpoint position instead of replaying the workflow from the beginning.
 - External activity side effects still need idempotency keys, provider lookup, verifier logic, or external write fencing. Without that, a crash after the external side effect but before Weft commits the activity result can dispatch the activity again. Weft exposes `workflowExecutionToken` and per-attempt `activityAttemptToken` values so databases you control can reject stale writes from older attempts or replaced runs.
 
-The full [Durability Guarantee](documentation/architecture/durability-guarantee.md) separates what is guaranteed today from the Tier-0 activity-reconciliation work that narrows the remaining crash window.
+See the [activity retry contract](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/reference/operating-contract.md#activity-retries) for how attempts and external side effects behave.
 
 ## Hello, World
 
@@ -67,7 +63,7 @@ The smallest useful Weft program has four moving pieces: a storage backend, a na
 
 ```typescript file=hello-world.ts
 import { Engine, workflow } from '@lostgradient/weft';
-import { BunSQLiteStorage } from '@lostgradient/weft/storage/bun-sqlite';
+import { BunSQLiteStorage } from '@lostgradient/storage-bun-sqlite';
 
 type WelcomeInput = {
   name: string;
@@ -99,7 +95,7 @@ That's the core loop: `workflow({ name })` is a **chained builder** that co-loca
 
 Passing an explicitly empty workflow map is the same default-registry boot shape as omitting `workflows`: `Engine.create({ workflows: {} })` recovers after registration and returns an engine whose TypeScript type is compatible with default-registry consumers such as `serve({ engine })`. Use a non-empty `workflows` map when you want TypeScript to narrow `engine.start(...)` to the registered names.
 
-Serverless hosts that cannot keep process-local intervals alive can set `backgroundTasks: 'manual'` and call `await engine.runMaintenance()` from an alarm or Cron wake-up to drive timers, scheduled starts, update-response cleanup, retention, and alert evaluation. Await each maintenance cycle before starting another one so host-driven ticks do not overlap.
+Serverless hosts that cannot keep process-local intervals alive can set `backgroundTasks: 'manual'` and call `await engine.runMaintenance()` from an alarm or Cron wake-up to drive timers, scheduled starts, update-response cleanup, retention, and alert evaluation. Await each maintenance cycle before starting another one so host-driven ticks do not overlap. `await engine.nextDueAt()` resolves to the epoch-millisecond time the next cycle has work due, or `undefined` when it has none: arm the next alarm for that time after each cycle and after any request that starts, signals, cancels or reschedules work.
 
 Schemas are optional metadata by default, and a definition without one leaves that field empty in the contract, the registry, `weft codegen` output, and MCP tools. Pass `schemas: 'required'` to `new Engine()` or `Engine.create()` to make them mandatory: registering a workflow, finalizer, signal, update, query, or activity that leaves an input or output schema undeclared throws `DefinitionSchemaRequiredError`, which lists every missing schema. A message or activity without a payload declares a schema that accepts `undefined`, such as `z.undefined()`. The option checks declarations only; it does not validate payloads at runtime.
 
@@ -164,7 +160,7 @@ const engine = await createEngine({ workflows: { welcome, farewell } });
 
 Weft uses a **checkpoint model**, not a replay model. At each `yield*`, the engine snapshots the workflow's current state, including live local variables and the generator position, then resumes from that snapshot after a crash. The checkpoint is the source of truth for "where am I and what do I know."
 
-Because recovery never re-executes the workflow from the beginning, your workflow code does not inherit replay determinism rules. `Date.now()`, `Math.random()`, dynamic imports, and normal TypeScript control flow are all fine; side effects still belong in activities. The [Checkpoint vs. Replay architecture note](documentation/architecture/checkpoint-versus-replay.md) covers the full design and tradeoffs.
+Because recovery never re-executes the workflow from the beginning, your workflow code does not inherit replay determinism rules. `Date.now()`, `Math.random()`, dynamic imports, and normal TypeScript control flow are all fine; side effects still belong in activities. [Crash recovery](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/reference/crash-recovery.md) lists what the engine guarantees after each kind of stop.
 
 ## Core Concepts
 
@@ -226,7 +222,7 @@ export const checkout = workflow({ name: 'checkout' })
   });
 ```
 
-If `scheduleShipping` fails, `sendConfirmation`'s result is recorded in the parent operation's cache entry before the error is thrown into the workflow. If the workflow catches and yields again (e.g., to retry shipping or compensate), the next checkpoint persists that entry—a resumed run reuses the confirmation result instead of sending a duplicate email. See the [parallel execution guide](documentation/guides/parallel-execution.md) for the precise failure-semantics contract, including the catch-and-yield requirement.
+If `scheduleShipping` fails, `sendConfirmation`'s result is recorded in the parent operation's cache entry before the error is thrown into the workflow. If the workflow catches and yields again (e.g., to retry shipping or compensate), the next checkpoint persists that entry—a resumed run reuses the confirmation result instead of sending a duplicate email.
 
 ### Durable Timers and Signals
 
@@ -234,7 +230,7 @@ Sleeps survive process restarts. Signals pause workflows for seconds, days, or w
 
 ```typescript file=approval.ts
 import { Engine, signal, workflow } from '@lostgradient/weft';
-import { MemoryStorage } from '@lostgradient/weft/storage';
+import { MemoryStorage } from '@lostgradient/storage';
 
 declare const ship: (input: { orderId: string }) => Promise<void>;
 
@@ -337,7 +333,7 @@ Signals are workflow control. When the thing receiving a command is an applicati
 
 ```typescript
 import { Mailbox } from '@lostgradient/weft';
-import { MemoryStorage } from '@lostgradient/weft/storage';
+import { MemoryStorage } from '@lostgradient/storage';
 
 await using storage = new MemoryStorage();
 using mailbox = new Mailbox({ storage, namespace: 'bureau', resourceId: 'agent-7' });
@@ -362,7 +358,7 @@ if (claimed.status === 'claimed' && admission.status === 'admitted') {
 
 Admission returns a receipt that, on a persistent backend such as `BunSQLiteStorage`, survives process restart; `MemoryStorage` above keeps the example self-contained and is gone with the process. Idempotency binds to `(caller, target, kind, payloadDigest)`, so an exact retry returns the original receipt and a conflicting reuse of the key returns a stable conflict without touching the original. Claims are attempt-fenced, so two consumers sharing one durable store can never both hold a valid claim _on the same command_ — delivery is strictly FIFO, but a later command may be claimed while an earlier one is still in flight, so completion order is up to the consumers. Cancellation is durable before it reaches anyone, and reports honestly whether cleanup is still outstanding rather than claiming an uncooperative handler stopped.
 
-Delivery intent, ordering, ownership, and disposition are durable; external side effects are not made exactly-once. See [Application Mailbox](documentation/guides/mailbox.md).
+Delivery intent, ordering, ownership, and disposition are durable; external side effects are not made exactly-once. See [Application Mailbox](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/guides/application-mailbox.md).
 
 ### Durable Application Delivery Outbox
 
@@ -370,7 +366,7 @@ The mailbox is for commands coming _in_ to a resource. For work going _out_ — 
 
 ```typescript
 import { Outbox } from '@lostgradient/weft';
-import { MemoryStorage } from '@lostgradient/weft/storage';
+import { MemoryStorage } from '@lostgradient/storage';
 
 await using storage = new MemoryStorage();
 using outbox = new Outbox({
@@ -399,7 +395,7 @@ const delivered = await outbox.deliverNext();
 if (delivered.status === 'settled') console.log(delivered.receipt.state); // 'acknowledged'
 ```
 
-Every attempt is durably marked `attempting` _before_ the adapter is called, so a crash before the send is a safe retry and a crash after it is an unknown outcome — which is parked or dead-lettered by explicit policy, and retried automatically only when the delivery carries stable external idempotency evidence. Returning from `send()` never settles anything by itself; the outbox commits the matching disposition, fenced on the attempt. See [Application Outbox](documentation/guides/outbox.md).
+Every attempt is durably marked `attempting` _before_ the adapter is called, so a crash before the send is a safe retry and a crash after it is an unknown outcome — which is parked or dead-lettered by explicit policy, and retried automatically only when the delivery carries stable external idempotency evidence. Returning from `send()` never settles anything by itself; the outbox commits the matching disposition, fenced on the attempt.
 
 ### Search Attributes
 
@@ -407,7 +403,7 @@ Attach indexed metadata to a workflow at runtime, then list and filter on it.
 
 ```typescript
 import { Engine, workflow } from '@lostgradient/weft';
-import { MemoryStorage } from '@lostgradient/weft/storage';
+import { MemoryStorage } from '@lostgradient/storage';
 
 const order = workflow({ name: 'order' })
   .searchAttributes({
@@ -431,7 +427,7 @@ const orders = await engine.list({
 });
 ```
 
-Workflow visibility extends the same list surface with operator filters for `idPrefix`, failure categories, created/updated/deadline ranges, and status arrays. Use `engine.aggregate()` or `GET /api/v1/workflows/aggregate` for grouped counts by status, type, failure category, or a search attribute. The engine writes the visibility indexes only after the [workflow visibility backfill](documentation/guides/workflow-visibility-backfill.md) has run against a Bun SQLite database, so run it once to get the indexed fast path; until then filtered `list` and `aggregate` calls scan every workflow.
+Workflow visibility extends the same list surface with operator filters for `idPrefix`, failure categories, created/updated/deadline ranges, and status arrays. Use `engine.aggregate()` or `GET /api/v1/workflows/aggregate` for grouped counts by status, type, failure category, or a search attribute. The engine writes the visibility indexes only after the [workflow visibility backfill](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/guides/workflow-visibility-backfill.md) has run against a Bun SQLite database, so run it once to get the indexed fast path; until then filtered `list` and `aggregate` calls scan every workflow.
 
 Failure-category filters use the current execution taxonomy only: `application`, `timeout`, `cancellation`, `resource`, and `system`. Older category names from pre-1.0 experiments are dropped during decode and are not expanded in list or aggregate filters.
 
@@ -439,11 +435,11 @@ Failure-category filters use the current execution taxonomy only: `application`,
 
 Weft can pause a workflow at any checkpoint and surface a decision payload to a human reviewer. The workflow resumes with the reviewer's decision—no polling, no special infrastructure.
 
-As of June 12, 2026, [Temporal's public human-approval example](https://docs.temporal.io/ai-cookbook/human-in-the-loop-python) models approval with Signals, and [Inngest's TypeScript docs](https://www.inngest.com/docs/reference/typescript/v4/functions/step-wait-for-event) model approval waits with `step.waitForEvent()`. Weft makes the review itself a durable workflow operation: [`ctx.review()`](src/core/context/durable-operations.ts) creates a stored review request, exposes review list/get/decision APIs, emits review events, and resumes the workflow with the submitted decision.
+As of June 12, 2026, [Temporal's public human-approval example](https://docs.temporal.io/ai-cookbook/human-in-the-loop-python) models approval with Signals, and [Inngest's TypeScript docs](https://www.inngest.com/docs/reference/typescript/v4/functions/step-wait-for-event) model approval waits with `step.waitForEvent()`. Weft makes the review itself a durable workflow operation: [`ctx.review()`](https://github.com/stevekinney/corvidae/blob/main/packages/weft/src/core/context/durable-operations.ts) creates a stored review request, exposes review list/get/decision APIs, emits review events, and resumes the workflow with the submitted decision.
 
 ```typescript
 import { Engine, workflow } from '@lostgradient/weft';
-import { BunSQLiteStorage } from '@lostgradient/weft/storage/bun-sqlite';
+import { BunSQLiteStorage } from '@lostgradient/storage-bun-sqlite';
 
 type PaymentRequest = {
   orderId: string;
@@ -478,38 +474,53 @@ const paymentWorkflow = workflow({ name: 'payment' })
   });
 ```
 
-If the process crashes after the approval decision is checkpointed, the reviewer is not asked again. The `chargeCard` activity is still an at-least-once side effect: if the payment provider accepts the charge and the process crashes before Weft commits the activity result, recovery can run `chargeCard` again. Pass an idempotency key, provider transaction lookup, or equivalent verifier to the payment provider; the [activities guide](documentation/guides/activities.md#per-call-options) explains that boundary in more detail.
+If the process crashes after the approval decision is checkpointed, the reviewer is not asked again. The `chargeCard` activity is still an at-least-once side effect: if the payment provider accepts the charge and the process crashes before Weft commits the activity result, recovery can run `chargeCard` again. Pass an idempotency key, provider transaction lookup, or equivalent verifier to the payment provider; [crash recovery](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/reference/crash-recovery.md) shows what a keyed and an unkeyed activity do after a crash.
 
 ### Pluggable Storage
 
-A small `Storage` interface over string keys and `Uint8Array` values: five required methods (`get`, `put`, `delete`, `scan`, `batch`) plus optional capabilities (`conditionalBatch`, `has`, `deletePrefix`) that adapters can implement when their backend supports them. This package provides three adapters:
+A small `Storage` interface over string keys and `Uint8Array` values: five required methods (`get`, `put`, `delete`, `scan`, `batch`) plus optional capabilities (`conditionalBatch`, `has`, `deletePrefix`) that adapters can implement when their backend supports them. Built-in adapters:
 
-- `MemoryStorage` from `@lostgradient/weft/storage` for development and tests
-- `BunSQLiteStorage` from `@lostgradient/weft/storage/bun-sqlite` for SQLite persistence under Bun
-- `IndexedDBStorage` from `@lostgradient/weft/storage/indexeddb` for browser and Service Worker persistence
+- **`MemoryStorage`** for development and tests
+- **`BunSQLiteStorage`** (package `@lostgradient/storage-bun-sqlite`) for SQLite persistence under Bun
+- **`NodeSQLiteStorage`** (package `@lostgradient/storage-node-sqlite`) for SQLite persistence under Node.js via `better-sqlite3`
+- **`LMDBStorage`** (package `@lostgradient/storage-lmdb`) for embedded high-throughput workloads; accepts a `durability: 'relaxed'` option that skips `fsync` on every commit, trading crash durability for write latency—use it for test fixtures, not production storage. `capabilities().persistence` reports `'ephemeral'` for a relaxed-durability instance (instead of `'local'`), so `assertDurableStorageForRecovery()` correctly rejects it
+- **`TursoStorage`** (package `@lostgradient/storage-turso`) for distributed libSQL deployments
+- **`NeonStorage`** (package `@lostgradient/storage-neon`) for durable remote Neon/Postgres deployments
+- **`IndexedDBStorage`** (package `@lostgradient/storage-indexeddb`) for browser environments
+- **`CloudflareDurableObjectSQLiteStorage`** (package `@lostgradient/storage-cloudflare`) for Cloudflare Durable Objects, over `ctx.storage.sql`
+- **`WebExtensionStorage`** (package `@lostgradient/storage-web-extension`) for extension contexts using `browser.storage` or `chrome.storage`
+- **`HTTPStorage`** (subpath `@lostgradient/weft/storage/http`) for remote storage over Weft's HTTP storage routes
+- **`CompressedStorage`** wrapper for transparent `gzip` or `brotli` compression
 
-Pass the adapter to `Engine.create({ storage })`. You can also implement the exported `Storage` interface for another backend. Production recovery needs a durable store and an ownership topology appropriate to the backend. See the [singleton service deployment guide](documentation/guides/singleton-service-deployment.md) for the single-engine configuration.
+Bring your own backend by implementing the interface—five methods is enough.
+
+Weft has no storage resolver: construct the adapter for your runtime and pass it to the engine. Pick a durable adapter (`BunSQLiteStorage` under Bun, `NodeSQLiteStorage` under Node, `WebExtensionStorage` in extension contexts, `IndexedDBStorage` in browsers and Service Workers) unless losing checkpoints on restart is acceptable, in which case `MemoryStorage` will do.
+
+The default ownership mode needs one engine process per durable store. Use a local durable adapter (`BunSQLiteStorage`, `NodeSQLiteStorage`, or `LMDBStorage`) when the service owns its disk, or `NeonStorage` when the deployment wants managed Postgres durability and point-in-time restore. In either case, validate the store at boot with `assertDurableStorageForRecovery()` and enforce the singleton topology in infrastructure; the [release and operating contract](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/reference/operating-contract.md#ownership-and-maintenance) covers the default and coordinated ownership modes.
 
 For long-running workflows, `history.retentionWindow` can compact old event-log records behind the latest checkpoint while preserving verification through a durable watermark. `history.maxEvents` remains a lifetime circuit breaker even after compaction. Use `payloadSize.maxBytes` when operators need an admission-time cap on workflow inputs, signal payloads, and activity results before those values reach storage.
 
 ### Server Mode
 
-`serve()` wraps `Bun.serve()` to expose your engine over HTTP and WebSocket with a versioned REST API.
+`serve({ host: bunServerHost, ... })` uses `Bun.serve()` to expose the engine over HTTP and WebSocket with a versioned REST API. The source workspace also has an injected Node host. See the [runtime matrix](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/reference/operating-contract.md#runtime-and-storage) for package availability and fixture coverage.
 
 ```typescript
 import { Engine } from '@lostgradient/weft';
-import { serve } from '@lostgradient/weft';
-import { BunSQLiteStorage } from '@lostgradient/weft/storage/bun-sqlite';
+import { serve } from '@lostgradient/weft/server';
+import { bunServerHost } from '@lostgradient/weft/bun';
+import { BunSQLiteStorage } from '@lostgradient/storage-bun-sqlite';
 import { checkout } from './checkout.ts';
 
 const engine = new Engine({ storage: new BunSQLiteStorage('./weft.db') });
 engine.register(checkout);
 
-await using server = serve({ engine, port: 7233 });
+await using server = serve({ host: bunServerHost, engine, port: 7233 });
 // server.url is e.g. "http://0.0.0.0:7233"
 ```
 
-Endpoints under `/api/v1/` cover the full lifecycle: start workflows, list, signal, update, query, cancel, fork, and stream events. JSON-RPC over WebSocket also exposes workflow and fleet event subscriptions for operator UIs that need live state without polling. Content negotiation supports JSON and MessagePack. `engine.workflows` and the matching `/v1/registry/` operations expose the durable workflow catalog for admin tooling — install a revision's manifest and activate it as the advertised active revision — bookkeeping only, never workflow execution routing; see [`workflow-versioning.md`](documentation/guides/workflow-versioning.md#engineworkflows-public-catalog-control). `workflowSource()` pairs a typed, serializable source descriptor with a never-serialized loader capability, so one workflow can register lazily while another stays eagerly registered; `engine.registerSource()` records the candidate without importing it, and `engine.resolveWorkflowSource()` (or its `engine.workflows.preload()` alias) loads, validates, and installs it into the same catalog with single-flight deduplication per `(name, revision)`. Every execution entry point — `start()`, `startOrSignal()`, `schedule()`, `fork()`, `resume()`, and recovery — awaits resolution for a lazy type before running any handler code, with bounded diagnostics and process-local events for the load pipeline; see [Engine Integration](documentation/guides/workflow-versioning.md#engine-integration-wft-1516).
+Endpoints under `/api/v1/` cover the full lifecycle: start workflows, list, signal, update, query, cancel, fork, and stream events. JSON-RPC over WebSocket also exposes workflow and fleet event subscriptions for operator UIs that need live state without polling. Content negotiation supports JSON and MessagePack. `engine.workflows` and the matching `/v1/registry/` operations expose the durable workflow catalog for admin tooling — install a revision's manifest and activate it as the advertised active revision — bookkeeping only, never workflow execution routing; see [workflow revisions](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/guides/workflow-revisions.md). `workflowSource()` pairs a typed, serializable source descriptor with a never-serialized loader capability, so one workflow can register lazily while another stays eagerly registered; `engine.registerSource()` records the candidate without importing it, and `engine.resolveWorkflowSource()` (or its `engine.workflows.preload()` alias) loads, validates, and installs it into the same catalog with single-flight deduplication per `(name, revision)`. Every execution entry point — `start()`, `startOrSignal()`, `schedule()`, `fork()`, `resume()`, and recovery — awaits resolution for a lazy type before running any handler code, with bounded diagnostics and process-local events for the load pipeline; see [workflow revisions](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/guides/workflow-revisions.md).
+
+`engine.runConcurrency()` is a per-engine-process snapshot: it reports only the counted, top-level runs that this engine is executing, plus this engine's counted starts waiting for a slot. It excludes suspended runs, children, and workflow types the cap leaves uncounted. Engines can share storage without sharing this snapshot; each process reports only its own cap state. Bureau exposes its bound engine's `max` and running count as `bureau.workflows.concurrency`, so an operator UI can describe that process's next available slot without storage-wide over-counting.
 
 Workflow and fleet event feeds resume from an opaque `Cursor` string. Treat a cursor as a token: pass back exactly what an envelope's `cursor` field gave you, and never build or compare one by hand. When a consumer needs the underlying sequence position (for example to compare against a retention floor), use the codec exported from `@lostgradient/backchannel`:
 
@@ -530,11 +541,13 @@ decodeCursor('garbage'); // null
 
 ```typescript
 import { Engine } from '@lostgradient/weft';
-import { MemoryStorage } from '@lostgradient/weft/storage';
-import { serve } from '@lostgradient/weft';
+import { MemoryStorage } from '@lostgradient/storage';
+import { serve } from '@lostgradient/weft/server';
+import { bunServerHost } from '@lostgradient/weft/bun';
 
 await using engine = new Engine({ storage: new MemoryStorage() });
 await using server = serve({
+  host: bunServerHost,
   engine,
   port: 7233,
   auth: {
@@ -584,7 +597,7 @@ Neither lane keeps a session. There is no `Mcp-Session-Id`, and `GET` and `DELET
 
 #### MCP for an operation catalog
 
-Catalog hosts can serve their own operations and resources over HTTP with the [Backchannel MCP adapter](../backchannel-mcp/README.md).
+Catalog hosts can serve their own operations and resources over HTTP with the [Backchannel MCP adapter](https://github.com/stevekinney/corvidae/blob/main/packages/backchannel-mcp/README.md).
 
 ### Extra Routes
 
@@ -592,10 +605,12 @@ Catalog hosts can serve their own operations and resources over HTTP with the [B
 
 ```typescript
 import { Engine, serve } from '@lostgradient/weft';
-import { MemoryStorage } from '@lostgradient/weft/storage';
+import { MemoryStorage } from '@lostgradient/storage';
+import { bunServerHost } from '@lostgradient/weft/bun';
 
 await using engine = new Engine({ storage: new MemoryStorage() });
 await using server = serve({
+  host: bunServerHost,
   engine,
   port: 7233,
   routes: {
@@ -607,7 +622,7 @@ await using server = serve({
 
 ### The Operator Console
 
-Weft ships no user interface. The console for its engine, with workflows, reviews, workers, schedules, storage, and system views, lives in the Interborough application, which serves it on one origin with the engine's API by relaying Weft's `serve()` listener (a private loopback port that answers only the host's own key) behind its public one.
+The Weft package contains the engine and its API. The [Interborough application](https://github.com/stevekinney/corvidae/tree/main/applications/interborough) provides a console for workflows, reviews, workers, schedules, storage, and system views. It relays the engine’s private loopback listener behind the console’s own origin.
 
 ### Remote Workers
 
@@ -642,7 +657,7 @@ Workflow worker selection is pinned by default. Persist the binding returned by 
 
 The core engine runs inside a Web Worker, with a Service Worker acting as the durable persistence layer over `IndexedDB`. Browser-compatible workflow logic ships across server and browser without modification—useful for offline-first apps that need durable client-side workflows. Activities, storage adapters, and other environment-bound pieces still need browser-safe implementations: use `IndexedDBStorage` or `WebExtensionStorage` instead of SQLite storage, swap server-only activities for `fetch`-based equivalents, and so on.
 
-Service Worker deployments can import `ServiceWorkerScheduler` from `@lostgradient/weft` and wire timer wakeups through `onTimerFired: (entry) => engine.fireTimer(entry)`. See the [Service Worker guide](documentation/guides/service-worker.md) for the browser runtime wiring and Periodic Background Sync fallback pattern.
+Service Worker deployments can import `ServiceWorkerScheduler` from `@lostgradient/weft/service-worker` and wire timer wakeups through `onTimerFired: (entry) => engine.fireTimer(entry)`.
 
 ### Schedule time zones
 
@@ -709,7 +724,7 @@ Schedules also emit `schedule:fired` on the live engine each time a schedule act
 
 ```typescript
 import { Engine, createObservabilityInterceptors } from '@lostgradient/weft';
-import { MemoryStorage } from '@lostgradient/weft/storage';
+import { MemoryStorage } from '@lostgradient/storage';
 
 await using engine = new Engine({ storage: new MemoryStorage() });
 
@@ -728,7 +743,7 @@ Inside workflow code, `ctx.log` emits structured console records with `workflowI
 To keep a run's lines with the run, create a log store over the engine's storage, pass its `sink` as `onLog`, and pass the store as `workflowLogs`:
 
 ```typescript
-import { MemoryStorage } from '@lostgradient/weft/storage';
+import { MemoryStorage } from '@lostgradient/storage';
 import { Engine, createWorkflowLogStore } from '@lostgradient/weft';
 
 const storage = new MemoryStorage();
@@ -747,7 +762,7 @@ A run keeps its newest 500 lines (`maximumLinesPerRun`); each older line the cap
 
 ```typescript
 import { workflow } from '@lostgradient/weft';
-import { TestEngine } from '@lostgradient/weft';
+import { TestEngine } from '@lostgradient/weft/testing';
 import { expect, test } from 'bun:test';
 
 async function sendEmail(input: { to: string; template: string }): Promise<{ messageId: string }> {
@@ -791,7 +806,7 @@ Every error Weft throws extends `WeftError`, so a single `instanceof` check catc
 
 ```typescript
 import { Engine, isWeftError } from '@lostgradient/weft';
-import { MemoryStorage } from '@lostgradient/weft/storage';
+import { MemoryStorage } from '@lostgradient/storage';
 
 await using engine = new Engine({ storage: new MemoryStorage() });
 
@@ -840,9 +855,15 @@ The exported `WeftErrorCode` union lists every code that belongs to a public, ex
 bun add @lostgradient/weft
 ```
 
-Application APIs such as `Engine`, `serve`, and `TestEngine` are exported from `@lostgradient/weft`. Use `@lostgradient/weft/worker` for remote workers, `/worker/authoring` and `/worker/generated-authoring` for worker definitions, and `@lostgradient/weft/a2a` for A2A integrations.
+Storage backends and adapters are exported under subpaths so they only load when imported (the Bun SQLite, Node SQLite, LMDB, Turso, Neon, IndexedDB, and web-extension adapters are their own packages, `@lostgradient/storage-bun-sqlite`, `@lostgradient/storage-node-sqlite`, `@lostgradient/storage-lmdb`, `@lostgradient/storage-turso`, `@lostgradient/storage-neon`, `@lostgradient/storage-indexeddb`, and `@lostgradient/storage-web-extension`):
 
-Under Bun, import `BunSQLiteStorage` from `@lostgradient/weft/storage/bun-sqlite`. The npm package also includes the memory and IndexedDB adapters.
+```typescript
+import { BunSQLiteStorage } from '@lostgradient/storage-bun-sqlite';
+import { IndexedDBStorage } from '@lostgradient/storage-indexeddb';
+import { HTTPStorage } from '@lostgradient/weft/storage/http';
+```
+
+The `bun` runtime version `1.3.13` or later is required.
 
 ## Maintainer tool
 
@@ -859,7 +880,7 @@ import {
   workflow,
   type StepWorkflowContext,
 } from '@lostgradient/weft';
-import { MemoryStorage } from '@lostgradient/weft/storage';
+import { MemoryStorage } from '@lostgradient/storage';
 
 declare const greet: (name: string) => Promise<string>;
 declare const notify: (greeting: string) => Promise<void>;
@@ -881,49 +902,41 @@ Each `ctx.step()` is a checkpoint boundary. Completed steps replay from storage 
 
 ## Weft vs. Temporal
 
-| Concept                | Temporal                                                                                                                       | Weft                                                                                               |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| Core mental model      | Replay determinism                                                                                                             | Generators pause and resume                                                                        |
-| Workflow language      | Go, Java, TypeScript, Python, .NET, Ruby, PHP                                                                                  | TypeScript only (activities can be any language via `RemoteWorker`)                                |
-| Activity invocation    | `proxyActivities()` + type import                                                                                              | `yield* ctx.run('activityName', input)` (declared in `.activities({...})`)                         |
-| Timer                  | Deterministic `workflow.sleep()`                                                                                               | `yield* ctx.sleep("1 hour")`                                                                       |
-| Signal                 | `setHandler` + `condition`                                                                                                     | `yield* ctx.waitForSignal(name)`                                                                   |
-| Human review           | Signals/queries/updates as [message-passing primitives](https://docs.temporal.io/develop/typescript/workflows/message-passing) | `yield* ctx.review(...)` with [durable review request](src/core/review/index.ts) and decision APIs |
-| Versioning             | `patched()` / `deprecatePatch()`                                                                                               | Stored and registered versions are strict recovery guards                                          |
-| Long-running workflows | `continueAsNew()`                                                                                                              | None needed (checkpoint size is bounded by live state, not history length)                         |
-| Dev environment        | Docker Compose + Temporal server                                                                                               | `bun add @lostgradient/weft`                                                                       |
-| Bundling               | Webpack for workflow sandbox                                                                                                   | None                                                                                               |
+| Concept                | Temporal                                                                                                                       | Weft                                                                                                                                                               |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Core mental model      | Replay determinism                                                                                                             | Generators pause and resume                                                                                                                                        |
+| Workflow language      | Go, Java, TypeScript, Python, .NET, Ruby, PHP                                                                                  | TypeScript only (activities can be any language via `RemoteWorker`)                                                                                                |
+| Activity invocation    | `proxyActivities()` + type import                                                                                              | `yield* ctx.run('activityName', input)` (declared in `.activities({...})`)                                                                                         |
+| Timer                  | Deterministic `workflow.sleep()`                                                                                               | `yield* ctx.sleep("1 hour")`                                                                                                                                       |
+| Signal                 | `setHandler` + `condition`                                                                                                     | `yield* ctx.waitForSignal(name)`                                                                                                                                   |
+| Human review           | Signals/queries/updates as [message-passing primitives](https://docs.temporal.io/develop/typescript/workflows/message-passing) | `yield* ctx.review(...)` with [durable review request](https://github.com/stevekinney/corvidae/blob/main/packages/weft/src/core/review/index.ts) and decision APIs |
+| Versioning             | `patched()` / `deprecatePatch()`                                                                                               | Stored and registered versions are strict recovery guards                                                                                                          |
+| Long-running workflows | `continueAsNew()`                                                                                                              | None needed (checkpoint size is bounded by live state, not history length)                                                                                         |
+| Dev environment        | Docker Compose + Temporal server                                                                                               | `bun add @lostgradient/weft`                                                                                                                                       |
+| Bundling               | Webpack for workflow sandbox                                                                                                   | None                                                                                                                                                               |
 
-> Weft is for teams whose primary backend language is TypeScript. If you need workflows in multiple languages, [Temporal](https://temporal.io) is the right answer. For the design rationale, see [ADR 0001 — Workflows Are TypeScript-Only by Design](documentation/contributing/architecture-decisions/0001-workflows-typescript-only.md).
->
-> Weft's server runtime is Bun-only for this launch line. If you need the workflow server itself to run as a Node-native process, evaluate [Temporal](https://temporal.io).
+> Weft is for teams whose primary backend language is TypeScript. If you need workflows in multiple languages, [Temporal](https://temporal.io) is the right answer. For the design rationale, see [ADR 0001 — Workflows Are TypeScript-Only by Design](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/contributing/architecture-decisions/0001-workflows-typescript-only.md).
 
 ## Documentation
 
-Getting started:
+Operating:
 
-- [Installation](documentation/getting-started/installation.md)
-- [Hello World](documentation/getting-started/hello-world.md)
-- [Transports](documentation/getting-started/transports.md)
+- [Supported configurations](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/reference/operating-contract.md#supported-configurations): the status of each runtime, storage, ownership and maintenance combination, its gate, and how to rerun it
+- [Release and operating contract](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/reference/operating-contract.md), [Crash recovery](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/reference/crash-recovery.md), [Sharing a durable store across engines](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/guides/shared-store-ownership.md)
 
 Guides:
 
-- [Workflows](documentation/guides/workflows.md), [Activities](documentation/guides/activities.md), [Storage](documentation/guides/storage.md), [Server](#server-mode)
-- [Signals and Queries](documentation/guides/signals-and-queries.md), [Synchronous Updates](documentation/guides/synchronous-updates.md)
-- [Durable Timers](documentation/guides/durable-timers.md), [Timeouts](documentation/guides/timeouts.md), [Parallel Execution](documentation/guides/parallel-execution.md)
-- [Search Attributes](documentation/guides/search-attributes.md), [Workflow Visibility Backfill](documentation/guides/workflow-visibility-backfill.md), [State](documentation/guides/state.md), [Session State](documentation/guides/session-state.md), [Events](documentation/guides/events.md)
-- [Interceptors](documentation/guides/interceptors.md), [Observability](documentation/guides/observability.md), [Testing](documentation/guides/testing.md)
-- [Workflow Versioning](documentation/guides/workflow-versioning.md), [Remote Workers](documentation/guides/remote-workers.md), [Service Worker](documentation/guides/service-worker.md), [Resource Management](documentation/guides/resource-management.md), [Concurrency: Mutex and Semaphore](documentation/guides/concurrency.md), [Application Mailbox](documentation/guides/mailbox.md), [Application Outbox](documentation/guides/outbox.md)
+- [Server](#server-mode), [Remote Workers](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/guides/remote-workers.md), [Remote task recovery](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/guides/remote-task-recovery.md)
+- [Workflow revisions](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/guides/workflow-revisions.md), [Workflow Visibility Backfill](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/guides/workflow-visibility-backfill.md)
+- [Application Mailbox](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/guides/application-mailbox.md)
 
-Architecture and reference:
+Reference:
 
-- [Design Philosophy](documentation/architecture/design-philosophy.md), [Durability Guarantee](documentation/architecture/durability-guarantee.md), [Checkpoint vs. Replay](documentation/architecture/checkpoint-versus-replay.md), [Web Standards](documentation/architecture/web-standards.md)
-- [Temporal Comparison](documentation/architecture/temporal-comparison.md), [Inngest Comparison](documentation/architecture/inngest-comparison.md), [Browser Runtime](documentation/architecture/browser-runtime.md), [Web Workers](documentation/architecture/web-workers.md), [Single Binary](documentation/architecture/single-binary.md)
-- [API Reference](documentation/reference/) (Engine, Context, Storage, Server, Workers, Testing, Events, Errors, Interceptors, Observability, CLI, Configuration, Types)
+- [A2A](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/reference/a2a.md), [Errors](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/reference/api-errors.md), [Workers](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/reference/api-workers.md), [Engine-independent handler](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/reference/engine-independent-handler.md), [Fleet state events](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/reference/fleet-state-events.md), [RemoteWorker protocol](https://github.com/stevekinney/corvidae/blob/main/packages/weft/documentation/reference/remote-worker-protocol.md)
 
 Contributing:
 
-- [Development Setup](documentation/contributing/development-setup.md), [Documentation Maintenance](documentation/contributing/documentation-maintenance.md), [Subprocess Durability Tests](documentation/contributing/subprocess-durability-tests.md), [Architecture Decisions](documentation/contributing/architecture-decisions.md)
+- [Architecture Decisions](https://github.com/stevekinney/corvidae/tree/main/packages/weft/documentation/contributing/architecture-decisions)
 
 ## License
 

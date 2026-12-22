@@ -18,15 +18,15 @@ import { describe, expect, it } from 'bun:test';
 import { z } from 'zod';
 import { createWeftDiscoverDocument } from './weft-documents.ts';
 
-import { defineOperation } from "../embedded/backchannel/src/index.ts";
+import { defineOperation } from '../embedded/backchannel/src/index.ts';
 import {
   createOperationRegistry,
   type OperationRegistry,
   runStdioSession,
   type StdioAdmission,
   type StdioSessionResult,
-} from "../embedded/backchannel/src/internals.ts";
-import { makeOperation as makeOp } from "../embedded/backchannel/src/testing.ts";
+} from '../embedded/backchannel/src/internals.ts';
+import { makeOperation as makeOp } from '../embedded/backchannel/src/testing.ts';
 import { createInMemoryEventBackend } from './in-memory-event-feed-backend.test-support.ts';
 import { collectingWritable, readableFromLines } from './stdio-stream.test-support.ts';
 import { createWorkflowEventFeed } from './workflow-event-feed.ts';

@@ -16,13 +16,13 @@ import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { encodeCursor, principalFromApiKey } from "../embedded/backchannel/src/index.ts";
+import { encodeCursor, principalFromApiKey } from '../embedded/backchannel/src/index.ts';
 import {
   createJsonRpcWebSocketSession,
   createOperationRegistry,
   type JsonRpcWebSocketEmitter,
-} from "../embedded/backchannel/src/internals.ts";
-import { awakeTurns } from "../../test-support/embedded/testing/src/wait-until.ts";
+} from '../embedded/backchannel/src/internals.ts';
+import { awakeTurns } from '../../test-support/embedded/testing/src/wait-until.ts';
 import { createInMemoryEventBackend } from './in-memory-event-feed-backend.test-support.ts';
 import { workflowEventsSubscriptionOperation } from './operations/workflow-events-subscription.ts';
 import { jsonRecord, propertyRecord } from './protocol.test-support.ts';

@@ -24,6 +24,7 @@
     "**/*.spec.ts",
     "**/*.test-d.ts",
     "**/*.test-support.ts",
+    "**/*.workerd-suite.ts",
     "**/*-fixture.ts",
     "**/__fixtures__/**",
     "**/__tests__/**"

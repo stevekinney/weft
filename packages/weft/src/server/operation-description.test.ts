@@ -18,7 +18,7 @@
 import { describe, expect, it } from 'bun:test';
 import { z } from 'zod';
 
-import { defineOperation } from "../embedded/backchannel/src/index.ts";
+import { defineOperation } from '../embedded/backchannel/src/index.ts';
 import {
   type UnknownRestBinding,
   createOperationRegistry,
@@ -26,8 +26,8 @@ import {
   generateOpenApiDocument,
   generateOpenRpcDocument,
   OpenRpcDocumentSchema,
-} from "../embedded/backchannel/src/internals.ts";
-import { MAX_BATCH_OPERATIONS } from "../embedded/storage/src/index.ts";
+} from '../embedded/backchannel/src/internals.ts';
+import { MAX_BATCH_OPERATIONS } from '../embedded/storage/src/index.ts';
 import { generateMcpDiscovery } from './mcp-discovery.ts';
 import { createLiveOperationRegistry, createLiveRestBindings } from './rest-bindings.ts';
 import { createCatalogSnapshot } from './weft-catalog-snapshot.ts';

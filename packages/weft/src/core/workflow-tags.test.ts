@@ -1,4 +1,7 @@
-import { sleepForTesting, waitForRealTimersForTesting } from "../../test-support/embedded/testing/src/fake-timers.ts";
+import {
+  sleepForTesting,
+  waitForRealTimersForTesting,
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
 import { describe, expect, it } from 'bun:test';
 
 import {
@@ -6,8 +9,8 @@ import {
   type ScanOptions,
   type Storage,
   MemoryStorage,
-} from "../embedded/storage/src/index.ts";
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+} from '../embedded/storage/src/index.ts';
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { KEYS } from '../storage/keys.ts';
 import { Engine } from './engine.ts';
 import {

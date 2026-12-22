@@ -1,5 +1,5 @@
-import { sleepForTesting } from "../../test-support/embedded/testing/src/fake-timers.ts";
-import { awakeTurns } from "../../test-support/embedded/testing/src/wait-until.ts";
+import { sleepForTesting } from '../../test-support/embedded/testing/src/fake-timers.ts';
+import { awakeTurns } from '../../test-support/embedded/testing/src/wait-until.ts';
 import { describe, expect, it } from 'bun:test';
 import type { WorkflowEvent } from '../core/types.ts';
 import { defaultWebSocketFactory, workflowWatchWebSocketUrl } from './event-stream-transport.ts';

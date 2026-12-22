@@ -28,6 +28,7 @@ import {
 } from './schedule-timer-writes.ts';
 import type { ScheduleCallbacks } from './schedules.ts';
 
+/** What one tick of a schedule plans to do, before it records anything. */
 export type PlannedScheduleTimerWork = {
   /** What this tick missed, one entry per reason; empty when it missed nothing. */
   missed: MissedScheduleOccurrences[];
@@ -50,12 +51,18 @@ export type ScheduleTimerWork = PlannedScheduleTimerWork & { recorded: RecordedM
  * The schedule once the tick's work is done: its next occurrence is the one after the last instant
  * the tick accounted for, and the skips the tick has moved past are spent.
  */
-export function scheduleAfterWork(state: ScheduleState, work: ScheduleTimerWork): ScheduleState {
+export function scheduleAfterWork(
+  state: ScheduleState,
+  work: Pick<PlannedScheduleTimerWork, 'anchor'>,
+): ScheduleState {
   const nextFireAt = resolveNextScheduleFireAt(state, work);
   return { ...withSkipsFrom(state, work.anchor + 1), nextFireAt };
 }
 
-function resolveNextScheduleFireAt(state: ScheduleState, work: ScheduleTimerWork): number {
+function resolveNextScheduleFireAt(
+  state: ScheduleState,
+  work: Pick<PlannedScheduleTimerWork, 'anchor'>,
+): number {
   const next = getNextScheduleOccurrence(state, work.anchor);
   if (next <= work.anchor) {
     throw new Error(`Schedule "${state.id}" produced a non-advancing occurrence`);

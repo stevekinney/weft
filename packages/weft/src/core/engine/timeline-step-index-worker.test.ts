@@ -11,9 +11,10 @@
  */
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { waitUntil } from "../../../test-support/embedded/testing/src/wait-until.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { waitUntil } from '../../../test-support/embedded/testing/src/wait-until.ts';
 
+import { bunWorkerFactory } from '@lostgradient/weft/bun';
 import { Engine, ENGINE_WAIT_FOR_SIGNAL_WAITER_FOR_TESTING } from '../engine.ts';
 import { activity } from '../types/activity.ts';
 import { workflow } from '../types/workflow-function.ts';
@@ -43,7 +44,12 @@ function createWorkerEngine(storage = new MemoryStorage()): Engine {
     onLog: logs.sink,
     workflowLogs: logs,
     workflowExecutionMode: 'worker',
-    workerExecution: { workerUrl, poolSize: 1, workflowTurnTimeoutMs: 30_000 },
+    workerExecution: {
+      workerUrl,
+      createWorker: bunWorkerFactory,
+      poolSize: 1,
+      workflowTurnTimeoutMs: 30_000,
+    },
   });
   // The bodies run in the worker; the host only needs the names and activities.
   for (const name of ['step-basic', 'step-signal-resume', 'step-retry', 'step-version']) {

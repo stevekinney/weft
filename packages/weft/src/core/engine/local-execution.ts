@@ -253,6 +253,11 @@ export function hasQueuedInlineWorkflowStart(
   return currentPendingLaunch(internals, workflowId)?.phase === 'queued';
 }
 
+/** Whether any start is queued or launching: its first turn has not yet written anything. */
+export function hasPendingLaunches(internals: EngineInternals): boolean {
+  return (pendingLaunches.get(internals)?.size ?? 0) > 0;
+}
+
 /** Whether a start of the workflow is queued or launching: a record exists. */
 export function hasQueuedOrLaunchingInlineWorkflowStart(
   internals: EngineInternals,

@@ -10,12 +10,13 @@
  * registries.
  */
 
-import { waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+import { waitForCondition } from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import { describe, expect, it } from 'bun:test';
 import { settleInlineLaunches } from '../../testing/inline-launch-settle.test-support.ts';
 
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { throwingRejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
+import { bunWorkerFactory } from '@lostgradient/weft/bun';
 import { KEYS } from '../../storage/keys.ts';
 import { encode } from '../codec.ts';
 import { DevelopmentWarningEvent, ScheduleFiredEvent } from '../events.ts';
@@ -132,6 +133,7 @@ describe('ctx.services — worker mode rejection', () => {
       workflowExecutionMode: 'worker',
       workerExecution: {
         workerUrl: new URL('../../workers/test-browser-worker.ts', import.meta.url),
+        createWorker: bunWorkerFactory,
         poolSize: 1,
       },
     });

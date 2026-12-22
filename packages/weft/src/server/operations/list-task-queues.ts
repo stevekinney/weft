@@ -22,8 +22,8 @@
 
 import { z } from 'zod';
 
-import { defineOperation } from "../../embedded/backchannel/src/index.ts";
-import type { UnknownRestBinding } from "../../embedded/backchannel/src/internals.ts";
+import { defineOperation } from '../../embedded/backchannel/src/index.ts';
+import type { UnknownRestBinding } from '../../embedded/backchannel/src/internals.ts';
 import type { WorkerRegistry, WorkerSummary } from '../../worker/registry.ts';
 import type { SchedulingPolicy, TaskQueueSummary } from '../task-queue-types.ts';
 import type { TaskQueue } from '../task-queue.ts';

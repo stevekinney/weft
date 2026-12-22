@@ -6,9 +6,12 @@ import {
   type BatchOperation,
   type ConditionalBatchCondition,
   type Storage,
-} from "../../embedded/storage/src/index.ts";
-import { flushMicrotasks } from "../../../test-support/embedded/testing/src/fake-timers.ts";
-import { rejectionOf, throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+} from '../../embedded/storage/src/index.ts';
+import { flushMicrotasks } from '../../../test-support/embedded/testing/src/fake-timers.ts';
+import {
+  rejectionOf,
+  throwingRejectionOf,
+} from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { CompressedStorage } from '../../storage/compressed-storage.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { TestEngine } from '../../testing/test-engine.ts';

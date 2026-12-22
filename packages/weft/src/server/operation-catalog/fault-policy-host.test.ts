@@ -12,8 +12,8 @@ import {
   createOperationHandler,
   defineOperation,
   principalFromStdioLocal,
-} from "../../embedded/backchannel/src/index.ts";
-import { executeOperation } from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/index.ts';
+import { executeOperation } from '../../embedded/backchannel/src/internals.ts';
 import { createLiveOperationRegistry } from '../rest-bindings.ts';
 
 const UNDECLARED: OperationFault = {

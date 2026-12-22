@@ -6,13 +6,13 @@
  */
 import { afterEach, beforeEach, spyOn } from 'bun:test';
 
-import { type BatchOperation, type Storage } from "../../embedded/storage/src/index.ts";
+import { type BatchOperation, type Storage } from '../../embedded/storage/src/index.ts';
 import {
   createDeferred,
   waitForCondition,
   yieldToEventLoop,
-} from "../../../test-support/embedded/testing/src/fake-timers.ts";
-import { rejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+} from '../../../test-support/embedded/testing/src/fake-timers.ts';
+import { rejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { decode } from '../codec/api.ts';
 import { workflow, type WorkflowContext, type WorkflowState } from '../types.ts';

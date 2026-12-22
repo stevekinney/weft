@@ -17,7 +17,7 @@ import {
   type BatchOperation,
   type ConditionalBatchCondition,
   type Storage,
-} from "../embedded/storage/src/index.ts";
+} from '../embedded/storage/src/index.ts';
 import { KEYS } from '../storage/keys.ts';
 import {
   commitApplicationTransition,

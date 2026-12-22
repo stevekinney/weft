@@ -8,7 +8,7 @@
 
 import type { AgentCard, SecurityRequirement, SecurityScheme } from '@a2a-js/sdk';
 
-import type { AuthConfig } from "../embedded/backchannel/src/index.ts";
+import type { AuthConfig } from '../embedded/backchannel/src/index.ts';
 
 /** The two A2A 1.0.1 `AgentCard` fields {@link securitySchemesFromAuthConfig} returns. */
 export type A2ASecurityDeclaration = Pick<AgentCard, 'securitySchemes' | 'securityRequirements'>;

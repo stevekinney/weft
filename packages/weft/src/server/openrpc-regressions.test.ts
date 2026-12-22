@@ -15,13 +15,16 @@ import { record, records } from './protocol.test-support.ts';
 import { describe, expect, it, spyOn } from 'bun:test';
 import { z } from 'zod';
 
-import { type UnarySchemaOperationDefinition, defineOperation } from "../embedded/backchannel/src/index.ts";
+import {
+  type UnarySchemaOperationDefinition,
+  defineOperation,
+} from '../embedded/backchannel/src/index.ts';
 import {
   type OperationRegistry,
   type ParameterizedAccessHint,
   createOperationRegistry,
   generateOpenRpcDocument,
-} from "../embedded/backchannel/src/internals.ts";
+} from '../embedded/backchannel/src/internals.ts';
 
 type RegistryEntry = z.core.$ZodType;
 type JsonSchemaRegistry = z.core.$ZodRegistry<{ id?: string | undefined }>;
@@ -81,7 +84,7 @@ function makeOp(overrides: {
   readonly name: string;
   readonly inputSchema?: z.ZodObject;
   readonly outputSchema?: z.ZodType;
-  readonly access?: import("../embedded/backchannel/src/internals.ts").AccessPolicy;
+  readonly access?: import('../embedded/backchannel/src/internals.ts').AccessPolicy;
   readonly discoverable?: boolean;
   readonly mcpExposable?: boolean;
   readonly mcpTool?: { readonly workflowType: string };
@@ -116,7 +119,7 @@ function makeOp(overrides: {
 }
 
 export function createRegistryDouble(
-  operations: ReadonlyArray<import("../embedded/backchannel/src/internals.ts").ErasedOperation>,
+  operations: ReadonlyArray<import('../embedded/backchannel/src/internals.ts').ErasedOperation>,
 ): OperationRegistry {
   return {
     get(name) {

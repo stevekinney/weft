@@ -1,4 +1,4 @@
-import { copyBytesToArrayBuffer } from "../embedded/backchannel/src/internals.ts";
+import { copyBytesToArrayBuffer } from '../embedded/backchannel/src/internals.ts';
 import { advanceCheckpoint, serializeCheckpoint } from '../core/checkpoint.ts';
 import type { ContextOperationRequest } from '../core/context.ts';
 import { resolveWorkflowVersionPatch } from '../core/context/version-patching.ts';

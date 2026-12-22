@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 
-import { principalFromApiKey } from "../../embedded/backchannel/src/index.ts";
-import { MAX_SCAN_LIMIT, MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { throwingRejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { principalFromApiKey } from '../../embedded/backchannel/src/index.ts';
+import { MAX_SCAN_LIMIT, MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { throwingRejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { Engine } from '../../core/engine.ts';
 import { handleRequest } from '../handler.ts';
 import { createLiveOperationRegistry } from '../rest-bindings.ts';

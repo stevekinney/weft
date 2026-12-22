@@ -14,7 +14,7 @@ import {
   restoreRealTimers,
   useFakeTimers,
   waitForCondition,
-} from "../../test-support/embedded/testing/src/fake-timers.ts";
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
 import {
   LongPollResultDelivery,
   type LongPollTaskResultBody,

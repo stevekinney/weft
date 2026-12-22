@@ -12,7 +12,7 @@
  */
 import { afterEach, describe, expect, it, spyOn } from 'bun:test';
 
-import { waitForCondition } from "../../../test-support/embedded/testing/src/fake-timers.ts";
+import { waitForCondition } from '../../../test-support/embedded/testing/src/fake-timers.ts';
 import { Engine } from '../../core/engine.ts';
 import type { RemoteTaskRecord } from '../../core/task-ledger/task-ledger.ts';
 import { decodeRemoteTaskRecord } from '../../core/task-ledger/task-ledger.ts';

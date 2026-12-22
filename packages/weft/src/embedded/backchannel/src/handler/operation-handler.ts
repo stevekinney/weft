@@ -53,7 +53,11 @@ import {
   DEFAULT_MAX_STREAM_DURATION_MS,
   handleSubscriptionRequest,
 } from './operation-handler-subscription.ts';
-import { createWorkspaceRevalidation, guardWorkspaceResponse } from './workspace-release.ts';
+import {
+  answerMountedRequest,
+  answerWithinWorkspace,
+  createWorkspaceRevalidation,
+} from './workspace-release.ts';
 
 /**
  * Options for {@link createOperationHandler}.
@@ -118,7 +122,7 @@ export type OperationHandlerOptions<Host> = {
    * on Weft's engine passes `weftFaultPolicy`, which follows `NODE_ENV` and `WEFT_STRICT_FAULTS`.
    */
   readonly faultPolicy?: FaultPolicy;
-  /** Maximum JSON-RPC request body size in bytes. Defaults to 1 MB. */
+  /** Maximum JSON-RPC and authenticated workspace mount body size in bytes. Defaults to 1 MiB. */
   readonly maxRequestBodyBytes?: number;
   /**
    * How long one Server-Sent Events subscription response may stream before
@@ -301,14 +305,12 @@ export function createOperationHandler<Host>(
 
     const mount = mounts.match(pathname);
     if (mount !== undefined) {
-      return guardWorkspaceResponse(
-        await mount.fetch(request, mountContext(registry, options.host, principal, request.signal)),
-        revalidate,
+      return answerMountedRequest(request, revalidate, options.maxRequestBodyBytes, (received) =>
+        mount.fetch(received, mountContext(registry, options.host, principal, received.signal)),
       );
     }
-    return guardWorkspaceResponse(
-      await routeCatalog({ request, pathname, principal, registry, documents, options }),
-      revalidate,
+    return answerWithinWorkspace(request, revalidate, (received) =>
+      routeCatalog({ request: received, pathname, principal, registry, documents, options }),
     );
   };
 
@@ -403,7 +405,13 @@ function mountContext(
   signal: AbortSignal,
 ): OperationHandlerMountContext {
   const contextFor = (options: OperationHandlerMountDispatchOptions | undefined) =>
-    ({ principal, host, transport: options?.transport ?? 'http-rest', registry, signal }) as const;
+    ({
+      principal,
+      host,
+      transport: options?.transport ?? 'http-rest',
+      registry,
+      signal: options?.signal === undefined ? signal : AbortSignal.any([signal, options.signal]),
+    }) as const;
   return {
     principal,
     operations: registry.list(),

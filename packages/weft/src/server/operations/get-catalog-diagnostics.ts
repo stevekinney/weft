@@ -19,8 +19,8 @@
 
 import { z } from 'zod';
 
-import { defineOperation } from "../../embedded/backchannel/src/index.ts";
-import type { UnknownRestBinding } from "../../embedded/backchannel/src/internals.ts";
+import { defineOperation } from '../../embedded/backchannel/src/index.ts';
+import type { UnknownRestBinding } from '../../embedded/backchannel/src/internals.ts';
 import { Engine, getWorkflowRevisionDiagnostics } from '../../core/engine.ts';
 import { shapeWeftOperationFaultAsJson } from '../weft-operation-fault.ts';
 

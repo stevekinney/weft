@@ -2,7 +2,7 @@ import {
   principalFromStdioLocal,
   type OperationFault,
   type Principal,
-} from "../../embedded/backchannel/src/index.ts";
+} from '../../embedded/backchannel/src/index.ts';
 import {
   executeOperation,
   isAuthenticated,
@@ -11,7 +11,7 @@ import {
   type OperationRegistry,
   type PipelineTrace,
   type UnknownRestBinding,
-} from "../../embedded/backchannel/src/internals.ts";
+} from '../../embedded/backchannel/src/internals.ts';
 import { WEFT_SCOPE_VOCABULARY } from '../../authorization-scopes.ts';
 import type { FleetEventFeed } from '../fleet-event-feed.ts';
 import { fleetEventsSseOperation } from '../operations/fleet-events-sse.ts';

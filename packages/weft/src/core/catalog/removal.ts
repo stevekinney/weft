@@ -48,7 +48,7 @@
  * @module core/catalog/removal
  */
 
-import { storageConditionalBatch, type Storage } from "../../embedded/storage/src/index.ts";
+import { storageConditionalBatch, type Storage } from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { decodeActivePointer } from './codec.ts';
 

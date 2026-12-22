@@ -1,4 +1,4 @@
-import { waitForCondition } from "../../test-support/embedded/testing/src/fake-timers.ts";
+import { waitForCondition } from '../../test-support/embedded/testing/src/fake-timers.ts';
 import { AUTHORIZATION_SCOPES } from '../authorization-scopes.ts';
 /**
  * Agent feature parity tests.
@@ -8,8 +8,8 @@ import { AUTHORIZATION_SCOPES } from '../authorization-scopes.ts';
  * (server mode). No agent capability is server-only or library-only.
  */
 
-import { principalFromApiKey } from "../embedded/backchannel/src/index.ts";
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
+import { principalFromApiKey } from '../embedded/backchannel/src/index.ts';
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import type { StreamReference } from '../core/context.ts';
 import { Engine } from '../core/engine.ts';

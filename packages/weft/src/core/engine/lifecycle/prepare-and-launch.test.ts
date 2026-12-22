@@ -16,9 +16,12 @@ import {
   MemoryStorage,
   type BatchOperation,
   type ConditionalBatchCondition,
-} from "../../../embedded/storage/src/index.ts";
-import { rejectionOf, throwingRejectionOf } from "../../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
-import { awakeTurns } from "../../../../test-support/embedded/testing/src/wait-until.ts";
+} from '../../../embedded/storage/src/index.ts';
+import {
+  rejectionOf,
+  throwingRejectionOf,
+} from '../../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
+import { awakeTurns } from '../../../../test-support/embedded/testing/src/wait-until.ts';
 import { KEYS } from '../../../storage/keys.ts';
 import { encode } from '../../codec.ts';
 import { PayloadSizeExceededError } from '../../payload-size.ts';
@@ -102,7 +105,279 @@ class TransientEpochGlitchStorage extends MemoryStorage {
   }
 }
 
+class HeldAbandonStorage extends MemoryStorage {
+  armed = false;
+  reached = Promise.withResolvers<void>();
+  release = Promise.withResolvers<void>();
+  override async conditionalBatch(
+    conditions: ConditionalBatchCondition[],
+    operations: BatchOperation[],
+  ): Promise<boolean> {
+    if (
+      this.armed &&
+      operations.some(
+        (operation) =>
+          operation.type === 'put' &&
+          operation.key === KEYS.workflow('prepared-race') &&
+          decodeWorkflowState(operation.value).status === 'cancelled',
+      )
+    ) {
+      this.armed = false;
+      this.reached.resolve();
+      await this.release.promise;
+    }
+    return super.conditionalBatch(conditions, operations);
+  }
+}
+
+class HeldReservedLaunchStorage extends MemoryStorage {
+  armed = false;
+  reached = Promise.withResolvers<void>();
+  release = Promise.withResolvers<void>();
+  override async conditionalBatch(
+    conditions: ConditionalBatchCondition[],
+    operations: BatchOperation[],
+  ): Promise<boolean> {
+    if (
+      this.armed &&
+      operations.some(
+        (operation) =>
+          operation.type === 'put' &&
+          operation.key === KEYS.workflow('adopt-race') &&
+          decodeWorkflowState(operation.value).status === 'running',
+      )
+    ) {
+      this.armed = false;
+      this.reached.resolve();
+      await this.release.promise;
+    }
+    return super.conditionalBatch(conditions, operations);
+  }
+}
+
 describe('engine.prepare() / handle.launch() / handle.abandon() (COR-75)', () => {
+  it('releases a stale reserved handle without dropping the successor claim', async () => {
+    const storage = new MemoryStorage();
+    let now = 1_000_000;
+    const definition = workflow({ name: 'release-prepared' }).execute(async function* () {
+      return 'ok';
+    });
+    const options = {
+      storage,
+      workflows: { 'release-prepared': definition },
+      ownership: 'workflow-lease' as const,
+      workflowClaimTtl: '1m' as const,
+      workflowClaimRenewInterval: '5s' as const,
+      backgroundTasks: 'manual' as const,
+      recover: false,
+      getNow: () => now,
+    };
+    await using first = await Engine.create(options);
+    await using second = await Engine.create(options);
+    const workflowOptions = { id: 'release-prepared', tags: ['weft:reserved-start'] };
+    const original = await first.prepare('release-prepared', null, workflowOptions);
+    now += 120_000;
+    const successor = await second.adoptPrepared('release-prepared', null, workflowOptions);
+    await original.release();
+    expect(await rejectionOf(original.abandon())).toBeDefined();
+    expect(await second.claimHolder('release-prepared')).toMatchObject({ heldByThisProcess: true });
+    expect(await second.get('release-prepared')).toMatchObject({ status: 'pending' });
+    const launched = await successor.launch();
+    expect(await launched.result()).toBe('ok');
+  });
+  it('fences an original launch when takeover lands during its durable commit', async () => {
+    const storage = new HeldReservedLaunchStorage();
+    let now = 1_000_000;
+    const definition = workflow({ name: 'adopt-race' }).execute(async function* () {
+      return 'ok';
+    });
+    const options = {
+      storage,
+      workflows: { 'adopt-race': definition },
+      ownership: 'workflow-lease' as const,
+      workflowClaimTtl: '1m' as const,
+      workflowClaimRenewInterval: '5s' as const,
+      backgroundTasks: 'manual' as const,
+      recover: false,
+      getNow: () => now,
+    };
+    await using first = await Engine.create(options);
+    await using second = await Engine.create(options);
+    const workflowOptions = { id: 'adopt-race', tags: ['weft:reserved-start'] };
+    const original = await first.prepare('adopt-race', null, workflowOptions);
+    storage.armed = true;
+    const stale = original.launch();
+    void stale.catch(() => {});
+    try {
+      await storage.reached.promise;
+      now += 120_000;
+      const successor = await second.adoptPrepared('adopt-race', null, workflowOptions);
+      storage.release.resolve();
+      expect(await rejectionOf(stale)).toBeDefined();
+      expect(await second.get('adopt-race')).toMatchObject({ status: 'pending' });
+      const launched = await successor.launch();
+      expect(await launched.result()).toBe('ok');
+    } finally {
+      storage.release.resolve();
+    }
+  });
+  it('adopts an exact prepared workflow under a successor lease and fences its former handle', async () => {
+    const storage = new MemoryStorage();
+    let now = 1_000_000;
+    const definition = workflow({ name: 'adopt-prepared' }).execute(async function* () {
+      return 'ok';
+    });
+    const options = {
+      storage,
+      workflows: { 'adopt-prepared': definition },
+      ownership: 'workflow-lease' as const,
+      workflowClaimTtl: '1m' as const,
+      workflowClaimRenewInterval: '5s' as const,
+      backgroundTasks: 'manual' as const,
+      recover: false,
+      getNow: () => now,
+    };
+    await using first = await Engine.create(options);
+    await using second = await Engine.create(options);
+    const original = await first.prepare(
+      'adopt-prepared',
+      { identity: 'same' },
+      { id: 'adopt-one', tags: ['weft:reserved-start'] },
+    );
+    expect(
+      await rejectionOf(
+        second.adoptPrepared('adopt-prepared', { identity: 'same' }, { id: 'adopt-one' }),
+      ),
+    ).toBeDefined();
+    now += 120_000;
+    expect(
+      await rejectionOf(
+        second.adoptPrepared(
+          'adopt-prepared',
+          { identity: 'other' },
+          { id: 'adopt-one', tags: ['weft:reserved-start'] },
+        ),
+      ),
+    ).toBeDefined();
+    const successor = await second.adoptPrepared(
+      'adopt-prepared',
+      { identity: 'same' },
+      { id: 'adopt-one', tags: ['weft:reserved-start'] },
+    );
+    expect(await rejectionOf(original.launch())).toBeDefined();
+    expect(await second.get('adopt-one')).toMatchObject({ status: 'pending' });
+    const launched = await successor.launch();
+    expect(await launched.result()).toBe('ok');
+  });
+  it('does not let a stale prepared handle cancel a successor claim', async () => {
+    const storage = new MemoryStorage();
+    let now = 1_000_000;
+    const definition = workflow({ name: 'prepared-claim' }).execute(async function* () {
+      return 'ok';
+    });
+    const options = {
+      storage,
+      workflows: { 'prepared-claim': definition },
+      ownership: 'workflow-lease' as const,
+      workflowClaimTtl: '1m' as const,
+      workflowClaimRenewInterval: '5s' as const,
+      backgroundTasks: 'manual' as const,
+      recover: false,
+      getNow: () => now,
+    };
+    await using first = await Engine.create(options);
+    await using second = await Engine.create(options);
+    const prepared = await first.prepare('prepared-claim', null, { id: 'prepared-claim-1' });
+    now += 120_000;
+    expect(await getInternals(second).workflowClaimRegistry!.takeover(prepared.id)).toMatchObject({
+      status: 'acquired',
+    });
+    await prepared.abandon().catch(() => {});
+    const storedWorkflow = await second.get(prepared.id);
+    expect(storedWorkflow?.status).toBe('pending');
+    expect(
+      await getInternals(second).workflowClaimRegistry!.holderStatus(prepared.id),
+    ).toMatchObject({ heldByThisProcess: true });
+  });
+  it('fences takeover that lands during abandonment and preserves the successor claim', async () => {
+    const storage = new HeldAbandonStorage();
+    let now = 1_000_000;
+    const definition = workflow({ name: 'prepared-race' }).execute(async function* () {
+      return 'ok';
+    });
+    const options = {
+      storage,
+      workflows: { 'prepared-race': definition },
+      ownership: 'workflow-lease' as const,
+      workflowClaimTtl: '1m' as const,
+      workflowClaimRenewInterval: '5s' as const,
+      backgroundTasks: 'manual' as const,
+      recover: false,
+      getNow: () => now,
+    };
+    await using first = await Engine.create(options);
+    await using second = await Engine.create(options);
+    const prepared = await first.prepare('prepared-race', null, { id: 'prepared-race' });
+    storage.armed = true;
+    const abandoning = prepared.abandon();
+    const atCommit = await Promise.race([
+      storage.reached.promise.then(() => true),
+      abandoning.then(() => false),
+    ]);
+    expect(atCommit).toBe(true);
+    now += 120_000;
+    try {
+      expect(await getInternals(second).workflowClaimRegistry!.takeover(prepared.id)).toMatchObject(
+        { status: 'acquired' },
+      );
+    } finally {
+      storage.release.resolve();
+    }
+    await abandoning.catch(() => {});
+    const storedWorkflow = await second.get(prepared.id);
+    expect(storedWorkflow?.status).toBe('pending');
+    expect(
+      await getInternals(second).workflowClaimRegistry!.holderStatus(prepared.id),
+    ).toMatchObject({ heldByThisProcess: true });
+  });
+  it('lets the current workflow-lease owner abandon its prepared run', async () => {
+    const storage = new MemoryStorage();
+    const definition = workflow({ name: 'prepared-owner' }).execute(async function* () {
+      return 'ok';
+    });
+    await using engine = await Engine.create({
+      storage,
+      workflows: { 'prepared-owner': definition },
+      ownership: 'workflow-lease',
+      backgroundTasks: 'manual',
+      recover: false,
+    });
+    const prepared = await engine.prepare('prepared-owner', null, { id: 'prepared-owner' });
+    await prepared.abandon();
+    expect(await engine.get(prepared.id)).toMatchObject({
+      status: 'cancelled',
+      terminationReason: PREPARED_WORKFLOW_ABANDONED_REASON,
+    });
+  });
+  it('keeps explicit cancellation available to another engine', async () => {
+    const storage = new MemoryStorage();
+    const definition = workflow({ name: 'prepared-cancel' }).execute(async function* () {
+      return 'ok';
+    });
+    const options = {
+      storage,
+      workflows: { 'prepared-cancel': definition },
+      ownership: 'workflow-lease' as const,
+      backgroundTasks: 'manual' as const,
+      recover: false,
+    };
+    await using first = await Engine.create(options);
+    await using second = await Engine.create(options);
+    const prepared = await first.prepare('prepared-cancel', null, { id: 'prepared-cancel' });
+    await second.cancel(prepared.id);
+    const storedWorkflow = await second.get(prepared.id);
+    expect(storedWorkflow?.status).toBe('cancelled');
+  });
   it('commits a durable pending record readable via engine.get() before launch(), then launches it', async () => {
     await using engine = new Engine({ storage: new MemoryStorage() });
     engine.register(

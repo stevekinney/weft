@@ -2,8 +2,8 @@
  * COR-1951 — `engine.getByIdempotencyKey`: a read-only lookup of the run a keyed start created, for
  * a caller that cannot tell whether its start committed.
  */
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { rejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { rejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { describe, expect, it } from 'bun:test';
 
 import { Engine } from '../engine.ts';

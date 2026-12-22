@@ -4,8 +4,8 @@ import {
   restoreRealTimers,
   sleepForTesting,
   useFakeTimers,
-} from "../../test-support/embedded/testing/src/fake-timers.ts";
-import { spawnWithHangGuard } from "../../test-support/embedded/testing/src/hang-guard.ts";
+} from '../../test-support/embedded/testing/src/fake-timers.ts';
+import { spawnWithHangGuard } from '../../test-support/embedded/testing/src/hang-guard.ts';
 import { describe, expect, it, mock, spyOn } from 'bun:test';
 import { settleInlineLaunches } from '../testing/inline-launch-settle.test-support.ts';
 
@@ -16,10 +16,17 @@ import {
   type ScanOptions,
   type StorageCapabilities,
   type Storage as WeftStorage,
-} from "../embedded/storage/src/index.ts";
-import { BunSQLiteStorage } from "../embedded/storage-bun-sqlite/src/index.ts";
-import { outcomeOf, rethrow } from "../../test-support/embedded/testing/src/module-scope-scenario.ts";
-import { rejectionOf, throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+} from '../embedded/storage/src/index.ts';
+import { BunSQLiteStorage } from '../embedded/storage-bun-sqlite/src/index.ts';
+import {
+  outcomeOf,
+  rethrow,
+} from '../../test-support/embedded/testing/src/module-scope-scenario.ts';
+import {
+  rejectionOf,
+  throwingRejectionOf,
+} from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
+import { bunWorkerFactory } from '@lostgradient/weft/bun';
 import { CompressedStorage } from '../storage/compressed-storage.ts';
 import { KEYS } from '../storage/keys.ts';
 import { ActivityRegistry } from './activity-registry.ts';
@@ -7575,6 +7582,7 @@ describe('Engine decode and scoped-state guards', () => {
         new Engine({
           workerExecution: {
             workerUrl: new URL('https://example.invalid/worker.js'),
+            createWorker: bunWorkerFactory,
             poolSize: 1,
           },
         }),

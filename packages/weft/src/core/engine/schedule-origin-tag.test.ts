@@ -5,7 +5,7 @@
  * is written in the batch that commits the run with its schedule: a process that dies right after
  * that commit leaves the run tagged.
  */
-import { BunSQLiteStorage } from "../../embedded/storage-bun-sqlite/src/index.ts";
+import { BunSQLiteStorage } from '../../embedded/storage-bun-sqlite/src/index.ts';
 import { afterEach, describe, expect, it } from 'bun:test';
 
 import type { Engine } from '../engine.ts';

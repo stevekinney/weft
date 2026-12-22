@@ -6,7 +6,7 @@ import {
   type BatchOperation,
   type ConditionalBatchCondition,
   type ScanOptions,
-} from "../embedded/storage/src/index.ts";
+} from '../embedded/storage/src/index.ts';
 import { readBoundedNdjsonResponse } from '../storage/bounded-ndjson-response.ts';
 import type { WeftClientStorage } from './client-storage.ts';
 import { request, requestResponse } from './http-request.ts';

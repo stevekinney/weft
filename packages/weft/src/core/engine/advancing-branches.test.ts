@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { quietFor, waitUntil } from "../../../test-support/embedded/testing/src/wait-until.ts";
+import { quietFor, waitUntil } from '../../../test-support/embedded/testing/src/wait-until.ts';
 
 import { documentActivityOperation } from '../../document-workflow/interpreter.ts';
 import { advanceBranchesOf } from '../context/advancing-operations.ts';

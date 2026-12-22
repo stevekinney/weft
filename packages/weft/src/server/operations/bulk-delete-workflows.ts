@@ -1,4 +1,7 @@
-import { invalidParamsFault, type UnknownRestBinding } from "../../embedded/backchannel/src/internals.ts";
+import {
+  invalidParamsFault,
+  type UnknownRestBinding,
+} from '../../embedded/backchannel/src/internals.ts';
 import { bulkDeleteOutputSchema } from './bulk-output-schemas.ts';
 import {
   assertOperationEngineMethods,
@@ -8,7 +11,7 @@ import {
   unprocessableFault,
 } from './operation-helpers.ts';
 
-import { defineOperation } from "../../embedded/backchannel/src/index.ts";
+import { defineOperation } from '../../embedded/backchannel/src/index.ts';
 import {
   BulkDeleteRequiresTerminalWorkflowsError,
   BulkOperationConfirmationError,

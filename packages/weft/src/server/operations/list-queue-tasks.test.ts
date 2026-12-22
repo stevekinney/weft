@@ -2,11 +2,11 @@
  * `weft.task.queues.tasks` (COR-2018, rows 78n, 78o, 79b and 79c): the waiting and failed-for-good
  * tasks of one queue, failed first, with the counts the queue holds and a page cursor.
  */
-import { MemoryStorage } from "../../embedded/storage/src/index.ts";
-import { rejectionOf } from "../../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage } from '../../embedded/storage/src/index.ts';
+import { rejectionOf } from '../../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { describe, expect, it } from 'bun:test';
 
-import { createOperationRegistry } from "../../embedded/backchannel/src/internals.ts";
+import { createOperationRegistry } from '../../embedded/backchannel/src/internals.ts';
 import { Engine } from '../../core/engine.ts';
 import { handleRequestAsLocalUser as handleRequest } from '../local-user-request.test-support.ts';
 import {

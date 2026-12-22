@@ -6,8 +6,8 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
-import { rejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
+import { rejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { forkWorkflowOperation } from '../server/operations/fork-workflow.ts';
 import { createStartOrSignalWorkflowOperation } from '../server/operations/start-or-signal-workflow.ts';
 import { startWorkflowOperation } from '../server/operations/start-workflow.ts';

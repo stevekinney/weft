@@ -1,7 +1,7 @@
 import {
   parseServerSentEventChunk,
   type ServerSentEventFrame,
-} from "../embedded/backchannel/src/client/index.ts";
+} from '../embedded/backchannel/src/client/index.ts';
 import { WORKFLOW_TERMINAL_EVENT_TYPES } from '../core/events/workflow-events.ts';
 import type { WorkflowEvent } from '../core/types.ts';
 import type { StreamCloseReason } from './event-stream.ts';

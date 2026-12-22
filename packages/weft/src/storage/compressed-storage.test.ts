@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 
-import { type Storage, MemoryStorage } from "../embedded/storage/src/index.ts";
-import { BunSQLiteStorage } from "../embedded/storage-bun-sqlite/src/index.ts";
-import { throwingRejectionOf } from "../../test-support/embedded/testing/src/helpers/promise-outcome.ts";
+import { type Storage, MemoryStorage } from '../embedded/storage/src/index.ts';
+import { BunSQLiteStorage } from '../embedded/storage-bun-sqlite/src/index.ts';
+import { throwingRejectionOf } from '../../test-support/embedded/testing/src/helpers/promise-outcome.ts';
 import { CompressedStorage } from './compressed-storage.ts';
 
 // ---------------------------------------------------------------------------

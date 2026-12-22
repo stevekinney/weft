@@ -9,11 +9,11 @@
  * @module server/weft-documents
  */
 
-import type { DiscoveryInfo } from "../embedded/backchannel/src/index.ts";
+import type { DiscoveryInfo } from '../embedded/backchannel/src/index.ts';
 import {
   type OperationRegistry,
   generateOpenRpcDocument,
-} from "../embedded/backchannel/src/internals.ts";
+} from '../embedded/backchannel/src/internals.ts';
 import type { Engine } from '../core/engine.ts';
 import { listMcpTools } from '../mcp/tools.ts';
 import { VERSION } from '../version.ts';

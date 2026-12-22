@@ -1,8 +1,11 @@
 import { afterEach, describe, expect, expectTypeOf, it } from 'bun:test';
 import { z } from 'zod';
 
-import { anonymousPrincipal, principalFromApiKey } from "../../embedded/backchannel/src/index.ts";
-import { createOperationRegistry, executeOperation } from "../../embedded/backchannel/src/internals.ts";
+import { anonymousPrincipal, principalFromApiKey } from '../../embedded/backchannel/src/index.ts';
+import {
+  createOperationRegistry,
+  executeOperation,
+} from '../../embedded/backchannel/src/internals.ts';
 import {
   catalogCheckoutWorkflow,
   catalogTransports,

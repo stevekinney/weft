@@ -18,9 +18,12 @@ import { WEFT_SCOPE_VOCABULARY } from '../authorization-scopes.ts';
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { createWeftDiscoverDocument } from './weft-documents.ts';
 
-import { runStdioSession } from "../embedded/backchannel/src/internals.ts";
-import { MemoryStorage } from "../embedded/storage/src/index.ts";
-import { HANG_GUARD_MILLISECONDS, afterAwakeTime } from "../../test-support/embedded/testing/src/hang-guard.ts";
+import { runStdioSession } from '../embedded/backchannel/src/internals.ts';
+import { MemoryStorage } from '../embedded/storage/src/index.ts';
+import {
+  HANG_GUARD_MILLISECONDS,
+  afterAwakeTime,
+} from '../../test-support/embedded/testing/src/hang-guard.ts';
 import { Engine } from '../core/engine.ts';
 import { workflow, type WorkflowContext } from '../core/types.ts';
 import { createEngineEventFeedBackend } from './engine-event-feed-backend.ts';

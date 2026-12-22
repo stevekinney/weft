@@ -31,7 +31,7 @@
  * @module server/runtime/remote-activity-result-bridge
  */
 
-import type { BatchOperation } from "../../embedded/storage/src/index.ts";
+import type { BatchOperation } from '../../embedded/storage/src/index.ts';
 import type { RegistryAgnosticEngine } from '../../core/engine.ts';
 import { buildAsyncActivityResolutionWrite } from '../../core/engine/async-activity-records.ts';
 import { isPendingAsyncActivityTokenForWorkflowExecution } from '../../core/engine/pending-async-activity-token.ts';

@@ -33,7 +33,10 @@
  * This module is allow-listed for import only from `src/core/engine/**`.
  */
 
-import type { BatchOperation, ConditionalBatchCondition } from "../../embedded/storage/src/index.ts";
+import type {
+  BatchOperation,
+  ConditionalBatchCondition,
+} from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { prepareSharedActivityReceiptTransitions } from './checkpoint-side-effects.ts';
 import type { EngineInternals } from './internals.ts';

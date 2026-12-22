@@ -5,7 +5,7 @@
  * services with the schedule and occurrence the run belongs to, and the timer that fired does not
  * start the occurrence a second time.
  */
-import { BunSQLiteStorage } from "../../embedded/storage-bun-sqlite/src/index.ts";
+import { BunSQLiteStorage } from '../../embedded/storage-bun-sqlite/src/index.ts';
 import { describe, expect, it } from 'bun:test';
 
 import type { WorkflowServicesResolverInfo } from '../types/services-resolution.ts';

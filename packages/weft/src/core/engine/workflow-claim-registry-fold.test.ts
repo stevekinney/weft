@@ -9,7 +9,11 @@
  */
 import { describe, expect, it } from 'bun:test';
 
-import { MemoryStorage, storageConditionalBatch, type Storage } from "../../embedded/storage/src/index.ts";
+import {
+  MemoryStorage,
+  storageConditionalBatch,
+  type Storage,
+} from '../../embedded/storage/src/index.ts';
 import { KEYS } from '../../storage/keys.ts';
 import { decodeEpoch, encodeEpoch } from './workflow-claim-codec.ts';
 import {
