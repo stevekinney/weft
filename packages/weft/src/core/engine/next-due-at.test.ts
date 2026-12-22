@@ -239,6 +239,88 @@ describe('engine.nextDueAt()', () => {
     expect(await other.nextDueAt()).toBe(clock.now() + TERMINAL_CLEANUP_DELAY);
   });
 
+  it.each(['released', 'expired'] as const)(
+    'wakes a successor to consume a buffered signal after the skipped claim is %s',
+    async (handoff) => {
+      const clock = createClock();
+      using storage = new MemoryStorage();
+      const options = {
+        storage,
+        ownership: 'workflow-lease',
+        backgroundTasks: 'manual',
+        startScheduler: false,
+        getNow: clock.now,
+        workflowClaimTtl: '3s',
+        workflowClaimRenewInterval: '1s',
+        workflows: { signaller },
+      } as const;
+      await using owner = await Engine.create(options);
+      const handle = await owner.start('signaller', undefined);
+      await owner[ENGINE_WAIT_FOR_SIGNAL_WAITER_FOR_TESTING](handle.id);
+      const startedAt = clock.now();
+      await using successor = await Engine.create(options);
+      const reclaimAt = await successor.nextDueAt();
+      expect(reclaimAt).toBeDefined();
+      expect(reclaimAt).toBeGreaterThan(startedAt + 3_000);
+      clock.set(startedAt + 100);
+      expect(await successor.nextDueAt()).toBe(reclaimAt);
+      expect(await owner.nextDueAt()).toBe(startedAt + 1_000);
+      await successor.signal(handle.id, 'go', 'buffered before handoff');
+      expect(await statusOf(successor, handle.id)).toBe('running');
+      if (handoff === 'released') {
+        await owner[Symbol.asyncDispose]();
+        expect(await successor.nextDueAt()).toBe(clock.now());
+      } else {
+        clock.set(reclaimAt! - 1);
+        await successor.runMaintenance();
+        expect(await statusOf(successor, handle.id)).toBe('running');
+        expect(await successor.nextDueAt()).toBe(reclaimAt);
+        clock.set(reclaimAt!);
+      }
+      await successor.runMaintenance();
+      expect(await successor.getHandle(handle.id).result()).toBe('buffered before handoff');
+      expect(await successor.nextDueAt()).toBe(clock.now() + TERMINAL_CLEANUP_DELAY);
+      clock.set(clock.now() + TERMINAL_CLEANUP_DELAY);
+      await successor.runMaintenance();
+      await waitForDueAt(successor, undefined);
+    },
+  );
+
+  it('refreshes a skipped owner deadline without delaying earlier timers and retires terminal candidates', async () => {
+    const clock = createClock();
+    using storage = new MemoryStorage();
+    const options = {
+      storage,
+      ownership: 'workflow-lease',
+      backgroundTasks: 'manual',
+      startScheduler: false,
+      getNow: clock.now,
+      workflowClaimTtl: '3s',
+      workflowClaimRenewInterval: '1s',
+      workflows: { signaller, ticker },
+    } as const;
+    await using owner = await Engine.create(options);
+    const handle = await owner.start('signaller', undefined);
+    await owner[ENGINE_WAIT_FOR_SIGNAL_WAITER_FOR_TESTING](handle.id);
+    await using successor = await Engine.create(options);
+    const first = await successor.nextDueAt();
+    clock.set(clock.now() + 1_000);
+    await owner.runMaintenance();
+    const renewed = await successor.nextDueAt();
+    expect(renewed).toBe(first! + 1_000);
+    const earlier = clock.now() + 500;
+    const delayed = await successor.start('ticker', undefined, { startAt: earlier });
+    expect(await successor.nextDueAt()).toBe(earlier);
+    await maintainAt(successor, clock, earlier);
+    expect(await delayed.result()).toBe('tick');
+    expect(await successor.nextDueAt()).toBe(renewed);
+    await owner.signal(handle.id, 'go', 'ended with owner');
+    expect(await handle.result()).toBe('ended with owner');
+    expect(await successor.nextDueAt()).toBe(clock.now() + TERMINAL_CLEANUP_DELAY);
+    await maintainAt(successor, clock, clock.now() + TERMINAL_CLEANUP_DELAY);
+    await waitForDueAt(successor, undefined);
+  });
+
   it('drops a closed owner alarm and schedules a fresh claim deadline after restart', async () => {
     const clock = createClock();
     using storage = new MemoryStorage();

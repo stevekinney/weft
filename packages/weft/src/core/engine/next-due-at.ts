@@ -7,18 +7,80 @@
  * `ctx.race()` or `ctx.all()`, a retry backoff, an execution deadline, a condition deadline, a
  * delayed start, a schedule's next tick, a terminal cleanup, a teardown), and a retention deadline
  * derived from the terminal index. Manual workflow-lease renewal uses the registry's last committed
- * holder records. Two things have no record and are answered from memory instead:
+ * holder records; recovery-skipped claims use the stored owner's expiry for a reclaim wakeup.
+ * Two things have no record and are answered from memory instead:
  * a parent polling a child it lost to a checkpoint race, and a run this engine is still driving
  * toward the first durable record of its next wait.
  *
  * @module core/engine/next-due-at
  */
+import { KEYS } from '../../storage/keys.ts';
 import type { ContextOperationRequest } from '../context.ts';
 import { holdsArmedBranchSleep, isBranchSleepArmed } from './branch-sleep-timers.ts';
 import { pendingChildOutcomePollCount } from './child-outcome-poll.ts';
 import type { EngineInternals } from './internals.ts';
 import { hasPendingLaunches } from './local-execution.ts';
 import { nextRetentionDeadline } from './retention-next-due.ts';
+import { loadWorkflowState } from './storage-io.ts';
+import { decodeWorkflowClaimHolder } from './workflow-claim-codec.ts';
+import { WORKFLOW_CLAIM_TAKEOVER_GRACE_MULTIPLIER } from './workflow-claim-transitions.ts';
+
+// Recovery has already discovered these runs; no timer or store-wide discovery scan is needed.
+const skippedClaims = new WeakMap<EngineInternals, Set<string>>();
+
+export function rememberSkippedRecoveryClaim(internals: EngineInternals, workflowId: string): void {
+  if (internals.options.backgroundTaskMode !== 'manual' || !internals.workflowClaimRegistry) return;
+  const workflows = skippedClaims.get(internals) ?? new Set<string>();
+  workflows.add(workflowId);
+  skippedClaims.set(internals, workflows);
+}
+
+async function readSkippedClaimDueAt(
+  internals: EngineInternals,
+  workflowId: string,
+  now: number,
+): Promise<number | undefined> {
+  const state = await loadWorkflowState(internals, workflowId);
+  if (
+    state?.status !== 'running' ||
+    internals.workflowClaimRegistry?.currentEpoch(workflowId) != null
+  ) {
+    return undefined;
+  }
+  const bytes = await internals.storage.get(KEYS.workflowOwnerHolder(workflowId));
+  const holder = bytes === null ? null : decodeWorkflowClaimHolder(bytes);
+  // Takeover is eligible strictly AFTER expiry plus grace, not at equality.
+  const dueAt =
+    holder === null
+      ? now
+      : holder.expiresAt +
+        WORKFLOW_CLAIM_TAKEOVER_GRACE_MULTIPLIER * internals.options.workflowClaimRenewIntervalMs +
+        1;
+  return dueAt;
+}
+
+async function nextSkippedClaimDueAt(
+  internals: EngineInternals,
+  now: number,
+): Promise<number | undefined> {
+  if (internals.disposed) {
+    skippedClaims.delete(internals);
+    return undefined;
+  }
+  const workflows = skippedClaims.get(internals);
+  if (workflows === undefined) return undefined;
+  let earliest: number | undefined;
+  for (const workflowId of workflows) {
+    const dueAt = await readSkippedClaimDueAt(internals, workflowId, now);
+    if (dueAt === undefined) {
+      workflows.delete(workflowId);
+      continue;
+    }
+    if (earliest === undefined || dueAt < earliest) earliest = dueAt;
+  }
+  if (workflows.size === 0) skippedClaims.delete(internals);
+  return earliest;
+}
 
 /**
  * Whether the run holds a registration that a durable record or an outside event ends: a sleep or
@@ -104,6 +166,8 @@ export async function nextDueAt(internals: EngineInternals): Promise<number | un
   if (internals.options.backgroundTaskMode === 'manual') {
     const renewalDueAt = internals.workflowClaimRegistry?.nextRenewalDueAt();
     if (renewalDueAt !== undefined) candidates.push(renewalDueAt);
+    const reclaimDueAt = await nextSkippedClaimDueAt(internals, now);
+    if (reclaimDueAt !== undefined) candidates.push(reclaimDueAt);
   }
   const timerDueAt = await internals.scheduler.nextDueAt();
   if (timerDueAt !== undefined) candidates.push(timerDueAt);

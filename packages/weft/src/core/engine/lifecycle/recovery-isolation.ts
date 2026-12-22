@@ -15,7 +15,9 @@ import { VersionMismatchError } from '../../versioning.ts';
 import { DynamicWorkflowSourceUnavailableError } from '../dynamic-source-errors.ts';
 import { TERMINAL_STATUSES } from '../guards.ts';
 import type { WorkflowHandle } from '../handles.ts';
+import type { EngineInternals } from '../internals.ts';
 import { WorkflowClaimUnavailableError } from '../lease-errors.ts';
+import { rememberSkippedRecoveryClaim } from '../next-due-at.ts';
 import {
   PinnedWorkflowRevisionDivergedError,
   WorkflowRevisionUnavailableError,
@@ -42,8 +44,12 @@ function skippedWithoutFailing(
   workflowId: string,
   callbacks: LifecycleCallbacks,
   error: unknown,
+  internals: EngineInternals,
 ): boolean {
-  if (error instanceof WorkflowClaimUnavailableError) return true;
+  if (error instanceof WorkflowClaimUnavailableError) {
+    rememberSkippedRecoveryClaim(internals, workflowId);
+    return true;
+  }
   if (!(error instanceof PinnedWorkflowRevisionDivergedError)) return false;
   callbacks.dispatchEvent(
     new WorkflowRecoverySkippedEvent(workflowId, error.workflowType, 'pinned-revision-diverged'),
@@ -63,6 +69,7 @@ export async function isolateRecoveryFailure(
   callbacks: LifecycleCallbacks,
   options: RecoverAllOptions | undefined,
   error: unknown,
+  internals: EngineInternals,
 ): Promise<WorkflowHandle | null> {
   if (isUndecodableRecoveryRecord(workflowId, error)) {
     await callbacks.failWorkflowForCheckpointDecodeError(workflowId, error);
@@ -72,7 +79,7 @@ export async function isolateRecoveryFailure(
     await callbacks.failWorkflowForVersionMismatch(workflowId, error);
     return null;
   }
-  if (skippedWithoutFailing(workflowId, callbacks, error)) {
+  if (skippedWithoutFailing(workflowId, callbacks, error, internals)) {
     return null;
   }
   if (error instanceof WorkflowNotResumableError && TERMINAL_STATUSES.has(error.status)) {

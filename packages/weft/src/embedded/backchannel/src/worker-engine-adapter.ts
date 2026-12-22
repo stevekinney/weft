@@ -20,7 +20,7 @@ import { readOwnActivityRequest } from './worker-request-snapshot.ts';
 
 /** What an engine adapter receives with every callback. */
 export type WorkerAdapterContext = Readonly<{
-  /** Aborts when the work is cancelled, the Worker drains or the host shuts down. */
+  /** Aborts when the work is cancelled, a drain's deadline passes or the host shuts down. */
   signal: AbortSignal;
   /** Re-reads current authority on demand. An adapter calls it before any step that spends authority. */
   currentAuthority: () => WorkerAuthorityCheck;
@@ -36,7 +36,18 @@ export type WorkerAdmission =
  * advertises, admits, reports liveness, cancels and drains the Activities it already hosts.
  */
 export interface WorkerEngineAdapter {
-  /** Starts one engine attempt of an authorized request. Called only after authority was re-read. */
+  /**
+   * Runs one engine attempt of an authorized request. Called only after authority was re-read.
+   *
+   * The promise is the whole attempt: it settles when the attempt ends, not when the engine accepts
+   * it, so a host may hold the attempt's capacity until then. Resolving means completed. Rejecting
+   * while `context.signal` has not aborted means the Activity failed.
+   *
+   * An adapter that has lost contact with its engine does not know the outcome, so it must not
+   * reject as if the Activity failed. It leaves the promise unsettled until `context.signal`
+   * aborts and may reject then, which a host records as unknown. This interface has no way to
+   * report an unknown outcome before an abort.
+   */
   start(
     request: WorkerActivityRequest,
     attempt: WorkerActivityAttempt,

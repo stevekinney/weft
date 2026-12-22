@@ -182,7 +182,7 @@ async function recoverEntryOrIsolateFailure(
     });
   } catch (error) {
     try {
-      return await isolateRecoveryFailure(workflowId, callbacks, options, error);
+      return await isolateRecoveryFailure(workflowId, callbacks, options, error, internals);
     } finally {
       if (freshClaimTracker.epoch !== null) {
         await releaseFreshlyAcquiredResumeClaim(internals, workflowId, freshClaimTracker.epoch);

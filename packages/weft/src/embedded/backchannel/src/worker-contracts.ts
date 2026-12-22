@@ -38,6 +38,7 @@ export * from './worker-contract-schemas.ts';
 export * from './worker-eligibility-types.ts';
 export * from './worker-eligibility.ts';
 export * from './worker-engine-adapter.ts';
+export { readOwnActivityRequest } from './worker-request-snapshot.ts';
 export * from './worker-session-checks.ts';
 
 /** Strictly parses a registration request. */
