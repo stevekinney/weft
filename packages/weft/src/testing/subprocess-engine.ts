@@ -260,7 +260,7 @@ function findReadyUrl(output: string, pattern: RegExp): string | undefined {
  * @internal
  */
 export function createReadyWatcher(
-  process: RunningSubprocess,
+  process: Pick<RunningSubprocess, 'stdout' | 'stderr' | 'exited'>,
   output: CapturedOutput,
   readyPattern: RegExp,
   timeoutMs: number,

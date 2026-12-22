@@ -139,11 +139,11 @@ describe('createReadyWatcher with a stand-in process', () => {
   function standInProcess(streams: {
     stdout: ReadableStream<Uint8Array>;
     stderr: ReadableStream<Uint8Array>;
-  }): RunningSubprocess {
+  }): Pick<RunningSubprocess, 'stdout' | 'stderr' | 'exited'> {
     return {
       ...streams,
       exited: new Promise<number>(() => undefined),
-    } as unknown as RunningSubprocess;
+    };
   }
 
   function erroredStream(message: string): ReadableStream<Uint8Array> {

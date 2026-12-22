@@ -65,19 +65,25 @@ async function cancelReaderAfterPayloadOverflow(
 export async function readRestBodyBounded(
   request: Request,
   options?: RestBodyReadOptions,
-): Promise<Uint8Array> {
+): Promise<Uint8Array<ArrayBuffer>> {
   const maxBytes = resolveMaxBodyBytes(options);
   assertDeclaredContentLengthWithinLimit(request, maxBytes);
 
   const body = request.body;
   if (body === null) return new Uint8Array();
   const reader = body.getReader();
+  const abort = () => {
+    void reader.cancel(request.signal.reason).catch(() => {});
+  };
   const chunks: Uint8Array[] = [];
   let total = 0;
 
   try {
+    if (request.signal.aborted) abort();
+    else request.signal.addEventListener('abort', abort, { once: true });
     while (true) {
       const { done, value } = await reader.read();
+      request.signal.throwIfAborted();
       if (done) break;
       total += value.byteLength;
       if (total > maxBytes) {
@@ -87,6 +93,7 @@ export async function readRestBodyBounded(
       chunks.push(value);
     }
   } finally {
+    request.signal.removeEventListener('abort', abort);
     reader.releaseLock();
   }
 

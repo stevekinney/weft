@@ -68,13 +68,15 @@ const JSON_HEADERS = { 'content-type': 'application/json' };
 
 /**
  * A handler whose one caller the test can change while that caller's body is still arriving: an
- * operation on `/jsonrpc`, and a mounted adapter that reads its own body and dispatches nothing.
+ * operation on `/jsonrpc`, and a mounted adapter that records entry before reading any bytes.
  */
-function held(method: 'browser-session' | 'api-key' = 'api-key') {
+function held(method: 'browser-session' | 'api-key' = 'api-key', maxRequestBodyBytes?: number) {
   const caller = { value: principalWith(method) as AuthenticatedPrincipal | undefined };
   const stored: unknown[] = [];
+  const received: Request[] = [];
   const handler = createOperationHandler({
     host: {},
+    ...(maxRequestBodyBytes === undefined ? {} : { maxRequestBodyBytes }),
     authenticate: async () =>
       caller.value === undefined
         ? new Response('Authentication required', { status: 401 })
@@ -104,8 +106,11 @@ function held(method: 'browser-session' | 'api-key' = 'api-key') {
     mounts: [
       {
         pathPrefix: '/adapter',
-        // An adapter that shrugs off an unreadable body must still not be handed a whole one.
         fetch: async (request) => {
+          received.push(request);
+          if (request.headers.get('content-type') === 'application/octet-stream') {
+            return new Response(request.body);
+          }
           stored.push(await request.json().then((body: { value: string }) => body.value));
           return new Response('stored');
         },
@@ -140,7 +145,7 @@ function held(method: 'browser-session' | 'api-key' = 'api-key') {
     rest.resolve();
     return answered;
   };
-  return { caller, stored, handler, send };
+  return { caller, stored, received, handler, send };
 }
 
 function principalWith(method: 'browser-session' | 'api-key'): AuthenticatedPrincipal {
@@ -187,20 +192,148 @@ for (const [path, text] of exchanges) {
   test.each(losses)(
     `nothing sent to ${path} is acted on when %s while the body arrives`,
     async (_name, lose) => {
-      const { caller, stored, send } = held();
+      const { caller, stored, received, send } = held();
       const response = await send(path, text, () => lose(caller));
       expect(response.status).toBe(403);
       expect(stored).toEqual([]);
+      expect(received).toEqual([]);
     },
   );
 
   test(`an unchanged caller's body sent to ${path} in parts is acted on`, async () => {
-    const { stored, send } = held('browser-session');
-    const response = await send(path, text, () => {});
+    const { stored, received, send } = held('browser-session');
+    let enteredEarly = false;
+    const response = await send(path, text, () => {
+      enteredEarly = received.length !== 0;
+    });
+    expect(enteredEarly).toBe(false);
     expect(response.status).toBe(200);
     expect(stored).toEqual(['written']);
+    expect(received).toHaveLength(path === '/adapter' ? 1 : 0);
   });
 }
+
+test('a workspace mount receives the exact binary upload, headers and signal at the byte limit', async () => {
+  const { handler, received } = held('api-key', 3);
+  const abort = new AbortController();
+  const url = 'https://example.test/adapter/file?version=3';
+  const bytes = new Uint8Array([0, 255, 128]);
+  const response = await handler(
+    new Request(url, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/octet-stream', 'x-test': 'carried' },
+      body: bytes,
+      signal: abort.signal,
+    }),
+  );
+  expect(response.status).toBe(200);
+  expect(new Uint8Array(await response.arrayBuffer())).toEqual(bytes);
+  expect(received).toHaveLength(1);
+  expect(received[0]!.url).toBe(url);
+  expect(received[0]!.method).toBe('PUT');
+  expect(received[0]!.headers.get('x-test')).toBe('carried');
+  abort.abort();
+  expect(received[0]!.signal.aborted).toBe(true);
+});
+
+test.each([
+  ['invalid', 400],
+  ['4', 413],
+] as const)(
+  'refuses Content-Length %s before entering a workspace mount',
+  async (length, status) => {
+    const { handler, received } = held('api-key', 3);
+    const response = await handler(
+      new Request('https://example.test/adapter', {
+        method: 'POST',
+        headers: { 'content-type': 'application/octet-stream', 'content-length': length },
+        body: 'x',
+      }),
+    );
+    expect(response.status).toBe(status);
+    expect(received).toEqual([]);
+  },
+);
+
+test('an oversized streamed upload cancels the source before entering the workspace mount', async () => {
+  const { handler, received } = held('api-key', 3);
+  let cancelled = false;
+  const body = new ReadableStream<Uint8Array>(
+    {
+      pull(controller) {
+        controller.enqueue(new Uint8Array([0, 255]));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    },
+    { highWaterMark: 0 },
+  );
+  const response = await handler(
+    new Request('https://example.test/adapter', {
+      method: 'POST',
+      headers: { 'content-type': 'application/octet-stream' },
+      body,
+    }),
+  );
+  await response.body?.cancel();
+  expect(response.status).toBe(413);
+  expect(cancelled).toBe(true);
+  expect(received).toEqual([]);
+});
+
+test('disconnecting during an upload cancels a pending read without entering the mount', async () => {
+  const { handler, received } = held();
+  const abort = new AbortController();
+  const reading = Promise.withResolvers<void>();
+  let cancelled = false;
+  const body = new ReadableStream<Uint8Array>(
+    {
+      pull() {
+        reading.resolve();
+      },
+      cancel() {
+        cancelled = true;
+      },
+    },
+    { highWaterMark: 0 },
+  );
+  const response = handler(
+    new Request('https://example.test/adapter', {
+      method: 'POST',
+      headers: { 'content-type': 'application/octet-stream' },
+      body,
+      signal: abort.signal,
+    }),
+  );
+  await reading.promise;
+  abort.abort();
+  const aborted = await response;
+  expect(aborted.status).toBe(400);
+  expect(cancelled).toBe(true);
+  expect(received).toEqual([]);
+});
+
+test('public mounts retain their own body policy', async () => {
+  const handler = createOperationHandler({
+    host: {},
+    operations: [],
+    maxRequestBodyBytes: 1,
+    authenticate: async () => ({ method: 'api-key', principal: principal() }),
+    mounts: [
+      {
+        pathPrefix: '/public',
+        publicPaths: ['/public'],
+        fetch: async (request) => new Response(request.body),
+      },
+    ],
+  });
+  const response = await handler(
+    new Request('https://example.test/public', { method: 'POST', body: 'public' }),
+  );
+  expect(response.status).toBe(200);
+  expect(await response.text()).toBe('public');
+});
 
 test("an unchanged caller's failure stays a failure, not a refusal", async () => {
   const request = new Request('http://localhost/adapter', { method: 'POST', body: 'x' });

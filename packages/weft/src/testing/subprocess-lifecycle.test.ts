@@ -5,9 +5,7 @@
  * genuine `Bun.Subprocess`, whose `exited` promise resolves with an exit
  * code once the OS reaps the process — it does not reject in ordinary
  * operation, so no existing test ever exercised this defensive branch. This
- * test supplies a structurally-shaped fake `RunningSubprocess` (duck-typed;
- * `stopProcess` only reads `exitCode`/`signalCode`/`exited` and calls
- * `kill()`) whose `exited` promise rejects, to prove `stopProcess` still
+ * test supplies a fake `RunningSubprocess` whose `exited` promise rejects, to prove `stopProcess` still
  * resolves rather than propagating that rejection.
  */
 import { describe, expect, it } from 'bun:test';
@@ -21,7 +19,9 @@ import {
 
 function fakeUnresponsiveProcess(): { process: RunningSubprocess; killCalls: string[] } {
   const killCalls: string[] = [];
-  const process = {
+  const process: RunningSubprocess = {
+    stdout: new ReadableStream<Uint8Array>(),
+    stderr: new ReadableStream<Uint8Array>(),
     exitCode: null,
     signalCode: null,
     // Rejects immediately — both `waitForExit`'s first race (racing the
@@ -31,7 +31,7 @@ function fakeUnresponsiveProcess(): { process: RunningSubprocess; killCalls: str
     kill(signal?: string) {
       killCalls.push(signal ?? 'default');
     },
-  } as unknown as RunningSubprocess;
+  };
   return { process, killCalls };
 }
 
@@ -63,7 +63,7 @@ describe('appendCapturedOutput', () => {
 });
 
 describe('isExpectedSignalExit', () => {
-  const exitedWithoutSignal = { signalCode: null } as unknown as RunningSubprocess;
+  const exitedWithoutSignal = { signalCode: null };
 
   it.each([
     ['SIGKILL', 137],
@@ -75,7 +75,7 @@ describe('isExpectedSignalExit', () => {
   });
 
   it('trusts the reported signal over the exit code when the process died from one', () => {
-    const killed = { signalCode: 'SIGKILL' } as unknown as RunningSubprocess;
+    const killed = { signalCode: 'SIGKILL' };
 
     expect(isExpectedSignalExit(killed, 'SIGKILL', 0)).toBe(true);
     expect(isExpectedSignalExit(killed, 'SIGTERM', 143)).toBe(false);

@@ -11,7 +11,8 @@
     "./testing": "./src/testing.ts",
     "./semantic-events": "./src/semantic-events.ts",
     "./semantic-events-v2": "./src/semantic-events-v2.ts",
-    "./worker-contracts": "./src/worker-contracts.ts"
+    "./worker-contracts": "./src/worker-contracts.ts",
+    "./worker-testing": "./src/worker-testing.ts"
   },
   "scripts": {
     "lint": "oxlint --deny-warnings --type-aware --tsconfig ./tsconfig.json --report-unused-disable-directives-severity=error && bun ../../scripts/check-inherited-key-reads.ts",

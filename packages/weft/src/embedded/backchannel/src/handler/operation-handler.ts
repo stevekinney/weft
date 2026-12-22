@@ -53,7 +53,11 @@ import {
   DEFAULT_MAX_STREAM_DURATION_MS,
   handleSubscriptionRequest,
 } from './operation-handler-subscription.ts';
-import { answerWithinWorkspace, createWorkspaceRevalidation } from './workspace-release.ts';
+import {
+  answerMountedRequest,
+  answerWithinWorkspace,
+  createWorkspaceRevalidation,
+} from './workspace-release.ts';
 
 /**
  * Options for {@link createOperationHandler}.
@@ -118,7 +122,7 @@ export type OperationHandlerOptions<Host> = {
    * on Weft's engine passes `weftFaultPolicy`, which follows `NODE_ENV` and `WEFT_STRICT_FAULTS`.
    */
   readonly faultPolicy?: FaultPolicy;
-  /** Maximum JSON-RPC request body size in bytes. Defaults to 1 MB. */
+  /** Maximum JSON-RPC and authenticated workspace mount body size in bytes. Defaults to 1 MiB. */
   readonly maxRequestBodyBytes?: number;
   /**
    * How long one Server-Sent Events subscription response may stream before
@@ -300,10 +304,13 @@ export function createOperationHandler<Host>(
     const revalidate = createWorkspaceRevalidation(authenticate, request, principal);
 
     const mount = mounts.match(pathname);
+    if (mount !== undefined) {
+      return answerMountedRequest(request, revalidate, options.maxRequestBodyBytes, (received) =>
+        mount.fetch(received, mountContext(registry, options.host, principal, received.signal)),
+      );
+    }
     return answerWithinWorkspace(request, revalidate, (received) =>
-      mount === undefined
-        ? routeCatalog({ request: received, pathname, principal, registry, documents, options })
-        : mount.fetch(received, mountContext(registry, options.host, principal, received.signal)),
+      routeCatalog({ request: received, pathname, principal, registry, documents, options }),
     );
   };
 

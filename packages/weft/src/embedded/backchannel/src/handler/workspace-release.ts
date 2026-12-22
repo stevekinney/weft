@@ -1,4 +1,7 @@
+import { faultToHttpResponse } from '../fault-to-http.ts';
+import { isOperationFault } from '../operation-fault-helpers.ts';
 import type { Principal, WorkspaceIdentity } from '../principal.ts';
+import { DEFAULT_REST_MAX_BODY_BYTES, readRestBodyBounded } from '../rest-body.ts';
 import type { OperationHandlerAuthenticate } from './operation-handler-authentication.ts';
 
 function retainsWorkspaceAuthority(
@@ -64,11 +67,9 @@ export function createWorkspaceRevalidation(
 }
 
 /**
- * A request whose body ends only while `revalidate` still holds. A body arrives as slowly as its
- * sender likes, so a caller admitted on the headers can lose its authority before the last byte.
- * Whoever reads the body gets an error at its end in place of a whole body, and so has nothing to
- * act on. Nothing is buffered, so each reader's own size limit applies as before. A request with no
- * body is returned as it is: nothing waits between its admission and its handler.
+ * Recheck authority at the end of a streamed request. Use this only with readers that wait for
+ * the whole body before acting, such as the catalog's JSON reader. Earlier chunks are visible
+ * before the check runs. Each reader enforces its own size limit.
  *
  * @example
  * ```ts
@@ -93,10 +94,37 @@ export function revalidateAfterBody(request: Request, revalidate: () => Promise<
   return new Request(request, init);
 }
 
-/**
- * Answer a request with `respond`, judging the caller again when the body has arrived and before the
- * response is released. A request without `revalidate` has no authority to lose.
- */
+/** A custom mount can act on its first chunk. Admit the entire upload before entering it. */
+export async function answerMountedRequest(
+  request: Request,
+  revalidate: (() => Promise<boolean>) | undefined,
+  maxBodyBytes: number = DEFAULT_REST_MAX_BODY_BYTES,
+  respond: (received: Request) => Promise<Response>,
+): Promise<Response> {
+  if (revalidate === undefined) return respond(request);
+  let received = request;
+  if (request.body !== null) {
+    let bytes: Uint8Array<ArrayBuffer>;
+    try {
+      bytes = await readRestBodyBounded(request, { maxBodyBytes });
+    } catch (error) {
+      if (
+        isOperationFault(error) &&
+        (error.code === 'InvalidParams' || error.code === 'PayloadTooLarge')
+      ) {
+        return faultToHttpResponse(error);
+      }
+      return new Response('Could not read request body', { status: 400 });
+    }
+    if (!(await revalidate()))
+      return new Response('Workspace membership required', { status: 403 });
+    received = new Request(request, { method: request.method, body: bytes });
+  }
+  if (request.signal.aborted) return new Response(null, { status: 400 });
+  return guardWorkspaceResponse(await respond(received), revalidate);
+}
+
+/** Catalog readers finish reading and validating the request before dispatching an operation. */
 export async function answerWithinWorkspace(
   request: Request,
   revalidate: (() => Promise<boolean>) | undefined,
