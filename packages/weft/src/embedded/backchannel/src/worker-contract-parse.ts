@@ -101,7 +101,7 @@ type Snapshot =
  * properties only. Inherited values, accessors, symbols, exotic prototypes and oversized or
  * deeply nested input are refused before any schema runs.
  */
-function snapshotOwnData(input: unknown): Snapshot {
+export function snapshotOwnData(input: unknown): Snapshot {
   if (input === null || typeof input !== 'object' || Array.isArray(input)) {
     return { ok: false, code: 'not_an_object' };
   }

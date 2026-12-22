@@ -9,8 +9,6 @@ import {
   WorkerRegistrationRequestSchema,
   WorkerRegistrationResponseSchema,
   WorkerSessionRecordSchema,
-  type WorkerCapability,
-  type WorkerCapabilityGrant,
   type WorkerHeartbeat,
   type WorkerHeartbeatRejection,
   type WorkerHeartbeatResponse,
@@ -23,10 +21,10 @@ import {
  * Version 1 of the portable Worker contract: the data a Worker host (a Weft worker or a Temporal
  * Activity host) and a control plane exchange to register, stay alive and be replaced.
  *
- * This entry provides data shapes and decisions for registration, heartbeat and pairing. It
- * imports `zod` and sibling files, so a
- * browser, a Worker runtime and either engine can import it without importing an engine, an
- * application or a Node API.
+ * This entry provides data shapes and decisions for registration, heartbeat, pairing and Activity
+ * eligibility, and the in-process engine adapter interface. It imports `zod` and sibling files, so
+ * a browser, a Worker runtime and either engine can import it without importing an engine, an
+ * application or a Node API. `dispatchWorkerActivity` only awaits the adapter it is handed.
  *
  * @module worker-contracts
  */
@@ -37,6 +35,10 @@ export type {
   WorkerContractParseResult,
 } from './worker-contract-parse.ts';
 export * from './worker-contract-schemas.ts';
+export * from './worker-eligibility-types.ts';
+export * from './worker-eligibility.ts';
+export * from './worker-engine-adapter.ts';
+export * from './worker-session-checks.ts';
 
 /** Strictly parses a registration request. */
 export function parseWorkerRegistrationRequest(
@@ -104,25 +106,6 @@ export function parseWorkerSessionRecordText(
   return parseStrictText(WorkerSessionRecordSchema, text);
 }
 
-/**
- * Reports whether the control plane accepted an activity for a Worker. A scheduler asks this, not
- * the Worker's claims: a claimed activity the server did not accept is not routable.
- */
-export function isWorkerActivityAccepted(record: WorkerSessionRecord, name: string): boolean {
-  return record.accepted.activities.includes(name);
-}
-
-/**
- * Reports a positive grant. A capability the Worker declared, one with no decision, or a denied
- * one is not granted: only an explicit `granted` decision from the control plane counts.
- */
-export function isWorkerCapabilityGranted(
-  grants: readonly WorkerCapabilityGrant[],
-  capability: WorkerCapability,
-): boolean {
-  return grants.some((grant) => grant.capability === capability && grant.decision === 'granted');
-}
-
 /** The outcome of applying a heartbeat to a session record. */
 export type WorkerHeartbeatApplication =
   | Readonly<{ ok: true; record: WorkerSessionRecord }>
@@ -159,22 +142,6 @@ export function applyWorkerHeartbeat(
       lastObserved: { state: heartbeat.state, inFlight: heartbeat.inFlight },
     },
   };
-}
-
-/** How recently the control plane heard from a Worker. */
-export type WorkerFreshness = 'fresh' | 'stale' | 'unavailable';
-
-/**
- * Classifies a record by the server's `lastSeenAt`. Within one freshness window it is `fresh`,
- * within three it is `stale`, and beyond that, or once superseded or removed, it is `unavailable`.
- * A record with no heartbeat yet is measured from its last-seen time, which starts at registration.
- */
-export function evaluateWorkerFreshness(record: WorkerSessionRecord, now: number): WorkerFreshness {
-  if (record.lifecycle === 'superseded' || record.lifecycle === 'removed') return 'unavailable';
-  const age = Math.max(0, now - record.lastSeenAt);
-  const window = record.heartbeat.freshnessMilliseconds;
-  if (age <= window) return 'fresh';
-  return age <= window * 3 ? 'stale' : 'unavailable';
 }
 
 /** The generation a control plane assigns to a registration request. */

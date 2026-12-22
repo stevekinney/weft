@@ -1,5 +1,7 @@
 import type {
+  WorkerActivityRequest,
   WorkerCapability,
+  WorkerEngineAdapter,
   WorkerHeartbeat,
   WorkerRegistrationRequest,
   WorkerRegistrationResponse,
@@ -44,6 +46,45 @@ export const engines: WorkerRegistrationRequest['engine'][] = [
 
 // @ts-expect-error a capability outside the closed vocabulary does not compile.
 export const unknownCapability: WorkerCapability = 'admin';
+
+// An engine adapter has no operation that downloads code or runs a shell command.
+export const adapterWithShell: WorkerEngineAdapter = {
+  start: async () => {},
+  advertise: async () => ({
+    version: 1,
+    kind: 'worker-registration-request',
+    installationId: 'installation-1',
+    bindingId: 'binding-1',
+    workerId: 'worker-1',
+    engine: { kind: 'weft', protocolVersion: 8 },
+    runtime: { name: 'bun', version: '1.3.14' },
+    sdkVersion: '0.18.0',
+    deployment: { name: 'payments', buildId: '1' },
+    activities: ['sendEmail'],
+    concurrency: 1,
+    capabilities: [],
+    connections: [],
+  }),
+  admit: async () => ({ admitted: true }),
+  heartbeat: async () => heartbeat,
+  cancel: async () => {},
+  drain: async () => {},
+  // @ts-expect-error an adapter has no shell operation.
+  exec: async () => {},
+};
+
+// An Activity request has no engine attempt field; attempts travel separately.
+export const requestWithAttempt: WorkerActivityRequest = {
+  operationId: 'operation-1',
+  principal: 'principal-1',
+  scope: 'scope-main',
+  installationId: 'installation-1',
+  expectedGeneration: 1,
+  activity: 'sendEmail',
+  requiredCapabilities: [],
+  // @ts-expect-error engine attempt details are not part of the logical request.
+  attemptNumber: 1,
+};
 
 // An accepted response carries server-assigned scope and generation. A rejection carries neither.
 export const rejected: WorkerRegistrationResponse = {
