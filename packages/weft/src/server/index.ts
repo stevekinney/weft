@@ -31,6 +31,7 @@ import {
   type EventBroadcastingHandle,
   wireEventBroadcasting,
 } from './runtime/event-broadcasting.ts';
+import { ServerDisposalStack } from './runtime/server-disposal-stack.ts';
 import {
   shutdownAllWorkers as shutdownAllWorkersImpl,
   shutdownWorker as shutdownWorkerImpl,
@@ -44,7 +45,6 @@ import {
 } from './runtime/task-result-view.ts';
 import { publishTokenMessage, publishWatchMessage } from './runtime/websocket-stream.ts';
 import {
-  ServerDisposalStack,
   buildFetchHandler,
   buildServerContext,
   buildServerHostConfig,

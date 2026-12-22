@@ -222,24 +222,6 @@ export function warnIfMcpOriginConfigurationMissing(options: Omit<ServeOptions, 
  */
 export type ServerHolder = { current: ServerHandle<WebSocketData> | null };
 
-/** Small portable LIFO disposer for the server lifetime. */
-export class ServerDisposalStack {
-  #callbacks: Array<() => void | Promise<void>> = [];
-  #disposed: Promise<void> | undefined;
-
-  defer(callback: () => void | Promise<void>): void {
-    this.#callbacks.push(callback);
-  }
-
-  dispose(): Promise<void> {
-    if (this.#disposed !== undefined) return this.#disposed;
-    this.#disposed = (async () => {
-      for (const callback of this.#callbacks.toReversed()) await callback();
-    })();
-    return this.#disposed;
-  }
-}
-
 type DeferredCleanup = { defer(callback: () => void | Promise<void>): void };
 
 /** `ServeOptions` with `prometheusExporter` guaranteed present. */
@@ -520,7 +502,7 @@ export function buildServerHostConfig(
 }
 
 /**
- * Registers all `AsyncDisposableStack` entries and periodic intervals for a
+ * Registers all server cleanup callbacks and periodic intervals for a
  * running server. The stack disposes entries in reverse registration order so
  * the most-recently-registered item is torn down first.
  */

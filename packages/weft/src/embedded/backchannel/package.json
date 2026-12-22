@@ -10,6 +10,7 @@
     "./internals": "./src/internals.ts",
     "./testing": "./src/testing.ts",
     "./semantic-events": "./src/semantic-events.ts",
+    "./semantic-events-v2": "./src/semantic-events-v2.ts",
     "./worker-contracts": "./src/worker-contracts.ts"
   },
   "scripts": {
@@ -28,6 +29,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@lostgradient/model-connections": "workspace:*",
     "@lostgradient/workerd-testing": "workspace:*",
     "@lostgradient/storage": "workspace:*",
     "@lostgradient/node-host": "workspace:*",

@@ -1,0 +1,577 @@
+[
+  {
+    "version": 2,
+    "streamId": "model-observations",
+    "observedAt": "2026-01-01T00:00:00.000Z",
+    "identity": {
+      "run": {
+        "kind": "agent-run",
+        "scope": "fixture-app",
+        "id": "agent-run-1"
+      }
+    },
+    "eventId": "model-event-1",
+    "observationId": "dispatch-1",
+    "sequence": 1,
+    "phase": "committed",
+    "kind": "model",
+    "observation": {
+      "provider": "fixture-provider",
+      "model": "fixture-model",
+      "outcome": "succeeded",
+      "billing": "plan",
+      "purpose": "model-inference",
+      "connection": {
+        "scope": "fixture-workspace",
+        "id": "connection-subscription"
+      },
+      "senderClaim": {
+        "runtime": "local",
+        "enforcement": {
+          "boundary": "host"
+        }
+      },
+      "usage": {
+        "inputTokens": {
+          "source": "provider-reported",
+          "tokens": 1200
+        },
+        "outputTokens": {
+          "source": "provider-reported",
+          "tokens": 300
+        },
+        "cachedInputTokens": {
+          "source": "provider-reported",
+          "tokens": 1000
+        },
+        "reasoningTokens": {
+          "source": "provider-reported",
+          "tokens": 0
+        }
+      },
+      "modeledRetailValue": {
+        "basis": "modeled",
+        "amount": "0.0123",
+        "currency": "USD"
+      },
+      "quota": {
+        "unit": "requests",
+        "remaining": "0",
+        "limit": "500",
+        "window": "day",
+        "observedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "evidence": [
+        {
+          "kind": "host-meter",
+          "reference": {
+            "scope": "fixture-evidence",
+            "id": "meter-1"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": 2,
+    "streamId": "model-observations",
+    "observedAt": "2026-01-01T00:00:00.000Z",
+    "identity": {
+      "run": {
+        "kind": "agent-run",
+        "scope": "fixture-app",
+        "id": "agent-run-1"
+      }
+    },
+    "eventId": "model-event-2",
+    "observationId": "dispatch-2",
+    "sequence": 2,
+    "phase": "committed",
+    "kind": "model",
+    "observation": {
+      "provider": "fixture-provider",
+      "model": "fixture-model",
+      "outcome": "succeeded",
+      "billing": "plan",
+      "purpose": "agent-harness",
+      "senderClaim": {
+        "runtime": "local"
+      },
+      "usage": {
+        "inputTokens": {
+          "source": "estimated",
+          "tokens": 900
+        },
+        "outputTokens": {
+          "source": "estimated",
+          "tokens": 200
+        },
+        "cachedInputTokens": {
+          "source": "unknown"
+        },
+        "reasoningTokens": {
+          "source": "estimated",
+          "tokens": 50
+        }
+      }
+    }
+  },
+  {
+    "version": 2,
+    "streamId": "model-observations",
+    "observedAt": "2026-01-01T00:00:00.000Z",
+    "identity": {
+      "run": {
+        "kind": "agent-run",
+        "scope": "fixture-app",
+        "id": "agent-run-1"
+      }
+    },
+    "eventId": "model-event-3",
+    "observationId": "dispatch-3",
+    "sequence": 3,
+    "phase": "committed",
+    "kind": "model",
+    "observation": {
+      "provider": "fixture-provider",
+      "model": "fixture-model",
+      "outcome": "succeeded",
+      "billing": "api-key",
+      "purpose": "model-inference",
+      "connection": {
+        "scope": "fixture-workspace",
+        "id": "connection-byok"
+      },
+      "senderClaim": {
+        "runtime": "customer-managed",
+        "enforcement": {
+          "boundary": "none"
+        },
+        "worker": {
+          "scope": "fixture-worker",
+          "id": "worker-1"
+        }
+      },
+      "usage": {
+        "inputTokens": {
+          "source": "provider-reported",
+          "tokens": 1200
+        },
+        "outputTokens": {
+          "source": "provider-reported",
+          "tokens": 300
+        },
+        "cachedInputTokens": {
+          "source": "provider-reported",
+          "tokens": 1000
+        },
+        "reasoningTokens": {
+          "source": "provider-reported",
+          "tokens": 0
+        }
+      },
+      "charge": {
+        "basis": "authoritative",
+        "amount": "0.004200",
+        "currency": "USD"
+      },
+      "quota": {
+        "unit": "currency",
+        "currency": "EUR",
+        "remaining": "12.50",
+        "window": "month",
+        "observedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "evidence": [
+        {
+          "kind": "provider-response",
+          "reference": {
+            "scope": "fixture-evidence",
+            "id": "response-1"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": 2,
+    "streamId": "model-observations",
+    "observedAt": "2026-01-01T00:00:00.000Z",
+    "identity": {
+      "run": {
+        "kind": "agent-run",
+        "scope": "fixture-app",
+        "id": "agent-run-1"
+      }
+    },
+    "eventId": "model-event-4",
+    "observationId": "dispatch-4",
+    "sequence": 4,
+    "phase": "provisional",
+    "kind": "model",
+    "observation": {
+      "provider": "fixture-provider",
+      "model": "fixture-model",
+      "outcome": "started",
+      "billing": "api-key",
+      "purpose": "agent-harness",
+      "senderClaim": {
+        "runtime": "hosted"
+      },
+      "usage": {
+        "inputTokens": {
+          "source": "unknown"
+        },
+        "outputTokens": {
+          "source": "unknown"
+        },
+        "cachedInputTokens": {
+          "source": "unknown"
+        },
+        "reasoningTokens": {
+          "source": "unknown"
+        }
+      }
+    }
+  },
+  {
+    "version": 2,
+    "streamId": "model-observations",
+    "observedAt": "2026-01-01T00:00:00.000Z",
+    "identity": {
+      "run": {
+        "kind": "agent-run",
+        "scope": "fixture-app",
+        "id": "agent-run-1"
+      }
+    },
+    "eventId": "model-event-5",
+    "observationId": "dispatch-5",
+    "sequence": 5,
+    "phase": "committed",
+    "kind": "model",
+    "observation": {
+      "provider": "fixture-provider",
+      "model": "fixture-model",
+      "outcome": "succeeded",
+      "billing": "platform",
+      "purpose": "model-inference",
+      "connection": {
+        "scope": "fixture-workspace",
+        "id": "connection-platform"
+      },
+      "senderClaim": {
+        "runtime": "hosted",
+        "enforcement": {
+          "boundary": "gateway",
+          "gateway": {
+            "scope": "fixture-platform",
+            "id": "gateway-1"
+          }
+        }
+      },
+      "usage": {
+        "inputTokens": {
+          "source": "provider-reported",
+          "tokens": 1200
+        },
+        "outputTokens": {
+          "source": "provider-reported",
+          "tokens": 300
+        },
+        "cachedInputTokens": {
+          "source": "provider-reported",
+          "tokens": 1000
+        },
+        "reasoningTokens": {
+          "source": "provider-reported",
+          "tokens": 0
+        }
+      },
+      "charge": {
+        "basis": "authoritative",
+        "amount": "0",
+        "currency": "USD"
+      },
+      "modeledRetailValue": {
+        "basis": "modeled",
+        "amount": "0.0150",
+        "currency": "USD"
+      },
+      "quota": {
+        "unit": "credits",
+        "remaining": "99.5",
+        "limit": "100",
+        "window": "billing-period",
+        "observedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "evidence": [
+        {
+          "kind": "gateway-record",
+          "reference": {
+            "scope": "fixture-evidence",
+            "id": "gateway-record-1"
+          }
+        },
+        {
+          "kind": "price-catalog",
+          "reference": {
+            "scope": "fixture-evidence",
+            "id": "catalog-2026-01"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": 2,
+    "streamId": "model-observations",
+    "observedAt": "2026-01-01T00:00:00.000Z",
+    "identity": {
+      "run": {
+        "kind": "agent-run",
+        "scope": "fixture-app",
+        "id": "agent-run-1"
+      }
+    },
+    "eventId": "model-event-6",
+    "observationId": "dispatch-6",
+    "sequence": 6,
+    "phase": "committed",
+    "kind": "model",
+    "observation": {
+      "provider": "fixture-provider",
+      "model": "fixture-model",
+      "outcome": "failed",
+      "billing": "platform",
+      "purpose": "agent-harness",
+      "senderClaim": {
+        "runtime": "hosted",
+        "worker": {
+          "scope": "fixture-worker",
+          "id": "worker-2"
+        }
+      },
+      "usage": {
+        "inputTokens": {
+          "source": "unknown"
+        },
+        "outputTokens": {
+          "source": "unknown"
+        },
+        "cachedInputTokens": {
+          "source": "unknown"
+        },
+        "reasoningTokens": {
+          "source": "unknown"
+        }
+      }
+    }
+  },
+  {
+    "version": 2,
+    "streamId": "model-observations",
+    "observedAt": "2026-01-01T00:00:00.000Z",
+    "identity": {
+      "run": {
+        "kind": "agent-run",
+        "scope": "fixture-app",
+        "id": "agent-run-1"
+      }
+    },
+    "eventId": "model-event-7",
+    "observationId": "dispatch-7",
+    "sequence": 7,
+    "phase": "committed",
+    "kind": "model",
+    "observation": {
+      "provider": "fixture-local",
+      "model": "fixture-model",
+      "outcome": "succeeded",
+      "billing": "none",
+      "purpose": "model-inference",
+      "senderClaim": {
+        "runtime": "local",
+        "enforcement": {
+          "boundary": "none"
+        }
+      },
+      "usage": {
+        "inputTokens": {
+          "source": "provider-reported",
+          "tokens": 1200
+        },
+        "outputTokens": {
+          "source": "provider-reported",
+          "tokens": 300
+        },
+        "cachedInputTokens": {
+          "source": "provider-reported",
+          "tokens": 1000
+        },
+        "reasoningTokens": {
+          "source": "provider-reported",
+          "tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "version": 2,
+    "streamId": "model-observations",
+    "observedAt": "2026-01-01T00:00:00.000Z",
+    "identity": {
+      "run": {
+        "kind": "agent-run",
+        "scope": "fixture-app",
+        "id": "agent-run-1"
+      }
+    },
+    "eventId": "model-event-8",
+    "observationId": "dispatch-8",
+    "sequence": 8,
+    "phase": "committed",
+    "kind": "model",
+    "observation": {
+      "provider": "fixture-local",
+      "model": "fixture-model",
+      "outcome": "succeeded",
+      "billing": "none",
+      "purpose": "agent-harness",
+      "senderClaim": {
+        "runtime": "local"
+      },
+      "usage": {
+        "inputTokens": {
+          "source": "estimated",
+          "tokens": 900
+        },
+        "outputTokens": {
+          "source": "estimated",
+          "tokens": 200
+        },
+        "cachedInputTokens": {
+          "source": "unknown"
+        },
+        "reasoningTokens": {
+          "source": "estimated",
+          "tokens": 50
+        }
+      }
+    }
+  },
+  {
+    "version": 2,
+    "streamId": "model-observations",
+    "observedAt": "2026-01-01T00:00:00.000Z",
+    "identity": {
+      "run": {
+        "kind": "agent-run",
+        "scope": "fixture-app",
+        "id": "agent-run-1"
+      }
+    },
+    "eventId": "tool-event-9",
+    "observationId": "tool-9",
+    "sequence": 9,
+    "phase": "committed",
+    "kind": "tool",
+    "observation": {
+      "name": "price-check",
+      "outcome": "denied"
+    }
+  },
+  {
+    "version": 2,
+    "streamId": "model-observations",
+    "observedAt": "2026-01-01T00:00:00.000Z",
+    "identity": {
+      "run": {
+        "kind": "agent-run",
+        "scope": "fixture-app",
+        "id": "agent-run-1"
+      }
+    },
+    "eventId": "approval-event-10",
+    "observationId": "approval-10",
+    "sequence": 10,
+    "phase": "committed",
+    "kind": "approval",
+    "observation": {
+      "approvalId": "approval-10",
+      "decision": "approved"
+    }
+  },
+  {
+    "version": 2,
+    "streamId": "model-observations",
+    "observedAt": "2026-01-01T00:00:00.000Z",
+    "identity": {
+      "run": {
+        "kind": "agent-run",
+        "scope": "fixture-app",
+        "id": "agent-run-1"
+      }
+    },
+    "eventId": "artifact-event-11",
+    "observationId": "artifact-11",
+    "sequence": 11,
+    "phase": "committed",
+    "kind": "artifact",
+    "observation": {
+      "artifactId": "artifact-11",
+      "mediaType": "application/json",
+      "byteLength": 64
+    }
+  },
+  {
+    "version": 2,
+    "streamId": "model-observations",
+    "observedAt": "2026-01-01T00:00:00.000Z",
+    "identity": {
+      "run": {
+        "kind": "agent-run",
+        "scope": "fixture-app",
+        "id": "agent-run-1"
+      }
+    },
+    "eventId": "model-event-12",
+    "observationId": "dispatch-12",
+    "sequence": 12,
+    "phase": "committed",
+    "kind": "model",
+    "observation": {
+      "provider": "fixture-provider",
+      "model": "fixture-model",
+      "outcome": "succeeded",
+      "billing": "plan",
+      "purpose": "agent-harness",
+      "senderClaim": {
+        "runtime": "local"
+      },
+      "usage": {
+        "inputTokens": {
+          "source": "unknown"
+        },
+        "outputTokens": {
+          "source": "unknown"
+        },
+        "cachedInputTokens": {
+          "source": "unknown"
+        },
+        "reasoningTokens": {
+          "source": "unknown"
+        }
+      },
+      "quota": {
+        "unit": "percent",
+        "remaining": "62.5",
+        "window": {
+          "minutes": 300
+        },
+        "observedAt": "2026-01-01T00:00:00.000Z",
+        "resetsAt": "2026-01-01T05:00:00.000Z"
+      }
+    }
+  }
+]
