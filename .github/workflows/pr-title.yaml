@@ -1,7 +1,7 @@
 name: pr-title
 
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
       - edited
@@ -24,6 +24,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v1
@@ -37,7 +38,8 @@ jobs:
           write_multiline_output() {
             local name="$1"
             local value="$2"
-            local delimiter="WEFT_OUTPUT_${name}_$(date +%s%N)_$RANDOM"
+            local delimiter
+            delimiter="WEFT_OUTPUT_${name}_$(date +%s%N)_$RANDOM"
 
             while printf '%s\n' "$value" | grep -Fqx "$delimiter"; do
               delimiter="WEFT_OUTPUT_${name}_$(date +%s%N)_$RANDOM"
@@ -66,7 +68,12 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Auto-fix malformed PR title
-        if: steps.analyze.outputs.safe_to_autofix == 'true' && steps.analyze.outputs.changed == 'true'
+        id: autofix
+        if: >-
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.actor != 'dependabot[bot]' &&
+          steps.analyze.outputs.safe_to_autofix == 'true' &&
+          steps.analyze.outputs.changed == 'true'
         env:
           CURRENT_TITLE: ${{ steps.analyze.outputs.current_title }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -92,40 +99,7 @@ jobs:
             echo "- New title: \`$NORMALIZED_TITLE\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Compute final title
-        id: final
-        env:
-          CHANGED: ${{ steps.analyze.outputs.changed }}
-          CURRENT_TITLE: ${{ steps.analyze.outputs.current_title }}
-          NORMALIZED_TITLE: ${{ steps.analyze.outputs.normalized_title }}
-          SAFE_TO_AUTOFIX: ${{ steps.analyze.outputs.safe_to_autofix }}
-        shell: bash
-        run: |
-          write_multiline_output() {
-            local name="$1"
-            local value="$2"
-            local delimiter="WEFT_OUTPUT_${name}_$(date +%s%N)_$RANDOM"
-
-            while printf '%s\n' "$value" | grep -Fqx "$delimiter"; do
-              delimiter="WEFT_OUTPUT_${name}_$(date +%s%N)_$RANDOM"
-            done
-
-            {
-              printf '%s<<%s\n' "$name" "$delimiter"
-              printf '%s\n' "$value"
-              printf '%s\n' "$delimiter"
-            } >> "$GITHUB_OUTPUT"
-          }
-
-          final_title="$CURRENT_TITLE"
-
-          if [[ "$SAFE_TO_AUTOFIX" == "true" && "$CHANGED" == "true" ]]; then
-            final_title="$NORMALIZED_TITLE"
-          fi
-
-          write_multiline_output "title" "$final_title"
-
       - name: Validate final PR title
         env:
-          TITLE: ${{ steps.final.outputs.title }}
+          TITLE: ${{ steps.autofix.outcome == 'success' && steps.analyze.outputs.normalized_title || steps.analyze.outputs.current_title }}
         run: bun run packages/weft/scripts/pr-title.ts validate --title "$TITLE"
